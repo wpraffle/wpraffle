@@ -47,6 +47,7 @@ run_http() { # run_http <label> [theme]
 
 run draws-refunds
 run checkout-limits
+run player-protection
 run_http http-plugin
 if [ "$HAS_THEME" = 1 ]; then
     run theme wpraffle-theme

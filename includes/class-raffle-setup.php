@@ -25,6 +25,7 @@ class Raffle_Setup {
         self::migration_v15_featured_winners();
         self::migration_v16_featured_competitions();
         self::migration_v17_drop_dead_bundle_config();
+        self::migration_v18_spend_limits();
         // Flag-independent backstops: dbDelta silently no-op'd on some installs
         // during v6, leaving raffle_payouts / raffle_credits missing even
         // though raffle_system_db_migrated_v6 was set. These run on every
@@ -902,5 +903,42 @@ CREATE TABLE {$wpdb->prefix}raffle_charity_allocations (
         }
 
         update_option( 'raffle_system_db_migrated_v17', 1 );
+    }
+
+    /**
+     * v18 — spend limits where NULL means "no limit" and 0 means "spend nothing".
+     * Also runs from the purchase gate, so an unattended update cannot leave old
+     * zero values being read as a £0 limit.
+     */
+    public static function migration_v18_spend_limits() {
+        if ( get_option( 'raffle_system_db_migrated_v18' ) ) {
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'raffle_rg_settings';
+        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+            return;
+        }
+
+        // phpcs:disable WordPress.DB.PreparedSQL
+        $columns = $wpdb->get_col( "SHOW COLUMNS FROM {$table}" );
+        if ( ! in_array( 'pending_spend_limit_amount', $columns, true ) ) {
+            return; // v8 has not run yet.
+        }
+        if ( ! in_array( 'pending_spend_limit_period', $columns, true ) ) {
+            $wpdb->query( "ALTER TABLE {$table} ADD COLUMN pending_spend_limit_period varchar(10) DEFAULT NULL" );
+        }
+        if ( ! in_array( 'limit_reviewed', $columns, true ) ) {
+            $wpdb->query( "ALTER TABLE {$table} ADD COLUMN limit_reviewed tinyint(1) NOT NULL DEFAULT 0" );
+        }
+        $ok = false !== $wpdb->query( "ALTER TABLE {$table} MODIFY spend_limit_amount decimal(10,2) DEFAULT NULL, MODIFY pending_spend_limit_amount decimal(10,2) DEFAULT NULL" )
+            && false !== $wpdb->query( "UPDATE {$table} SET spend_limit_amount = NULL WHERE spend_limit_amount = 0" )
+            && false !== $wpdb->query( "UPDATE {$table} SET pending_spend_limit_amount = NULL WHERE pending_spend_limit_amount = 0" );
+        // phpcs:enable
+
+        if ( $ok ) {
+            update_option( 'raffle_system_db_migrated_v18', 1 );
+        }
     }
 }

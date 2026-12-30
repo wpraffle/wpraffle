@@ -1335,6 +1335,16 @@ class Raffle_WooCommerce {
                 $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
             }
         }
+
+        // Spending limits apply to the basket as a whole, not raffle by raffle.
+        $lines = $this->cart_raffle_totals();
+        if ( ! $errors && count( $lines ) > 1 ) {
+            $emails = array_filter( array_column( $lines, 'email' ) );
+            $rg     = apply_filters( 'raffle_pre_purchase_check', true, get_current_user_id(), (float) array_sum( array_column( $lines, 'amount' ) ), $emails ? reset( $emails ) : $billing_email );
+            if ( is_wp_error( $rg ) ) {
+                $errors[] = $rg->get_error_message();
+            }
+        }
         return $errors;
     }
 

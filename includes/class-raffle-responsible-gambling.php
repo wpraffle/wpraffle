@@ -97,149 +97,162 @@ class Raffle_Responsible_Gambling {
        Enforcement (called from purchase gates)
        =================================================================== */
 
+    const PERIOD_DAYS = array( 'day' => 1, 'week' => 7, 'month' => 30 );
+
     /**
-     * Check whether a user is currently allowed to make a raffle purchase.
+     * Check whether this person may enter, and spend the given amount.
      *
-     * Enforces against the user_id when logged in, and also against the
-     * buyer_email when supplied (so guests who have self-excluded or who
-     * have hit an email-keyed spend limit are still protected).
+     * A person is matched by account AND by email, so logging out, or typing a
+     * different email while logged in, does not escape a limit or exclusion.
      *
      * @param int    $user_id
-     * @param float  $pending_amount  Amount about to be spent (for limit check).
-     * @param string $buyer_email     Optional guest email — checked for guest exclusion/limits.
-     * @return true|WP_Error True if allowed, WP_Error with reason if blocked.
+     * @param float  $pending_amount Amount about to be spent. 0 for free entries.
+     * @param string $buyer_email    Email given for this entry.
+     * @return true|WP_Error
      */
     public static function check_purchase_allowed( $user_id, $pending_amount = 0.0, $buyer_email = '' ) {
-        $user_id     = absint( $user_id );
-        $buyer_email = $buyer_email ? sanitize_email( $buyer_email ) : '';
-        $now         = current_time( 'mysql' );
+        Raffle_Setup::migration_v18_spend_limits();
 
-        // Resolve the settings row: logged-in user first, else guest by email.
-        $settings = $user_id ? self::get_settings( $user_id ) : null;
-        if ( ! $settings && $buyer_email && is_email( $buyer_email ) ) {
-            $settings = self::get_guest_settings( $buyer_email );
+        $identity = self::identity( $user_id, $buyer_email );
+        $rows     = self::rows_for( $identity );
+        $now      = gmdate( 'Y-m-d H:i:s' );
+
+        foreach ( $rows as $settings ) {
+            if ( ! empty( $settings->operator_locked ) || ( $settings->locked_until && $settings->locked_until > $now ) ) {
+                return new WP_Error( 'rg_locked', 'Your account is currently locked from making purchases. Please contact support.' );
+            }
+            if ( $settings->self_excluded_until && $settings->self_excluded_until > $now ) {
+                return new WP_Error( 'rg_self_excluded', 'You are currently self-excluded. Self-exclusion cannot be lifted early.' );
+            }
         }
 
-        // No settings row → nothing to enforce. Allow.
-        if ( ! $settings ) {
+        // Limits cap spending, so free entries are never refused by them.
+        if ( (float) $pending_amount <= 0 ) {
             return true;
         }
 
-        // 1. Operator-imposed lock
-        if ( ! empty( $settings->operator_locked ) || ( $settings->locked_until && $settings->locked_until > $now ) ) {
-            return new WP_Error( 'rg_locked', 'Your account is currently locked from making purchases. Please contact support.' );
-        }
-
-        // 2. Self-exclusion
-        if ( $settings->self_excluded_until && $settings->self_excluded_until > $now ) {
-            return new WP_Error( 'rg_self_excluded', 'You are currently self-excluded. Self-exclusion cannot be lifted early.' );
-        }
-
-        // 3. Spend limit. Apply the cool-off: while a limit increase is
-        //    pending (cool_off_change_until in the future), the EFFECTIVE
-        //    limit stays at spend_limit_amount; the higher
-        //    pending_spend_limit_amount only takes effect once cool-off ends.
-        //    set_spend_limit() is responsible for promoting the pending value
-        //    — but as a backstop we promote it here lazily if the window has
-        //    elapsed, so the user is never stuck below their new limit.
-        if ( ! empty( $settings->cool_off_change_until ) && $settings->cool_off_change_until <= $now && (float) $settings->pending_spend_limit_amount > 0 ) {
-            self::promote_pending_limit( $settings );
-            // Re-read after promotion so the check below uses the new value.
-            $settings = $user_id ? self::get_settings( $user_id ) : self::get_guest_settings( $buyer_email );
-        }
-
-        $effective_limit = (float) $settings->spend_limit_amount;
-        if ( $effective_limit > 0 ) {
-            $lookup_email = $buyer_email;
-            if ( ! $lookup_email && $user_id ) {
-                $user = get_userdata( $user_id );
-                if ( $user && $user->user_email ) {
-                    $lookup_email = $user->user_email;
-                }
+        foreach ( $rows as $settings ) {
+            $settings = self::apply_due_change( $settings );
+            if ( null === $settings->spend_limit_amount ) {
+                continue;
             }
-            if ( $lookup_email ) {
-                $window_total = self::get_spend_in_window_by_email( $lookup_email, $settings->spend_limit_period );
-                if ( ( $window_total + (float) $pending_amount ) > $effective_limit ) {
-                    return new WP_Error(
-                        'rg_spend_limit',
-                        sprintf(
-                            'This purchase would exceed your %s spending limit of %s. You have spent %s this %s.',
-                            esc_html( $settings->spend_limit_period ),
-                            esc_html( wpr_price( $effective_limit ) ),
-                            esc_html( wpr_price( $window_total ) ),
-                            esc_html( $settings->spend_limit_period )
-                        )
-                    );
-                }
+            $limit  = (float) $settings->spend_limit_amount;
+            $period = $settings->spend_limit_period;
+            $spent  = self::spend_for_emails( $identity['emails'], $period );
+            if ( round( $spent + (float) $pending_amount, 2 ) > $limit ) {
+                return new WP_Error(
+                    'rg_spend_limit',
+                    sprintf(
+                        'This purchase would exceed your %1$s spending limit of %2$s. You have spent %3$s this %1$s.',
+                        esc_html( $period ),
+                        esc_html( wpr_price( $limit ) ),
+                        esc_html( wpr_price( $spent ) )
+                    )
+                );
             }
         }
 
         return true;
     }
 
-    /**
-     * Promote a pending (cooled-off) spend limit to the effective value.
-     *
-     * @param object $settings
-     */
-    private static function promote_pending_limit( $settings ) {
+    /** The account IDs and email addresses that belong to this buyer. */
+    private static function identity( $user_id, $email ) {
+        $ids    = array_filter( array( absint( $user_id ) ) );
+        $emails = array();
+        $email  = sanitize_email( (string) $email );
+        if ( is_email( $email ) ) {
+            $emails[] = strtolower( $email );
+            $owner    = get_user_by( 'email', $email );
+            if ( $owner ) {
+                $ids[] = (int) $owner->ID;
+            }
+        }
+        foreach ( $ids as $id ) {
+            $user = get_userdata( $id );
+            if ( $user && $user->user_email ) {
+                $emails[] = strtolower( $user->user_email );
+            }
+        }
+        return array( 'ids' => array_unique( $ids ), 'emails' => array_unique( $emails ) );
+    }
+
+    /** Every settings row for an identity, whether made as a member or a guest. */
+    private static function rows_for( array $identity ) {
         global $wpdb;
-        $where  = $settings->user_id > 0 ? array( 'user_id' => $settings->user_id ) : array( 'buyer_email' => $settings->buyer_email, 'user_id' => 0 );
-        $format = $settings->user_id > 0 ? array( '%f', '%s', '%d' ) : array( '%f', '%s', '%s', '%d' );
+        $where = array();
+        $args  = array();
+        if ( $identity['ids'] ) {
+            $where[] = 'user_id IN (' . implode( ',', array_fill( 0, count( $identity['ids'] ), '%d' ) ) . ')';
+            $args    = array_merge( $args, $identity['ids'] );
+        }
+        if ( $identity['emails'] ) {
+            $where[] = 'buyer_email IN (' . implode( ',', array_fill( 0, count( $identity['emails'] ), '%s' ) ) . ')';
+            $args    = array_merge( $args, $identity['emails'] );
+        }
+        if ( ! $where ) {
+            return array();
+        }
+        return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}raffle_rg_settings WHERE " . implode( ' OR ', $where ), $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+    }
+
+    /** Put a cooled-off change into effect once its 24 hours have passed. */
+    private static function apply_due_change( $settings ) {
+        if ( empty( $settings->cool_off_change_until ) || $settings->cool_off_change_until > gmdate( 'Y-m-d H:i:s' ) ) {
+            return $settings;
+        }
+        $settings->spend_limit_amount         = $settings->pending_spend_limit_amount; // NULL removes the limit.
+        $settings->spend_limit_period         = $settings->pending_spend_limit_period ? $settings->pending_spend_limit_period : $settings->spend_limit_period;
+        $settings->pending_spend_limit_amount = null;
+        $settings->pending_spend_limit_period = null;
+        $settings->cool_off_change_until      = null;
+
+        global $wpdb;
         $wpdb->update(
             $wpdb->prefix . 'raffle_rg_settings',
             array(
-                'spend_limit_amount'         => (float) $settings->pending_spend_limit_amount,
-                'pending_spend_limit_amount' => 0.0,
+                'spend_limit_amount'         => $settings->spend_limit_amount,
+                'spend_limit_period'         => $settings->spend_limit_period,
+                'pending_spend_limit_amount' => null,
+                'pending_spend_limit_period' => null,
                 'cool_off_change_until'      => null,
             ),
-            $where,
-            $format,
-            array( '%d' )
+            array( 'user_id' => $settings->user_id )
         );
+        return $settings;
     }
 
     /**
-     * Get the total spent on completed raffle purchases within a limit window,
-     * keyed on email. Works for both logged-in users and guests.
+     * Total spent on completed entries within a limit window.
      *
-     * @param string $email
-     * @param string $period 'day' | 'week' | 'month'
+     * @param string[] $emails
+     * @param string   $period 'day' | 'week' | 'month'
      * @return float
      */
-    public static function get_spend_in_window_by_email( $email, $period = 'month' ) {
+    private static function spend_for_emails( array $emails, $period ) {
         global $wpdb;
-        $email = sanitize_email( $email );
-        if ( ! is_email( $email ) ) {
+        if ( ! $emails ) {
             return 0.0;
         }
-
-        $days_map = array( 'day' => 1, 'week' => 7, 'month' => 30 );
-        $days     = $days_map[ $period ] ?? 30;
-        $since    = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
+        $days = self::PERIOD_DAYS[ $period ] ?? 30;
+        // purchase_date is stored in site time.
+        $since = wp_date( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
+        $in    = implode( ',', array_fill( 0, count( $emails ), '%s' ) );
 
         return (float) $wpdb->get_var( $wpdb->prepare(
-            "SELECT COALESCE(SUM(total_amount), 0)
-             FROM {$wpdb->prefix}raffle_purchases
-             WHERE buyer_email = %s AND payment_status = 'completed' AND purchase_date >= %s",
-            $email,
-            $since
+            "SELECT COALESCE(SUM(total_amount), 0) FROM {$wpdb->prefix}raffle_purchases WHERE buyer_email IN ($in) AND payment_status = 'completed' AND purchase_date >= %s", // phpcs:ignore WordPress.DB.PreparedSQL
+            array_merge( array_values( $emails ), array( $since ) )
         ) );
     }
 
     /**
-     * Back-compat wrapper. Deprecated in favour of get_spend_in_window_by_email.
+     * Total a logged-in user has spent in a window.
      *
      * @param int    $user_id
      * @param string $period
      * @return float
      */
     public static function get_spend_in_window( $user_id, $period = 'month' ) {
-        $user = get_userdata( $user_id );
-        if ( ! $user || ! $user->user_email ) {
-            return 0.0;
-        }
-        return self::get_spend_in_window_by_email( $user->user_email, $period );
+        return self::spend_for_emails( self::identity( $user_id, '' )['emails'], $period );
     }
 
     /* ===================================================================
@@ -249,14 +262,12 @@ class Raffle_Responsible_Gambling {
     /**
      * Update the user's spend limit.
      *
-     * Increases are subject to a 24h cool-off: the new value is parked in
-     * pending_spend_limit_amount and only promoted to the effective
-     * spend_limit_amount once cool_off_change_until has elapsed (checked
-     * lazily inside check_purchase_allowed). Decreases apply immediately.
+     * A stricter limit applies at once. Anything looser (more money, a shorter
+     * window, or removing the limit) waits 24 hours.
      *
-     * @param int    $user_id
-     * @param string $period  'day' | 'week' | 'month'
-     * @param float  $amount  New limit amount.
+     * @param int        $user_id
+     * @param string     $period 'day' | 'week' | 'month'
+     * @param float|null $amount New limit. 0 means spend nothing; null means no limit.
      * @return true|WP_Error
      */
     public static function set_spend_limit( $user_id, $period, $amount ) {
@@ -264,48 +275,49 @@ class Raffle_Responsible_Gambling {
         if ( ! $user_id || get_current_user_id() !== $user_id ) {
             return new WP_Error( 'unauthorized', 'You can only change your own settings.' );
         }
-        if ( ! in_array( $period, array( 'day', 'week', 'month' ), true ) ) {
+        if ( ! isset( self::PERIOD_DAYS[ $period ] ) ) {
             return new WP_Error( 'invalid_period', 'Invalid period.' );
         }
-        $amount = max( 0, (float) $amount );
+        if ( null !== $amount && ( ! is_numeric( $amount ) || (float) $amount < 0 ) ) {
+            return new WP_Error( 'invalid_amount', 'Enter a limit of 0 or more, or leave it empty for no limit.' );
+        }
+        $amount = null === $amount ? null : round( (float) $amount, 2 );
 
+        Raffle_Setup::migration_v18_spend_limits();
         global $wpdb;
-        $current = self::get_settings( $user_id );
+        $current = self::apply_due_change( self::get_settings( $user_id ) );
+        $limit   = null === $current->spend_limit_amount ? null : (float) $current->spend_limit_amount;
+
+        $immediate = null === $limit
+            || 0.0 === $amount
+            || ( null !== $amount && $amount <= $limit && self::PERIOD_DAYS[ $period ] >= self::PERIOD_DAYS[ $current->spend_limit_period ] );
 
         $data = array(
-            'spend_limit_period' => $period,
+            'limit_reviewed'             => 1,
+            'pending_spend_limit_amount' => null,
+            'pending_spend_limit_period' => null,
+            'cool_off_change_until'      => null,
         );
-        $format = array( '%s' );
-
-        if ( $amount > (float) $current->spend_limit_amount ) {
-            // Increase → 24h cool-off. Keep the effective (old) limit, park
-            // the new one in pending_spend_limit_amount.
-            $data['pending_spend_limit_amount'] = $amount;
-            $data['cool_off_change_until']      = gmdate( 'Y-m-d H:i:s', strtotime( '+24 hours' ) );
-            $format[] = '%f';
-            $format[] = '%s';
+        if ( $immediate ) {
+            $data['spend_limit_amount'] = $amount;
+            $data['spend_limit_period'] = $period;
         } else {
-            // Decrease (or unchanged) → apply immediately, clear any pending.
-            $data['spend_limit_amount']         = $amount;
-            $data['pending_spend_limit_amount'] = 0.0;
-            $data['cool_off_change_until']      = null;
-            $format[] = '%f';
-            $format[] = '%f';
-            $format[] = 'NULL';
+            $data['pending_spend_limit_amount'] = $amount;
+            $data['pending_spend_limit_period'] = $period;
+            $data['cool_off_change_until']      = gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
         }
 
-        $wpdb->update(
-            $wpdb->prefix . 'raffle_rg_settings',
-            $data,
-            array( 'user_id' => $user_id ),
-            $format,
-            array( '%d' )
-        );
+        if ( false === $wpdb->update( $wpdb->prefix . 'raffle_rg_settings', $data, array( 'user_id' => $user_id ) ) ) {
+            return new WP_Error( 'save_failed', 'Your limit could not be saved. Please try again.' );
+        }
 
         if ( class_exists( 'Raffle_Audit' ) ) {
             Raffle_Audit::log( 0, 'rg_spend_limit_changed', sprintf(
-                'User #%d set spend limit to %s / %s.',
-                $user_id, wpr_price( $amount ), $period
+                'User #%d set spend limit to %s (%s)%s.',
+                $user_id,
+                null === $amount ? 'none' : wpr_price( $amount ),
+                $period,
+                $immediate ? '' : ', effective in 24 hours'
             ), 'system' );
         }
 

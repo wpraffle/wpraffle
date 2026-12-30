@@ -39,13 +39,13 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
     <h4 style="margin:0 0 6px;font-size:15px;color:var(--wpr-text-primary);"><svg class="wpr-icon wpr-icon--sm"><use href="#wpr-chart"></use></svg> Spending Limit</h4>
     <p style="font-size:12px;color:var(--wpr-text-muted);margin:0 0 14px;">Caps how much you can spend on competition entries per period.</p>
 
-    <?php if ( (float) $settings->spend_limit_amount > 0 ) : ?>
+    <?php if ( null !== $settings->spend_limit_amount ) : ?>
         <div style="background:var(--wpr-success-bg);border:1px solid var(--wpr-success-bg);border-radius:8px;padding:12px;margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--wpr-success-text);">
                 <span>Used this <?php echo esc_html( $settings->spend_limit_period ); ?>:</span>
                 <strong><?php echo esc_html( wpr_price( $spend_used ) ); ?> / <?php echo esc_html( wpr_price( $settings->spend_limit_amount ) ); ?></strong>
             </div>
-            <?php $pct = min( 100, round( ( $spend_used / max( 1, $settings->spend_limit_amount ) ) * 100 ) ); ?>
+            <?php $pct = (float) $settings->spend_limit_amount > 0 ? min( 100, round( ( $spend_used / (float) $settings->spend_limit_amount ) * 100 ) ) : 100; ?>
             <div style="background:var(--wpr-bg-muted);border-radius:10px;height:8px;margin-top:8px;overflow:hidden;">
                 <div style="background:<?php echo $pct >= 90 ? '#dc2626' : 'var(--wpr-success)'; ?>;width:<?php echo esc_attr( $pct ); ?>%;height:100%;"></div>
             </div>
@@ -54,7 +54,7 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
 
     <?php if ( $cool_off ) : ?>
         <div style="background:var(--wpr-accent-bg);border:1px solid var(--wpr-accent-border);border-radius:8px;padding:10px;font-size:12px;color:var(--wpr-accent-text);margin-bottom:12px;">
-            An increase to your limit is pending and will take effect after <?php echo esc_html( date_i18n( 'jS F Y g:i a', strtotime( $settings->cool_off_change_until ) ) ); ?> (24-hour cool-off).
+            A change to your limit is pending and will take effect after <?php echo esc_html( date_i18n( 'jS F Y g:i a', strtotime( $settings->cool_off_change_until ) ) ); ?> (24-hour cool-off).
         </div>
     <?php endif; ?>
 
@@ -69,11 +69,11 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
         </div>
         <div>
             <label style="display:block;font-size:11px;color:var(--wpr-text-muted);margin-bottom:3px;">Limit (<?php echo esc_html( wpr_currency_symbol() ); ?>)</label>
-            <input type="number" name="amount" min="0" step="0.01" value="<?php echo esc_attr( $settings->spend_limit_amount ); ?>" style="padding:6px 8px;border:1px solid var(--wpr-border-color);border-radius:6px;width:120px;background:var(--wpr-bg-surface);color:var(--wpr-text-primary);">
+            <input type="number" name="amount" min="0" step="0.01" placeholder="No limit" value="<?php echo esc_attr( (string) $settings->spend_limit_amount ); ?>" style="padding:6px 8px;border:1px solid var(--wpr-border-color);border-radius:6px;width:120px;background:var(--wpr-bg-surface);color:var(--wpr-text-primary);">
         </div>
         <button type="submit" class="woocommerce-Button button" style="background:var(--wpr-accent);color:var(--wpr-text-inverse);">Save Limit</button>
     </form>
-    <p style="font-size:11px;color:var(--wpr-text-muted);margin-top:8px;">Decreases apply immediately. Increases have a 24-hour cool-off period.</p>
+    <p style="font-size:11px;color:var(--wpr-text-muted);margin-top:8px;">Leave empty for no limit; 0 blocks paid entries. Stricter limits apply immediately. Looser ones take effect after 24 hours.</p>
 </div>
 
 <!-- Self-Exclusion -->
