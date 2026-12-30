@@ -14,6 +14,8 @@
 - New admin dashboard: today's sales, a "needs your attention" list and a shared design system.
 - My Account shows results on the page instead of in browser pop-ups.
 - Creating and editing a competition is split into five steps with a live summary; a one-page view is still available.
+- Settings have a search box, clearer sections and a save button that stays in view.
+- Competition pages show the running total, a free entry link next to the button, and a sticky entry bar on phones.
 
 ### Fixed
 

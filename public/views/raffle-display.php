@@ -188,7 +188,7 @@ if ( $progress >= 85 ) {
                 <?php wpr_icon( 'star', 'wpr-icon--sm' ); ?>
                 <span class="raffle-odds-label"><?php esc_html_e( 'Your odds with', 'wpraffle' ); ?>
                     <strong class="raffle-odds-qty">1</strong>
-                    <?php esc_html_e( 'ticket:', 'wpraffle' ); ?>
+                    <span class="raffle-odds-unit" data-one="<?php esc_attr_e( 'ticket:', 'wpraffle' ); ?>" data-many="<?php esc_attr_e( 'tickets:', 'wpraffle' ); ?>"><?php esc_html_e( 'ticket:', 'wpraffle' ); ?></span>
                 </span>
                 <strong class="raffle-odds-value">1 in <?php echo esc_html( number_format_i18n( max( 1, (int) $raffle->total_tickets ) ) ); ?></strong>
             </div>
@@ -437,9 +437,17 @@ if ( $progress >= 85 ) {
                         <!-- Enter Button -->
                         <div class="raffle-enter-action-wrapper">
                             <?php if ( $remaining > 0 ) : ?>
+                                <p class="raffle-entry-total" data-price="<?php echo esc_attr( (float) $raffle->ticket_price ); ?>" data-one="<?php esc_attr_e( '1 ticket', 'wpraffle' ); ?>" data-many="<?php /* translators: %s: number of tickets. */ esc_attr_e( '%s tickets', 'wpraffle' ); ?>" aria-live="polite">
+                                    <span class="raffle-entry-total-qty"><?php esc_html_e( '1 ticket', 'wpraffle' ); ?></span>
+                                    <strong class="raffle-entry-total-price"><?php echo esc_html( wpr_price( $raffle->ticket_price ) ); ?></strong>
+                                </p>
                                 <button type="button" class="raffle-enter-comp-btn" id="raffle-enter-comp-submit-btn">
                                     ENTER COMPETITION
                                 </button>
+                                <p class="raffle-free-route">
+                                    <?php esc_html_e( 'No purchase necessary.', 'wpraffle' ); ?>
+                                    <button type="button" class="raffle-free-route-link"><?php esc_html_e( 'Enter free by post', 'wpraffle' ); ?></button>
+                                </p>
                             <?php else : ?>
                                 <div class="raffle-sold-out-badge">SOLD OUT</div>
                             <?php endif; ?>

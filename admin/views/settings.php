@@ -95,7 +95,7 @@ $test_failed = isset( $_GET['test'] ) && $_GET['test'] === 'failed';
 $latest_version = get_transient( 'wpraffle_latest_version' );
 $update_available = $latest_version && version_compare( $latest_version, RAFFLE_SYSTEM_VERSION, '>' );
 ?>
-<div class="wrap rs-wrap">
+<div class="wrap rs-wrap wpr-ui wpr-settings">
 
     <div class="rs-page-header">
         <div>
@@ -119,6 +119,35 @@ $update_available = $latest_version && version_compare( $latest_version, RAFFLE_
     <?php if ( $has_error ) : ?>
         <div class="notice notice-error is-dismissible"><p><strong><?php esc_html_e( 'Settings not saved:', 'wpraffle' ); ?></strong> <?php echo esc_html( $error_message ); ?></p></div>
     <?php endif; ?>
+
+    <div class="wpr-settings-search">
+        <label class="screen-reader-text" for="wpr-settings-search"><?php esc_html_e( 'Search settings', 'wpraffle' ); ?></label>
+        <input type="search" id="wpr-settings-search" placeholder="<?php esc_attr_e( 'Search settings…', 'wpraffle' ); ?>" autocomplete="off">
+        <ul id="wpr-settings-results" hidden></ul>
+    </div>
+    <?php
+    $search_index = array(
+        'general'  => array( 'Company Name', 'Company Address', 'Site Logo URL', 'Currency Code', 'Winners Page', 'Default Max Tickets Per User', 'Publish full winner names' ),
+        'pages'    => array( 'Page Assignments', 'Shortcode Reference', 'Elementor Widgets', 'Shortcode Customisation' ),
+        'email'    => array( 'From Name', 'From Email', 'Accent Colour', 'Logo URL', 'Footer Text', 'Ticket PDF Attachment', 'Automated Email Types', 'Admin Notification Recipients', 'Send Test Email' ),
+        'legal'    => array( 'Competition Rules Template', 'FAQ Items', 'Available Placeholders' ),
+        'sync'     => array( 'Product Sync', 'Wallet / Credit Payout Sync' ),
+        'advanced' => array( 'Duplicate Handling', 'Trusted Proxy IPs', 'Scheduled Tasks', 'Charity Totals' ),
+        'styling'  => array( 'Theme Integration', 'Theme Presets', 'Custom Colour Overrides' ),
+        'updates'  => array( 'Auto-Update', 'Usage Tracking' ),
+    );
+    $search_items = array();
+    foreach ( $search_index as $search_tab => $labels ) {
+        foreach ( $labels as $label ) {
+            $search_items[] = array(
+                'label' => $label,
+                'tab'   => $tabs[ $search_tab ],
+                'url'   => admin_url( 'admin.php?page=wpraffle-settings&tab=' . $search_tab . '&find=' . rawurlencode( $label ) ),
+            );
+        }
+    }
+    ?>
+    <script type="application/json" id="wpr-settings-index"><?php echo wp_json_encode( $search_items, JSON_HEX_TAG ); ?></script>
 
     <!-- Tab Navigation -->
     <nav class="nav-tab-wrapper wp-clearfix" style="margin-bottom:24px;">

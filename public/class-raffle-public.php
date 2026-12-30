@@ -44,6 +44,7 @@ class Raffle_Public {
         wp_register_style( 'wpraffle-icons', RAFFLE_SYSTEM_URL . 'assets/css/icons.css', array(), RAFFLE_SYSTEM_VERSION );
         wp_register_style( 'raffle-public', RAFFLE_SYSTEM_URL . 'assets/css/public.css', array( 'wpraffle-icons' ), RAFFLE_SYSTEM_VERSION );
         wp_register_script( 'raffle-public', RAFFLE_SYSTEM_URL . 'assets/js/public.js', array( 'jquery' ), RAFFLE_SYSTEM_VERSION, true );
+        wp_register_script( 'raffle-entry-page', RAFFLE_SYSTEM_URL . 'assets/js/entry-page.js', array( 'raffle-public' ), RAFFLE_SYSTEM_VERSION, true );
     }
 
     /**
@@ -110,6 +111,7 @@ class Raffle_Public {
         wp_enqueue_style( 'raffle-public' );
         wp_enqueue_style( 'raffle-design-146', RAFFLE_SYSTEM_URL . 'public/css/design-1.4.6.css', array( 'raffle-public' ), RAFFLE_SYSTEM_VERSION );
         wp_enqueue_script( 'raffle-public' );
+        wp_enqueue_script( 'raffle-entry-page' );
 
         $localize_data = array(
             'ajax_url'        => admin_url( 'admin-ajax.php' ),

@@ -73,3 +73,15 @@
 .wpr-ui .wpr-preview > h2 { padding: 0; }
 .wpr-steps-main .postbox .inside { overflow-x: auto; }
 .wpr-steps-main .postbox .inside table.widefat { min-width: 520px; }
+
+/* Settings screen */
+.wpr-settings-search { position: relative; max-width: 420px; margin: 0 0 16px; }
+.wpr-settings-search input { width: 100%; padding: 6px 12px; border-radius: 8px; }
+.wpr-settings-search ul { position: absolute; z-index: 20; left: 0; right: 0; margin: 4px 0 0; background: #fff; border: 1px solid var(--wpr-ui-line); border-radius: 8px; box-shadow: 0 8px 24px rgba(17, 24, 39, .12); }
+.wpr-settings-search li { margin: 0; }
+.wpr-settings-search a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; text-decoration: none; }
+.wpr-settings-search a:hover, .wpr-settings-search a:focus { background: #eef2ff; }
+.wpr-settings-search a span { color: var(--wpr-ui-muted); }
+.wpr-ui.wpr-settings .rs-card { border: 1px solid var(--wpr-ui-line); border-radius: var(--wpr-ui-radius); box-shadow: var(--wpr-ui-shadow); }
+.wpr-settings p.submit { position: sticky; bottom: 0; z-index: 5; padding: 12px 0; background: #f0f0f1; border-top: 1px solid var(--wpr-ui-line); }
+.wpr-settings .wpr-found { outline: 2px solid var(--wpr-ui-accent); outline-offset: 4px; }

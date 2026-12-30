@@ -2465,3 +2465,14 @@ li.raffle-product-card > *:not(.rc-card) {
     .raffle-bundle-pill:hover,
     .raffle-share-btn:hover { transform: none; }
 }
+/* Entry total, free route and sticky entry bar */
+.raffle-entry-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 10px; }
+.raffle-entry-total strong { font-size: 24px; }
+.raffle-free-route { margin: 10px 0 0; text-align: center; font-size: 13px; }
+.raffle-container .raffle-free-route-link { background: none; border: 0; padding: 0; margin: 0; min-height: 0; box-shadow: none; color: inherit; font: inherit; text-decoration: underline; text-transform: none; cursor: pointer; }
+.raffle-sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #111827; color: #fff; box-shadow: 0 -6px 20px rgba(0, 0, 0, .2); }
+.raffle-sticky-bar.is-visible { display: flex; }
+.raffle-sticky-bar span { display: block; font-size: 12px; opacity: .8; }
+.raffle-sticky-bar strong { font-size: 18px; }
+.raffle-sticky-bar button { flex: none; border: 0; border-radius: 8px; padding: 12px 20px; font-weight: 700; background: var(--wpr-accent, #6c5ce7); color: #fff; cursor: pointer; }
+@media (min-width: 783px) { .raffle-sticky-bar.is-visible { display: none; } }

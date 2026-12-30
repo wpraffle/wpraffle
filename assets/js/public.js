@@ -74,6 +74,8 @@
     }
     var oneIn = Math.max(1, Math.round(total / qty));
     oddsBox.find(".raffle-odds-qty").text(qty);
+    var unit = oddsBox.find(".raffle-odds-unit");
+    unit.text(unit.data(qty === 1 ? "one" : "many"));
     oddsBox.find(".raffle-odds-value").text("1 in " + oneIn.toLocaleString());
   }
 
