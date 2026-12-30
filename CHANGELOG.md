@@ -11,11 +11,14 @@
 - Credit card rules per payment method: monthly cap, and no credit for instant-win competitions.
 - Complaints form (`[wpraffle_complaint]`) and log; support links (`[wpraffle_support]`).
 - Automated test suite in `tests/`.
+- New admin dashboard: today's sales, a "needs your attention" list and a shared design system.
+- My Account shows results on the page instead of in browser pop-ups.
 
 ### Fixed
 
 - Spending limits and exclusions follow the person by account and email, and apply to the whole basket.
 - A new exclusion can no longer shorten an existing one.
+- Dashboard bar charts draw again.
 - A competition product added to the basket without an entry can no longer be paid for.
 
 ## [1.4.7] — 2026-12-30

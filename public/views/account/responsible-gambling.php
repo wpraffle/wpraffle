@@ -114,45 +114,50 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
 
 <script>
 jQuery(function($){
+    var nonce = '<?php echo esc_js( $rg_nonce ); ?>';
+
+    // Show the outcome next to the form it came from, and announce it to screen readers.
+    function say($form, text, ok) {
+        var $note = $form.next('.wpr-rg-note');
+        if (!$note.length) {
+            $note = $('<p class="wpr-rg-note" role="status" style="margin:10px 0 0;font-size:13px;font-weight:600;"></p>').insertAfter($form);
+        }
+        $note.css('color', ok ? 'var(--wpr-success-text,#047857)' : '#dc2626').text(text);
+    }
+
+    function send($form, data) {
+        var $btn = $form.find('button[type="submit"]'), label = $btn.text();
+        $btn.prop('disabled', true).text('Saving...');
+        $.post(rafflePublic.ajax_url, $.extend({ nonce: nonce }, data))
+            .done(function(res){
+                var ok = !!(res && res.success);
+                say($form, (res && res.data && res.data.message) || 'Something went wrong. Please try again.', ok);
+                if (ok) { setTimeout(function(){ location.reload(); }, 2500); return; }
+                $btn.prop('disabled', false).text(label);
+            })
+            .fail(function(){
+                say($form, 'Connection error. Please try again.', false);
+                $btn.prop('disabled', false).text(label);
+            });
+    }
+
     $('#wpraffle-rg-limit-form').on('submit', function(e){
         e.preventDefault();
-        var btn = $(this).find('button[type="submit"]');
-        btn.prop('disabled', true).text('Saving...');
-        $.post(rafflePublic.ajax_url, {
-            action: 'raffle_rg_save_limit',
-            nonce: '<?php echo esc_js( $rg_nonce ); ?>',
-            period: $(this).find('[name="period"]').val(),
-            amount: $(this).find('[name="amount"]').val()
-        }, function(res){
-            btn.prop('disabled', false).text('Save Limit');
-            alert(res.success ? res.data.message : (res.data.message || 'Error'));
-            if (res.success) location.reload();
-        }).fail(function(){ btn.prop('disabled', false).text('Save Limit'); alert('Connection error.'); });
+        var $f = $(this);
+        send($f, { action: 'raffle_rg_save_limit', period: $f.find('[name="period"]').val(), amount: $f.find('[name="amount"]').val() });
     });
 
     $('#wpraffle-rg-close-form').on('submit', function(e){
         e.preventDefault();
         if (!confirm('Close permanently? This cannot be undone.')) return;
-        $.post(rafflePublic.ajax_url, { action: 'raffle_rg_close', nonce: '<?php echo esc_js( $rg_nonce ); ?>' }, function(res){
-            alert(res.data.message || 'Error');
-            if (res.success) location.reload();
-        }).fail(function(){ alert('Connection error.'); });
+        send($(this), { action: 'raffle_rg_close' });
     });
 
     $('#wpraffle-rg-exclude-form').on('submit', function(e){
         e.preventDefault();
         if (!confirm('Are you sure? Self-exclusion CANNOT be reversed early.')) return;
-        var btn = $(this).find('button[type="submit"]');
-        btn.prop('disabled', true).text('Processing...');
-        $.post(rafflePublic.ajax_url, {
-            action: 'raffle_rg_self_exclude',
-            nonce: '<?php echo esc_js( $rg_nonce ); ?>',
-            days: $(this).find('[name="days"]').val()
-        }, function(res){
-            btn.prop('disabled', false).text('Exclude Me');
-            alert(res.success ? res.data.message : (res.data.message || 'Error'));
-            if (res.success) location.reload();
-        }).fail(function(){ btn.prop('disabled', false).text('Exclude Me'); alert('Connection error.'); });
+        var $f = $(this);
+        send($f, { action: 'raffle_rg_self_exclude', days: $f.find('[name="days"]').val() });
     });
 });
 </script>
