@@ -86,4 +86,22 @@ $looks = WPRaffle_Theme_Customise::looks(); $look = reset( $looks );
 ok( 'Summer sale' === $look['name'] && 'fairway' === $look['state']['preset'] && 'arcade' === get_option( 'wpraffle_theme_settings' )['preset'], 'control center: saving a look does not publish it' );
 WPRaffle_Theme_Customise::delete_look( key( $looks ) );
 ok( array() === WPRaffle_Theme_Customise::looks(), 'control center: a saved look can be deleted' );
+
+// Quick setup: fills the gaps and leaves what the owner already has.
+$own = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'My front', 'post_name' => 'my-front' ) );
+update_option( 'show_on_front', 'page' ); update_option( 'page_on_front', $own );
+set_theme_mod( 'nav_menu_locations', array() );
+WPRaffle_Theme_Control_Center::run_quick_setup( array( 'site_name' => 'Apex <b>Draws</b>', 'preset' => 'motor', 'pages' => '1', 'menu' => '1' ) );
+ok( 'Apex Draws' === get_option( 'blogname' ), 'quick setup: the site name is saved as plain text' );
+ok( 'motor' === get_option( 'wpraffle_theme_settings' )['preset'], 'quick setup: the chosen look is applied' );
+ok( (int) get_option( 'page_on_front' ) === $own, 'quick setup: an existing homepage is kept' );
+$p = get_page_by_path( 'complaints' );
+ok( $p && false !== strpos( $p->post_content, '[wpraffle_complaint]' ), 'quick setup: the complaints page carries the form' );
+$menu = get_nav_menu_locations();
+ok( ! empty( $menu['primary'] ), 'quick setup: a menu is assigned when there is none' );
+$pages = wp_count_posts( 'page' )->publish;
+set_theme_mod( 'nav_menu_locations', array( 'primary' => 999 ) );
+WPRaffle_Theme_Control_Center::run_quick_setup( array( 'site_name' => '', 'preset' => 'nonsense', 'pages' => '1', 'menu' => '1' ) );
+ok( 'Apex Draws' === get_option( 'blogname' ) && 'motor' === get_option( 'wpraffle_theme_settings' )['preset'], 'quick setup: blank or unknown values change nothing' );
+ok( 999 === get_nav_menu_locations()['primary'] && wp_count_posts( 'page' )->publish === $pages, 'quick setup: running it again adds nothing' );
 done();
