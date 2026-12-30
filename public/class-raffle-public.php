@@ -112,6 +112,9 @@ class Raffle_Public {
         wp_enqueue_style( 'raffle-design-146', RAFFLE_SYSTEM_URL . 'public/css/design-1.4.6.css', array( 'raffle-public' ), RAFFLE_SYSTEM_VERSION );
         wp_enqueue_script( 'raffle-public' );
         wp_enqueue_script( 'raffle-entry-page' );
+        if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+            wp_enqueue_style( 'raffle-account', RAFFLE_SYSTEM_URL . 'assets/css/account.css', array( 'raffle-public' ), RAFFLE_SYSTEM_VERSION );
+        }
 
         $localize_data = array(
             'ajax_url'        => admin_url( 'admin-ajax.php' ),

@@ -11,11 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 $user_id     = get_current_user_id();
 $gdpr_nonce  = wp_create_nonce( 'raffle_my_data_nonce' );
 ?>
-<h3 style="margin:0 0 6px;font-size:18px;color:var(--wpr-text-primary);">Data & Privacy</h3>
+<h3>Data & Privacy</h3>
 <p style="color:var(--wpr-text-muted);font-size:13px;margin:0 0 20px;">You have the right to export or delete your raffle data in accordance with GDPR regulations.</p>
 
 <!-- What we hold -->
-<div style="background:var(--wpr-bg-muted);border:1px solid var(--wpr-border-color);border-radius:12px;padding:18px;margin-bottom:20px;">
+<div class="wpr-acc-card">
     <h4 style="margin:0 0 10px;font-size:14px;color:var(--wpr-text-primary);">What data we hold about you</h4>
     <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--wpr-text-muted);line-height:1.7;">
         <li><strong>Competition entries</strong> — tickets, purchases, entry dates</li>

@@ -38,8 +38,8 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
 <?php endif; ?>
 
 <!-- Spend Limit -->
-<div style="background:var(--wpr-bg-surface);border:1px solid var(--wpr-border-color);border-radius:12px;padding:20px;margin-bottom:16px;">
-    <h4 style="margin:0 0 6px;font-size:15px;color:var(--wpr-text-primary);"><svg class="wpr-icon wpr-icon--sm"><use href="#wpr-chart"></use></svg> Spending Limit</h4>
+<div class="wpr-acc-card">
+    <h4><svg class="wpr-icon wpr-icon--sm"><use href="#wpr-chart"></use></svg> Spending Limit</h4>
     <p style="font-size:12px;color:var(--wpr-text-muted);margin:0 0 14px;">Caps how much you can spend on competition entries per period.</p>
 
     <?php if ( null !== $settings->spend_limit_amount ) : ?>
@@ -80,8 +80,8 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
 </div>
 
 <!-- Self-Exclusion -->
-<div style="background:var(--wpr-bg-surface);border:1px solid var(--wpr-border-color);border-radius:12px;padding:20px;margin-bottom:16px;">
-    <h4 style="margin:0 0 6px;font-size:15px;color:var(--wpr-text-primary);"><svg class="wpr-icon wpr-icon--sm"><use href="#wpr-x-circle"></use></svg> Self-Exclusion</h4>
+<div class="wpr-acc-card">
+    <h4><svg class="wpr-icon wpr-icon--sm"><use href="#wpr-x-circle"></use></svg> Self-Exclusion</h4>
     <p style="font-size:12px;color:var(--wpr-text-muted);margin:0 0 14px;">Block yourself from all competitions for a chosen period. <strong>Cannot be reversed early.</strong></p>
     <form id="wpraffle-rg-exclude-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;" <?php echo $is_excluded ? 'onsubmit="return false;"' : ''; ?>>
         <div>
@@ -100,8 +100,8 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
 </div>
 
 <?php if ( ! $is_closed ) : ?>
-<div style="background:var(--wpr-bg-surface);border:1px solid var(--wpr-border-color);border-radius:12px;padding:20px;margin-bottom:16px;">
-    <h4 style="margin:0 0 6px;font-size:15px;color:var(--wpr-text-primary);">Close to competitions permanently</h4>
+<div class="wpr-acc-card">
+    <h4>Close to competitions permanently</h4>
     <p style="font-size:12px;color:var(--wpr-text-muted);margin:0 0 14px;">Stops all entries and competition marketing for good. <strong>This cannot be undone.</strong></p>
     <form id="wpraffle-rg-close-form">
         <label style="display:block;font-size:12px;margin-bottom:8px;"><input type="checkbox" required> I understand this is permanent.</label>

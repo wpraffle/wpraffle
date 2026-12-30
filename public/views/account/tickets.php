@@ -1,7 +1,6 @@
 <?php
 /**
- * Account tab: Recent Tickets — compact accordion view with Live/Drawn split.
- * Uses inherited theme styles — no hardcoded colours.
+ * Account tab: Tickets — one card per competition, open and past.
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
@@ -31,115 +30,90 @@ $pending = $wpdb->get_results( $wpdb->prepare(
     $email
 ) );
 
-$live   = array();
-$drawn  = array();
+// One card per competition, however many orders the entries came from.
+$entries = array();
 foreach ( $purchases as $p ) {
-    $state = Raffle_Public::get_raffle_state( $p );
-    if ( $state === 'live' ) {
-        $live[] = $p;
+    if ( ! isset( $entries[ $p->raffle_id ] ) ) {
+        $entries[ $p->raffle_id ] = array( 'raffle' => $p, 'tickets' => array() );
+    }
+    $entries[ $p->raffle_id ]['tickets'] = array_merge(
+        $entries[ $p->raffle_id ]['tickets'],
+        $wpdb->get_results( $wpdb->prepare( "SELECT id, ticket_number FROM {$wpdb->prefix}raffle_tickets WHERE purchase_id = %d", $p->id ) )
+    );
+}
+$live = array();
+$past = array();
+foreach ( $entries as $entry ) {
+    if ( 'live' === Raffle_Public::get_raffle_state( $entry['raffle'] ) ) {
+        $live[] = $entry;
     } else {
-        $drawn[] = $p;
+        $past[] = $entry;
     }
 }
+$shop_url = apply_filters( 'woocommerce_return_to_shop_redirect', wc_get_page_permalink( 'shop' ) );
+$sections = array(
+    array( __( 'Open competitions', 'wpraffle' ), $live, __( 'You have no entries in open competitions.', 'wpraffle' ) ),
+    array( __( 'Past competitions', 'wpraffle' ), $past, __( 'No past entries yet.', 'wpraffle' ) ),
+);
 ?>
+<h3><?php esc_html_e( 'My tickets', 'wpraffle' ); ?></h3>
 
-<h3 style="margin:0 0 1em;">
-    <?php wpr_icon( 'ticket', 'wpr-icon--md' ); ?> My Tickets
-</h3>
-
-<!-- Pending / Processing -->
-<?php if ( ! empty( $pending ) ) : ?>
-<div style="margin-bottom:1.5em; padding:0.8em 1em; background:color-mix(in srgb, var(--wpr-urgency-warn, #f59e0b) 8%, transparent); border:1px solid color-mix(in srgb, var(--wpr-urgency-warn, #f59e0b) 30%, transparent); border-radius:8px;">
-    <h4 style="text-transform:uppercase;font-size:0.85em;letter-spacing:0.5px;margin:0 0 0.6em;display:flex;align-items:center;gap:6px;color:var(--wpr-urgency-warn, #b45309);">
-        <?php wpr_icon( 'clock-filled', 'wpr-icon--xs' ); ?> Processing (<?php echo count( $pending ); ?>)
-    </h4>
-    <p style="font-size:0.78em;color:var(--wpr-text-muted);margin:0 0 0.6em;">These entries are confirmed but awaiting payment clearance. Your tickets will appear here once payment completes.</p>
-    <?php foreach ( $pending as $p ) : ?>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0.4em 0.6em;background:var(--wpr-bg-surface);border:1px solid var(--wpr-border-color);border-radius:6px;margin-bottom:0.3em;font-size:0.85em;">
-            <span style="font-weight:600;color:var(--wpr-text-primary);"><?php echo esc_html( $p->title ); ?></span>
-            <span style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:0.7em;padding:1px 6px;border-radius:3px;background:color-mix(in srgb, var(--wpr-urgency-warn, #f59e0b) 15%, transparent);color:var(--wpr-urgency-warn, #b45309);font-weight:700;text-transform:uppercase;"><?php echo esc_html( ucfirst( $p->payment_status ) ); ?></span>
-                <span style="font-size:0.75em;color:var(--wpr-text-muted);"><?php echo esc_html( date_i18n( 'j M Y', strtotime( $p->purchase_date ) ) ); ?></span>
-            </span>
-        </div>
-    <?php endforeach; ?>
-</div>
+<?php if ( $pending ) : ?>
+<section class="wpr-acc-card wpr-acc-card--warn">
+    <h4><?php esc_html_e( 'Waiting for payment', 'wpraffle' ); ?></h4>
+    <p class="wpr-acc-muted"><?php esc_html_e( 'Your ticket numbers will appear here once payment completes.', 'wpraffle' ); ?></p>
+    <ul class="wpr-acc-rows">
+        <?php foreach ( $pending as $p ) : ?>
+            <li><span><?php echo esc_html( $p->title ); ?></span><span class="wpr-acc-muted"><?php echo esc_html( mysql2date( get_option( 'date_format' ), $p->purchase_date ) ); ?></span></li>
+        <?php endforeach; ?>
+    </ul>
+</section>
 <?php endif; ?>
 
-<!-- Live -->
-<div style="margin-bottom:1.5em;">
-    <h4 style="text-transform:uppercase;font-size:0.85em;letter-spacing:0.5px;margin:0 0 0.75em;">
-        <?php wpr_icon( 'ticket', 'wpr-icon--xs' ); ?> Live Competitions (<?php echo count( $live ); ?>)
-    </h4>
-    <?php if ( empty( $live ) ) : ?>
-        <p class="woocommerce-info">No active entries. <a href="<?php echo esc_url( apply_filters( 'woocommerce_return_to_shop_redirect', wc_get_page_permalink( 'shop' ) ) ); ?>">Browse competitions</a></p>
-    <?php else : ?>
-        <?php foreach ( $live as $p ) :
-            $tickets = $wpdb->get_col( $wpdb->prepare( "SELECT ticket_number FROM {$wpdb->prefix}raffle_tickets WHERE purchase_id = %d ORDER BY ticket_number ASC", $p->id ) );
-            $total_digits = strlen( (string) ( $p->total_tickets ?? 3 ) );
-
-            // Odds of winning: user's tickets / total tickets in the raffle.
-            // Capped at the configured total to avoid divide-by-zero / silly values.
-            $my_count = count( $tickets );
-            $total_t  = max( (int) $p->total_tickets, 1 );
-            $odds_one_in = $my_count > 0 ? max( 1, (int) round( $total_t / $my_count ) ) : 0;
-            $odds_pct = $my_count > 0 ? min( 100, ( $my_count / $total_t ) * 100 ) : 0;
-        ?>
-            <details style="margin-bottom:0.4em;">
-                <summary style="cursor:pointer;padding:0.6em 0.8em;border:1px solid var(--wpr-border-color);border-radius:6px;font-weight:600;font-size:0.9em;display:flex;align-items:center;justify-content:space-between;list-style:none;">
-                    <span><?php echo esc_html( $p->title ); ?> <span class="wpr-status-live" style="font-size:0.7em;padding:1px 6px;border-radius:3px;background:var(--wpr-success-bg);color:var(--wpr-success-text);font-weight:700;text-transform:uppercase;">Live</span></span>
-                    <span style="opacity:0.7;font-size:0.8em;color:var(--wpr-text-muted);"><?php echo count( $tickets ); ?> tickets &bull; <?php echo esc_html( date_i18n( 'j M', strtotime( $p->purchase_date ) ) ); ?></span>
-                </summary>
-                <div style="padding:0.6em 0.8em;">
-                    <?php if ( $odds_one_in > 0 ) : ?>
-                        <div style="font-size:0.75em;color:var(--wpr-text-muted);margin-bottom:0.5em;display:flex;align-items:center;gap:6px;">
-                            <?php wpr_icon( 'star', 'wpr-icon--xs' ); ?>
-                            Your odds: <strong style="color:var(--wpr-accent);">1 in <?php echo esc_html( number_format_i18n( $odds_one_in ) ); ?></strong>
-                            <span style="opacity:0.7;">(<?php echo esc_html( round( $odds_pct, 2 ) ); ?>%)</span>
-                        </div>
-                    <?php endif; ?>
-                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                        <?php foreach ( $tickets as $t ) : ?>
-                            <code style="background:var(--wpr-bg-muted);color:var(--wpr-text-primary);padding:2px 6px;border-radius:3px;font-size:0.8em;"><?php echo esc_html( str_pad( $t, $total_digits, '0', STR_PAD_LEFT ) ); ?></code>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            </details>
-        <?php endforeach; ?>
+<?php foreach ( $sections as $index => $section ) : list( $heading, $list, $empty ) = $section; ?>
+    <h4 class="wpr-acc-section"><?php echo esc_html( $heading ); ?> <span><?php echo esc_html( count( $list ) ); ?></span></h4>
+    <?php if ( ! $list ) : ?>
+        <div class="wpr-acc-empty"><p><?php echo esc_html( $empty ); ?></p><?php if ( 0 === $index ) : ?><a class="button" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'Browse competitions', 'wpraffle' ); ?></a><?php endif; ?></div>
     <?php endif; ?>
-</div>
-
-<!-- Drawn -->
-<div>
-    <h4 style="text-transform:uppercase;font-size:0.85em;letter-spacing:0.5px;margin:0 0 0.75em;">
-        <?php wpr_icon( 'trophy', 'wpr-icon--xs' ); ?> Drawn / Past (<?php echo count( $drawn ); ?>)
-    </h4>
-    <?php if ( empty( $drawn ) ) : ?>
-        <p class="woocommerce-info">No past entries yet.</p>
-    <?php else : ?>
-        <?php foreach ( $drawn as $p ) :
-            $tickets = $wpdb->get_col( $wpdb->prepare( "SELECT ticket_number FROM {$wpdb->prefix}raffle_tickets WHERE purchase_id = %d ORDER BY ticket_number ASC", $p->id ) );
-            $total_digits = strlen( (string) ( $p->total_tickets ?? 3 ) );
+    <?php foreach ( $list as $entry ) :
+        $r      = $entry['raffle'];
+        $count  = count( $entry['tickets'] );
+        $total  = max( (int) $r->total_tickets, 1 );
+        $won    = $r->winner_ticket_id && in_array( (int) $r->winner_ticket_id, array_map( 'intval', wp_list_pluck( $entry['tickets'], 'id' ) ), true );
+        $numbers = array_map( 'intval', wp_list_pluck( $entry['tickets'], 'ticket_number' ) );
+        sort( $numbers );
+        if ( 0 === $index ) {
+            $badge = array( 'good', __( 'Open', 'wpraffle' ) );
+        } elseif ( $won ) {
+            $badge = array( 'good', __( 'You won', 'wpraffle' ) );
+        } elseif ( $r->winner_ticket_id ) {
+            $badge = array( '', __( 'Drawn', 'wpraffle' ) );
+        } elseif ( in_array( $r->status, array( 'active', 'finished' ), true ) ) {
+            $badge = array( 'warn', __( 'Awaiting draw', 'wpraffle' ) );
+        } else {
+            $badge = array( '', __( 'Closed', 'wpraffle' ) );
+        }
         ?>
-            <details style="margin-bottom:0.4em;">
-                <summary style="cursor:pointer;padding:0.6em 0.8em;border:1px solid var(--wpr-border-color);border-radius:6px;font-weight:600;font-size:0.9em;display:flex;align-items:center;justify-content:space-between;list-style:none;">
-                    <span><?php echo esc_html( $p->title ); ?> <span style="font-size:0.7em;padding:1px 6px;border-radius:3px;background:var(--wpr-bg-muted);color:var(--wpr-text-muted);font-weight:700;text-transform:uppercase;">Drawn</span></span>
-                    <span style="opacity:0.7;font-size:0.8em;color:var(--wpr-text-muted);"><?php echo count( $tickets ); ?> tickets &bull; <?php echo esc_html( date_i18n( 'j M', strtotime( $p->purchase_date ) ) ); ?></span>
-                </summary>
-                <div style="padding:0.6em 0.8em;display:flex;flex-wrap:wrap;gap:4px;">
-                    <?php foreach ( $tickets as $t ) : ?>
-                        <code style="background:var(--wpr-bg-muted);color:var(--wpr-text-muted);padding:2px 6px;border-radius:3px;font-size:0.8em;"><?php echo esc_html( str_pad( $t, $total_digits, '0', STR_PAD_LEFT ) ); ?></code>
-                    <?php endforeach; ?>
-                </div>
-            </details>
-        <?php endforeach; ?>
-    <?php endif; ?>
-</div>
-
-<script>
-// Remove default details marker
-document.querySelectorAll('.woocommerce-MyAccount-content details summary').forEach(function(s) {
-    s.style.listStyle = 'none';
-    s.style.webkitListStyle = 'none';
-});
-</script>
+        <details class="wpr-acc-card">
+            <summary>
+                <?php if ( $r->prize_image ) : ?><img src="<?php echo esc_url( $r->prize_image ); ?>" alt=""><?php endif; ?>
+                <span class="wpr-acc-main">
+                    <strong><?php echo esc_html( $r->title ); ?></strong>
+                    <span class="wpr-acc-muted">
+                        <?php /* translators: %d: number of tickets. */ echo esc_html( sprintf( _n( '%d ticket', '%d tickets', $count, 'wpraffle' ), $count ) ); ?>
+                        <?php if ( $r->draw_date ) : ?> · <?php echo esc_html( mysql2date( get_option( 'date_format' ), $r->draw_date ) ); ?><?php endif; ?>
+                    </span>
+                </span>
+                <span class="wpr-acc-badge<?php echo $badge[0] ? ' is-' . esc_attr( $badge[0] ) : ''; ?>"><?php echo esc_html( $badge[1] ); ?></span>
+            </summary>
+            <?php if ( 0 === $index && $count ) : ?>
+                <p class="wpr-acc-muted">
+                    <?php /* translators: %s: odds, for example 100. */ echo esc_html( sprintf( __( 'Your odds if every ticket sells: 1 in %s', 'wpraffle' ), number_format_i18n( max( 1, (int) round( $total / $count ) ) ) ) ); ?>
+                </p>
+            <?php endif; ?>
+            <div class="wpr-acc-numbers">
+                <?php foreach ( $numbers as $number ) : ?><code><?php echo esc_html( Raffle_Tickets::format_ticket_number( $number, $total ) ); ?></code><?php endforeach; ?>
+            </div>
+        </details>
+    <?php endforeach; ?>
+<?php endforeach; ?>

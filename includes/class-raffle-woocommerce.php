@@ -136,6 +136,7 @@ class Raffle_WooCommerce {
 			echo '<a class="wpraffle-account-tabs__link' . ( $is_active ? ' is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $is_active ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
 		echo '</nav>';
+        echo '<div class="wpr-acc">';
 
         switch ( $sub ) {
             case 'overview':
@@ -160,6 +161,7 @@ class Raffle_WooCommerce {
                 include RAFFLE_SYSTEM_PATH . 'public/views/account/tickets.php';
                 break;
         }
+        echo '</div>';
     }
 
     /**

@@ -29,72 +29,47 @@ $instant_wins = $wpdb->get_results( $wpdb->prepare(
 ) );
 ?>
 
-<h3 style="margin:0 0 1em;">
-    <?php wpr_icon( 'trophy', 'wpr-icon--md' ); ?> My Wins
-</h3>
+<h3><?php esc_html_e( 'My wins', 'wpraffle' ); ?></h3>
 
 <?php if ( empty( $main_wins ) && empty( $instant_wins ) ) : ?>
-    <p class="woocommerce-info">No wins yet — keep entering!</p>
-<?php else : ?>
+    <div class="wpr-acc-empty"><p><?php esc_html_e( 'No wins yet. Your prizes will appear here.', 'wpraffle' ); ?></p></div>
+<?php endif; ?>
 
-    <?php if ( ! empty( $main_wins ) ) : ?>
-        <details open style="margin-bottom:1em;">
-            <summary style="cursor:pointer;padding:0.6em 0.8em;border:1px solid var(--wpr-border-color);border-radius:6px;font-weight:700;font-size:0.95em;display:flex;align-items:center;justify-content:space-between;list-style:none;">
-                <span><?php wpr_icon( 'trophy', 'wpr-icon--xs' ); ?> Main Prize Wins (<?php echo count( $main_wins ); ?>)</span>
-            </summary>
-            <div style="padding:0.6em 0.8em;display:flex;flex-direction:column;gap:0.5em;">
-                <?php foreach ( $main_wins as $w ) :
-                    $td = strlen( (string) ( $w->total_tickets ?? 3 ) );
-                ?>
-                    <div style="display:flex;align-items:center;gap:0.6em;border:1px solid var(--wpr-border-color);border-radius:6px;padding:0.5em 0.7em;">
-                        <?php if ( $w->prize_image ) : ?>
-                            <img src="<?php echo esc_url( $w->prize_image ); ?>" style="width:40px;height:40px;border-radius:5px;object-fit:cover;flex-shrink:0;" alt="">
-                        <?php endif; ?>
-                        <div style="flex:1;min-width:0;">
-                            <div style="font-weight:700;font-size:0.9em;color:var(--wpr-text-primary);"><?php echo esc_html( $w->title ); ?></div>
-                            <div style="font-size:0.75em;color:var(--wpr-text-muted);">
-                                Winning Ticket: <code style="font-weight:700;background:var(--wpr-bg-muted);color:var(--wpr-text-primary);"><?php echo esc_html( str_pad( $w->ticket_number, $td, '0', STR_PAD_LEFT ) ); ?></code>
-                            </div>
-                            <?php if ( $w->draw_date ) : ?>
-                                <div style="font-size:0.75em;color:var(--wpr-text-muted);">Drawn: <strong><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $w->draw_date ) ) ); ?></strong></div>
-                            <?php endif; ?>
-                            <?php if ( $w->enable_cash_alternative ) : ?>
-                                <div style="font-size:0.75em;color:var(--wpr-text-muted);">Cash alternative: <strong><?php echo esc_html( wpr_price( $w->cash_alternative_amount ) ); ?></strong></div>
-                            <?php endif; ?>
-                        </div>
-                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
-                            <span style="background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:2px 8px;border-radius:10px;font-size:0.65em;font-weight:700;text-transform:uppercase;">Won</span>
-                            <?php if ( ! empty( $w->wc_product_id ) && get_post_status( $w->wc_product_id ) ) : ?>
-                                <a href="<?php echo esc_url( get_permalink( (int) $w->wc_product_id ) ); ?>" style="font-size:0.7em;font-weight:600;color:var(--wpr-accent);text-decoration:none;">View competition &rsaquo;</a>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+<?php if ( $main_wins ) : ?>
+    <h4 class="wpr-acc-section"><?php esc_html_e( 'Main prizes', 'wpraffle' ); ?> <span><?php echo esc_html( count( $main_wins ) ); ?></span></h4>
+    <?php foreach ( $main_wins as $w ) : ?>
+        <article class="wpr-acc-card wpr-acc-row">
+            <?php if ( $w->prize_image ) : ?><img src="<?php echo esc_url( $w->prize_image ); ?>" alt=""><?php endif; ?>
+            <div class="wpr-acc-main">
+                <strong><?php echo esc_html( $w->title ); ?></strong>
+                <span class="wpr-acc-muted">
+                    <?php /* translators: %s: ticket number. */ echo esc_html( sprintf( __( 'Winning ticket %s', 'wpraffle' ), Raffle_Tickets::format_ticket_number( $w->ticket_number, $w->total_tickets ) ) ); ?>
+                    <?php if ( $w->draw_date ) : ?> · <?php echo esc_html( mysql2date( get_option( 'date_format' ), $w->draw_date ) ); ?><?php endif; ?>
+                </span>
+                <?php if ( $w->enable_cash_alternative ) : ?>
+                    <span class="wpr-acc-muted"><?php /* translators: %s: amount. */ echo esc_html( sprintf( __( 'Cash alternative: %s', 'wpraffle' ), wpr_price( $w->cash_alternative_amount ) ) ); ?></span>
+                <?php endif; ?>
+                <?php if ( $w->wc_product_id && get_post_status( $w->wc_product_id ) ) : ?>
+                    <a href="<?php echo esc_url( get_permalink( (int) $w->wc_product_id ) ); ?>"><?php esc_html_e( 'View competition', 'wpraffle' ); ?></a>
+                <?php endif; ?>
             </div>
-        </details>
-    <?php endif; ?>
+            <span class="wpr-acc-badge is-good"><?php esc_html_e( 'Won', 'wpraffle' ); ?></span>
+        </article>
+    <?php endforeach; ?>
+<?php endif; ?>
 
-    <?php if ( ! empty( $instant_wins ) ) : ?>
-        <details style="margin-bottom:1em;">
-            <summary style="cursor:pointer;padding:0.6em 0.8em;border:1px solid var(--wpr-border-color);border-radius:6px;font-weight:700;font-size:0.95em;display:flex;align-items:center;justify-content:space-between;list-style:none;">
-                <span><?php wpr_icon( 'zap', 'wpr-icon--xs' ); ?> Instant Wins (<?php echo count( $instant_wins ); ?>)</span>
-            </summary>
-            <div style="padding:0.6em 0.8em;display:flex;flex-direction:column;gap:0.4em;">
-                <?php foreach ( $instant_wins as $iw ) :
-                    $td = strlen( (string) ( $iw->total_tickets ?? 3 ) );
-                ?>
-                    <div style="display:flex;align-items:center;gap:0.6em;border:1px solid var(--wpr-border-color);border-radius:5px;padding:0.4em 0.7em;">
-                        <span style="flex-shrink:0;color:var(--wpr-accent);"><?php wpr_icon( 'gift', 'wpr-icon--sm' ); ?></span>
-                        <div style="flex:1;min-width:0;">
-                            <div style="font-weight:700;font-size:0.9em;color:var(--wpr-text-primary);"><?php echo esc_html( $iw->prize_name ); ?></div>
-                            <div style="font-size:0.75em;color:var(--wpr-text-muted);">
-                                <?php echo esc_html( $iw->raffle_title ); ?> &bull; #<code style="font-weight:700;background:var(--wpr-bg-muted);color:var(--wpr-text-primary);"><?php echo esc_html( str_pad( $iw->ticket_number, $td, '0', STR_PAD_LEFT ) ); ?></code>
-                            </div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+<?php if ( $instant_wins ) : ?>
+    <h4 class="wpr-acc-section"><?php esc_html_e( 'Instant wins', 'wpraffle' ); ?> <span><?php echo esc_html( count( $instant_wins ) ); ?></span></h4>
+    <?php foreach ( $instant_wins as $iw ) : ?>
+        <article class="wpr-acc-card wpr-acc-row">
+            <div class="wpr-acc-main">
+                <strong><?php echo esc_html( $iw->prize_name ); ?></strong>
+                <span class="wpr-acc-muted">
+                    <?php echo esc_html( $iw->raffle_title ); ?> ·
+                    <?php /* translators: %s: ticket number. */ echo esc_html( sprintf( __( 'Ticket %s', 'wpraffle' ), Raffle_Tickets::format_ticket_number( $iw->ticket_number, $iw->total_tickets ) ) ); ?>
+                </span>
             </div>
-        </details>
-    <?php endif; ?>
-
+            <span class="wpr-acc-badge is-good"><?php esc_html_e( 'Won', 'wpraffle' ); ?></span>
+        </article>
+    <?php endforeach; ?>
 <?php endif; ?>

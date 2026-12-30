@@ -64,24 +64,22 @@ foreach ( $consol_coupons as $cpost ) {
 $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
 ?>
 
-<h3 style="margin:0 0 1em;">
-    <?php wpr_icon( 'gift', 'wpr-icon--md' ); ?> My Coupons
-</h3>
+<h3><?php esc_html_e( 'My coupons', 'wpraffle' ); ?></h3>
 
 <?php if ( $total_coupons === 0 ) : ?>
-    <p class="woocommerce-info">You have no coupons yet. Win an instant prize or enter a competition with a consolation prize to earn coupons!</p>
+    <p class="wpr-acc-empty">You have no coupons yet. Win an instant prize or enter a competition with a consolation prize to earn coupons!</p>
 <?php else : ?>
 
-    <p style="color:var(--wpr-text-muted);font-size:0.85em;margin-bottom:1em;">
+    <p class="wpr-acc-muted">
         These are your coupons from instant wins and consolation prizes. Copy a code and paste it at checkout to redeem.
     </p>
 
     <?php if ( ! empty( $coupon_wins ) ) : ?>
-        <details open style="margin-bottom:1em;">
-            <summary style="cursor:pointer;padding:0.6em 0.8em;border:1px solid var(--wpr-border-color);border-radius:6px;font-weight:700;font-size:0.95em;display:flex;align-items:center;justify-content:space-between;list-style:none;">
+        <details open class="wpr-acc-group">
+            <summary>
                 <span><?php wpr_icon( 'zap', 'wpr-icon--xs' ); ?> Instant Win Coupons (<?php echo count( $coupon_wins ); ?>)</span>
             </summary>
-            <div style="padding:0.6em 0.8em;display:flex;flex-direction:column;gap:0.5em;">
+            <div>
                 <?php foreach ( $coupon_wins as $cw ) :
                     $cfg         = json_decode( $cw->prize_config ?: '', true );
                     $code        = isset( $cfg['coupon_code'] ) ? $cfg['coupon_code'] : '';
@@ -99,9 +97,9 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
                         }
                     }
                 ?>
-                    <div style="display:flex;align-items:center;gap:0.6em;border:1px solid var(--wpr-border-color);border-radius:6px;padding:0.6em 0.8em;">
+                    <div class="wpr-acc-card wpr-acc-row">
                         <span style="flex-shrink:0;color:var(--wpr-accent);"><?php wpr_icon( 'ticket', 'wpr-icon--sm' ); ?></span>
-                        <div style="flex:1;min-width:0;">
+                        <div class="wpr-acc-main">
                             <div style="font-weight:700;font-size:0.9em;color:var(--wpr-text-primary);"><?php echo esc_html( $cw->prize_name ); ?></div>
                             <div style="font-size:0.75em;color:var(--wpr-text-muted);"><?php echo esc_html( $cw->raffle_title ); ?></div>
                             <?php if ( $code ) : ?>
@@ -115,9 +113,9 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
                         </div>
                         <div style="flex-shrink:0;">
                             <?php if ( $used ) : ?>
-                                <span style="background:var(--wpr-bg-muted);color:var(--wpr-text-muted);padding:2px 8px;border-radius:10px;font-size:0.65em;font-weight:700;text-transform:uppercase;">Used</span>
+                                <span class="wpr-acc-badge">Used</span>
                             <?php else : ?>
-                                <span style="background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:2px 8px;border-radius:10px;font-size:0.65em;font-weight:700;text-transform:uppercase;">Ready</span>
+                                <span class="wpr-acc-badge is-good">Ready</span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -127,34 +125,34 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
     <?php endif; ?>
 
     <?php if ( ! empty( $consol_filtered ) ) : ?>
-        <details style="margin-bottom:1em;">
-            <summary style="cursor:pointer;padding:0.6em 0.8em;border:1px solid var(--wpr-border-color);border-radius:6px;font-weight:700;font-size:0.95em;display:flex;align-items:center;justify-content:space-between;list-style:none;">
+        <details class="wpr-acc-group">
+            <summary>
                 <span><?php wpr_icon( 'gift', 'wpr-icon--xs' ); ?> Consolation Coupons (<?php echo count( $consol_filtered ); ?>)</span>
             </summary>
-            <div style="padding:0.6em 0.8em;display:flex;flex-direction:column;gap:0.5em;">
+            <div>
                 <?php foreach ( $consol_filtered as $cpost ) :
                     $coupon = function_exists( 'wc_get_coupon' ) ? new WC_Coupon( $cpost->ID ) : null;
                     $used   = $coupon ? $coupon->get_usage_count() > 0 : false;
                 ?>
-                    <div style="display:flex;align-items:center;gap:0.6em;border:1px solid var(--wpr-border-color);border-radius:6px;padding:0.6em 0.8em;">
+                    <div class="wpr-acc-card wpr-acc-row">
                         <span style="flex-shrink:0;color:var(--wpr-text-muted);"><?php wpr_icon( 'ticket', 'wpr-icon--sm' ); ?></span>
-                        <div style="flex:1;min-width:0;">
+                        <div class="wpr-acc-main">
                             <div style="font-weight:700;font-size:0.9em;color:var(--wpr-text-primary);">
                                 <code class="wpr-copy-code" style="background:var(--wpr-bg-muted);color:var(--wpr-text-primary);padding:3px 8px;border-radius:4px;letter-spacing:0.5px;font-size:0.85em;cursor:pointer;" title="Click to copy"><?php echo esc_html( $cpost->post_title ); ?></code>
                             </div>
                             <?php if ( $coupon ) :
                                 $amount = $coupon->get_amount();
                                 $type   = $coupon->get_discount_type();
-                                $desc   = ( $type === 'percent' ) ? $amount . '% off' : wc_price( $amount );
+                                $desc   = ( $type === 'percent' ) ? $amount . '%' : wc_price( $amount );
                             ?>
-                                <div style="font-size:0.75em;color:var(--wpr-text-muted);margin-top:2px;"><?php echo wp_kses_post( $desc ); ?> <?php echo esc_html( $type === 'percent' ? 'discount' : 'off' ); ?></div>
+                                <div style="font-size:0.75em;color:var(--wpr-text-muted);margin-top:2px;"><?php echo wp_kses_post( $desc ); ?> off</div>
                             <?php endif; ?>
                         </div>
                         <div style="flex-shrink:0;">
                             <?php if ( $used ) : ?>
-                                <span style="background:var(--wpr-bg-muted);color:var(--wpr-text-muted);padding:2px 8px;border-radius:10px;font-size:0.65em;font-weight:700;text-transform:uppercase;">Used</span>
+                                <span class="wpr-acc-badge">Used</span>
                             <?php else : ?>
-                                <span style="background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:2px 8px;border-radius:10px;font-size:0.65em;font-weight:700;text-transform:uppercase;">Ready</span>
+                                <span class="wpr-acc-badge is-good">Ready</span>
                             <?php endif; ?>
                         </div>
                     </div>

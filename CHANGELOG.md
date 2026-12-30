@@ -16,6 +16,7 @@
 - Creating and editing a competition is split into five steps with a live summary; a one-page view is still available.
 - Settings have a search box, clearer sections and a save button that stays in view.
 - Competition pages show the running total, a free entry link next to the button, and a sticky entry bar on phones.
+- My Account tabs share one design; tickets are grouped per competition with combined odds.
 
 ### Fixed
 

@@ -1,0 +1,31 @@
+/* My Account: shared look for every WPRaffle tab. :where() keeps theme overrides easy. */
+:where(.wpraffle-account-tabs) { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 24px; padding-bottom: 6px; }
+:where(.wpraffle-account-tabs__link) { flex: none; padding: 8px 14px; border: 1px solid var(--wpr-border-color, #e5e7eb); border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; }
+:where(.wpraffle-account-tabs__link.is-active) { background: var(--wpr-accent, #6c5ce7); border-color: var(--wpr-accent, #6c5ce7); color: #fff; }
+.wpr-acc h3 { margin: 0 0 16px; font-size: 22px; }
+.wpr-acc h4 { margin: 0 0 8px; font-size: 16px; }
+.wpr-acc h4.wpr-acc-section { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; }
+.wpr-acc-section span { padding: 1px 9px; border-radius: 999px; background: var(--wpr-bg-muted, #f3f4f6); font-size: 12px; }
+.wpr-acc-card { margin: 0 0 12px; padding: 16px; border: 1px solid var(--wpr-border-color, #e5e7eb); border-radius: 12px; background: var(--wpr-bg-surface, #fff); }
+.wpr-acc-card--warn { border-color: #f59e0b; }
+.wpr-acc-row, .wpr-acc-card > summary { display: flex; align-items: center; gap: 12px; }
+.wpr-acc-card > summary { cursor: pointer; list-style: none; }
+.wpr-acc-card > summary::-webkit-details-marker { display: none; }
+.wpr-acc-card > summary::after { content: "▾"; flex: none; opacity: .5; }
+.wpr-acc-card[open] > summary { margin-bottom: 12px; }
+.wpr-acc-card[open] > summary::after { content: "▴"; }
+.wpr-acc img { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+.wpr-acc-main { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.wpr-acc-card .wpr-acc-rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.wpr-acc-muted { font-size: 13px; color: var(--wpr-text-muted, #6b7280); }
+.wpr-acc-badge { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--wpr-bg-muted, #f3f4f6); font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.wpr-acc-badge.is-good { background: var(--wpr-success-bg, #d1fae5); color: var(--wpr-success-text, #065f46); }
+.wpr-acc-badge.is-warn { background: #fef3c7; color: #92400e; }
+.wpr-acc-numbers { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow-y: auto; }
+.wpr-acc-numbers code { padding: 3px 8px; border-radius: 6px; background: var(--wpr-bg-muted, #f3f4f6); font-size: 13px; }
+.wpr-acc-empty { padding: 24px; border: 1px dashed var(--wpr-border-color, #d1d5db); border-radius: 12px; text-align: center; }
+.wpr-acc-group { margin-bottom: 12px; }
+.wpr-acc-group > summary { margin-bottom: 10px; font-weight: 700; cursor: pointer; }
+.wpr-acc-rows { margin: 0; padding: 0; list-style: none; }
+.wpr-acc-rows li { margin: 0; padding: 10px 0; border-top: 1px solid var(--wpr-border-color, #e5e7eb); }
+.wpr-acc > section:not([class]) { padding: 16px; border: 1px solid var(--wpr-border-color, #e5e7eb); border-radius: 12px; background: var(--wpr-bg-surface, #fff); }
