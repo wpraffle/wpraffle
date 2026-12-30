@@ -1,6 +1,6 @@
 # wpraffle — Changelog
 
-## [1.5.0] — unreleased
+## [1.5.0] — 2026-12-30
 
 ### Added
 
@@ -18,6 +18,8 @@
 - Competition pages show the running total, a free entry link next to the button, and a sticky entry bar on phones.
 - My Account tabs share one design; tickets are grouped per competition with combined odds.
 - Winners gallery shortcode `[wpraffle_winners]` with winner photo, quote and draw video.
+- Stepped competition page with bundle prices shown per ticket.
+- Customer pages can be translated; screen reader labels added.
 
 ### Fixed
 - The entry lists page and the Elementor winner widget now respect the "publish full winner names" setting.
@@ -26,14 +28,7 @@
 - A new exclusion can no longer shorten an existing one.
 - Dashboard bar charts draw again.
 - A competition product added to the basket without an entry can no longer be paid for.
-
-## [1.5.0] — 2026-12-30
-
-- Stepped competition page with bundle prices shown per ticket.
-- Redesigned My Account and a winners gallery.
-- Player protection: age check, spend limits including £0, longer suspensions, account closure, credit card controls, complaints form and log.
-- Customer pages can be translated; screen reader labels added.
-- Fixed: competition, winner and entry-list cards squeezed narrow on phones; countdown timezone.
+- Competition, winner and entry-list cards no longer squeeze narrow on phones; countdown timezone.
 
 ## [1.4.7] — 2026-12-30
 
