@@ -56,7 +56,7 @@ $is_list = ( $layout === 'list' );
             <?php if ( $winner_info ) : ?>
             <div style="display: flex; align-items: center; gap: 6px; background: var(--wpr-success-bg); border: 1px solid var(--wpr-success-bg); border-radius: 8px; padding: 6px 12px; flex-shrink: 0;">
                 <?php wpr_icon( 'trophy', 'wpr-icon--sm', 'Winner' ); ?>
-                <span style="font-size: 13px; font-weight: 700; color: var(--wpr-success-text);"><?php echo esc_html( $winner_info->buyer_name ); ?></span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--wpr-success-text);"><?php echo esc_html( Raffle_Public::winner_display_name( $winner_info->buyer_name ) ); ?></span>
                 <span style="font-size: 11px; color: var(--wpr-text-muted);">#<span style="font-family: monospace; background: var(--wpr-success-bg); color: var(--wpr-success-text); padding: 1px 5px; border-radius: 3px; font-weight: bold;"><?php echo esc_html( $formatted_winner_num ); ?></span></span>
             </div>
             <?php endif; ?>
@@ -111,7 +111,7 @@ $is_list = ( $layout === 'list' );
                 <!-- Winner -->
                 <div style="background: var(--wpr-success-bg); border: 1px solid var(--wpr-success-bg); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
                     <?php wpr_icon( 'trophy', 'wpr-icon--sm', 'Winner' ); ?>
-                    <span style="font-size: 14px; font-weight: 700; color: var(--wpr-success-text);"><?php echo esc_html( $winner_info->buyer_name ); ?></span>
+                    <span style="font-size: 14px; font-weight: 700; color: var(--wpr-success-text);"><?php echo esc_html( Raffle_Public::winner_display_name( $winner_info->buyer_name ) ); ?></span>
                     <span style="font-size: 12px; color: var(--wpr-text-muted);">Ticket: <span style="font-family: monospace; background: var(--wpr-success-bg); color: var(--wpr-success-text); padding: 2px 6px; border-radius: 4px; font-weight: bold;"><?php echo esc_html( $formatted_winner_num ); ?></span></span>
                 </div>
                 <?php endif; ?>

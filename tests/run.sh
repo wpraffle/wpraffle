@@ -54,6 +54,7 @@ run harm
 run dashboard
 run form-steps
 run account
+run winners
 run_http http-plugin
 if [ "$HAS_THEME" = 1 ]; then
     run theme wpraffle-theme

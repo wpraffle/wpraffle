@@ -139,9 +139,9 @@ class Raffle_Widget_Winner extends \Elementor\Widget_Base {
         }
 
         $show_avatar = isset( $settings['show_avatar'] ) ? $settings['show_avatar'] : 'yes';
-        $initial     = function_exists( 'mb_substr' ) ? mb_substr( trim( $winner->buyer_name ), 0, 1 ) : substr( trim( $winner->buyer_name ), 0, 1 );
-        $initial     = $initial ? strtoupper( $initial ) : '?';
-        $buyer_name  = $winner->buyer_name ? $winner->buyer_name : __( 'Unknown buyer', 'wpraffle' );
+        $buyer_name  = Raffle_Public::winner_display_name( (string) $winner->buyer_name );
+        $buyer_name  = $buyer_name ? $buyer_name : __( 'Winner', 'wpraffle' );
+        $initial     = strtoupper( function_exists( 'mb_substr' ) ? mb_substr( $buyer_name, 0, 1 ) : substr( $buyer_name, 0, 1 ) );
 
         echo '<div class="wpr-winner-card" style="text-align:center;">';
 

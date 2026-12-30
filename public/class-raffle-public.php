@@ -72,6 +72,7 @@ class Raffle_Public {
                 has_shortcode( $post->post_content, 'raffle_list' ) ||
                 has_shortcode( $post->post_content, 'raffle_ended_list' ) ||
                 has_shortcode( $post->post_content, 'raffle_entry_list' ) ||
+                has_shortcode( $post->post_content, 'wpraffle_winners' ) ||
                 has_shortcode( $post->post_content, 'raffle_live_draw' ) ||
                 has_shortcode( $post->post_content, 'raffle_charities' ) ||
                 has_shortcode( $post->post_content, 'raffle_refer' )

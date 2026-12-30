@@ -1,0 +1,14 @@
+/* Winners gallery. Colours follow the theme's variables. */
+ul.wpr-winners { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px; margin: 0 0 40px; padding: 0; list-style: none; }
+.wpr-winner { display: flex; flex-direction: column; margin: 0; overflow: hidden; border: 1px solid var(--wpr-border-color, #e5e7eb); border-radius: 16px; background: var(--wpr-bg-surface, #fff); color: var(--wpr-text-primary, #111827); }
+.wpr-winner__media { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--wpr-bg-muted, #f3f4f6); }
+.wpr-winner__media img { width: 100%; height: 100%; object-fit: cover; }
+.wpr-winner__body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 18px; }
+.wpr-winner__body p, .wpr-winner__body h3 { margin: 0; }
+.wpr-winner__name { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.wpr-winner h3.wpr-winner__prize { font-size: 20px; line-height: 1.3; }
+.wpr-winner__meta { font-size: 13px; color: var(--wpr-text-muted, #6b7280); }
+.wpr-winner blockquote { margin: 6px 0 0; padding: 0 0 0 12px; border-left: 3px solid var(--wpr-accent, #6c5ce7); font-size: 14px; }
+.wpr-winner p.wpr-winner__links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 600; }
+.wpr-winners-pages { display: flex; justify-content: center; align-items: center; gap: 20px; margin: 24px 0; }
+.wpr-winners-empty { padding: 32px; border: 1px dashed var(--wpr-border-color, #d1d5db); border-radius: 12px; text-align: center; }

@@ -17,8 +17,10 @@
 - Settings have a search box, clearer sections and a save button that stays in view.
 - Competition pages show the running total, a free entry link next to the button, and a sticky entry bar on phones.
 - My Account tabs share one design; tickets are grouped per competition with combined odds.
+- Winners gallery shortcode `[wpraffle_winners]` with winner photo, quote and draw video.
 
 ### Fixed
+- The entry lists page and the Elementor winner widget now respect the "publish full winner names" setting.
 
 - Spending limits and exclusions follow the person by account and email, and apply to the whole basket.
 - A new exclusion can no longer shorten an existing one.
