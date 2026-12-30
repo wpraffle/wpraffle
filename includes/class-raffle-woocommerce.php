@@ -1301,6 +1301,23 @@ class Raffle_WooCommerce {
         return $totals;
     }
 
+    /** Names of competition products in the basket that have no entry attached. */
+    private function cart_lines_without_entry() {
+        global $wpdb;
+        $names = array();
+        foreach ( WC()->cart->get_cart() as $line ) {
+            if ( isset( $line['raffle_id'] ) ) {
+                continue;
+            }
+            $id = (int) $line['product_id'];
+            if ( (int) get_option( 'raffle_system_wc_product_id' ) === $id
+                || $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}raffles WHERE wc_product_id = %d LIMIT 1", $id ) ) ) {
+                $names[] = $line['data']->get_name();
+            }
+        }
+        return $names;
+    }
+
     private function hold_owner() {
         return function_exists( 'WC' ) && WC()->session ? (string) WC()->session->get_customer_id() : '';
     }
@@ -1316,6 +1333,13 @@ class Raffle_WooCommerce {
         global $wpdb;
         $errors = array();
         $holder = $this->hold_owner();
+
+        // A competition product added by a plain WooCommerce link carries no entry:
+        // paying for it would take money and issue no ticket.
+        foreach ( $this->cart_lines_without_entry() as $name ) {
+            /* translators: %s: product name */
+            $errors[] = sprintf( __( 'Please remove "%s" from your basket and enter from the competition page.', 'wpraffle' ), $name );
+        }
 
         foreach ( $this->cart_raffle_totals() as $raffle_id => $line ) {
             // Serialise the availability check and the hold against other buyers.

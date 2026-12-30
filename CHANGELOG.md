@@ -16,6 +16,7 @@
 
 - Spending limits and exclusions follow the person by account and email, and apply to the whole basket.
 - A new exclusion can no longer shorten an existing one.
+- A competition product added to the basket without an entry can no longer be paid for.
 
 ## [1.4.7] — 2026-12-30
 

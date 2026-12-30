@@ -125,4 +125,12 @@ wc_clear_notices(); $_POST['wpraffle_dob'] = '1990-01-01'; Raffle_Age::validate_
 ok( wc_notice_count( 'error' ) === 0, 'classic checkout accepts an adult' );
 update_option( Raffle_Age::OPTION, '0' );
 ok( true === Raffle_Age::check( 0, 'x@example.test', '' ), 'operator can switch the check off' );
+update_option( Raffle_Age::OPTION, '1' ); wp_set_current_user( 0 ); WC()->cart->empty_cart();
+WC()->cart->add_to_cart( raffle( mk_raffle() )->wc_product_id );
+$e = new WP_Error(); do_action( 'woocommerce_store_api_cart_errors', $e, WC()->cart );
+ok( (bool) preg_grep( '/enter from the competition page/', $e->get_error_messages() ), 'competition product without an entry cannot be bought' );
+$mug = new WC_Product_Simple(); $mug->set_name( 'Mug' ); $mug->set_regular_price( '5' ); $mug->set_status( 'publish' ); $mug->save();
+WC()->cart->empty_cart(); WC()->cart->add_to_cart( $mug->get_id() );
+$e = new WP_Error(); do_action( 'woocommerce_store_api_cart_errors', $e, WC()->cart );
+ok( ! $e->has_errors(), 'ordinary products unaffected' );
 done();
