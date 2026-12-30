@@ -16,10 +16,25 @@ $x = req( $ajax, array( 'method' => 'POST', 'body' => array( 'action' => 'raffle
 ok( ! empty( json_decode( $x['body'] )->success ), 'ajax modal order: ' . substr( $x['body'], 0, 120 ) );
 $cart = req( $base . '/?rest_route=/wc/store/v1/cart' ); $c = json_decode( $cart['body'] );
 ok( 200 === $cart['code'] && ! empty( $c->items ) && empty( $c->errors ), 'store api cart readable' );
-$co = req( $base . '/?rest_route=/wc/store/v1/checkout', array( 'method' => 'POST', 'headers' => array( 'Nonce' => wp_remote_retrieve_header( $cart['r'], 'nonce' ), 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( array( 'billing_address' => array( 'first_name' => 'A', 'last_name' => 'B', 'address_1' => '1 St', 'city' => 'Leeds', 'postcode' => 'LS1 1AA', 'country' => 'GB', 'email' => 'a@example.test', 'phone' => '0113' ), 'payment_method' => 'bacs' ) ) ) );
+$place = function ( $dob ) use ( $base, $cart ) { return req( $base . '/?rest_route=/wc/store/v1/checkout', array( 'method' => 'POST', 'headers' => array( 'Nonce' => wp_remote_retrieve_header( $cart['r'], 'nonce' ), 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( array( 'billing_address' => array( 'first_name' => 'A', 'last_name' => 'B', 'address_1' => '1 St', 'city' => 'Leeds', 'postcode' => 'LS1 1AA', 'country' => 'GB', 'email' => 'a@example.test', 'phone' => '0113' ), 'payment_method' => 'bacs', 'additional_fields' => array( 'wpraffle/dob' => $dob ) ) ) ) ); };
+ok( ! empty( json_decode( $cart['body'] )->extensions->wpraffle->needs_age ), 'basket asks for a date of birth' );
+$kid = $place( gmdate( 'd/m/Y', time() - 16 * YEAR_IN_SECONDS ) );
+ok( 400 === $kid['code'] && false !== strpos( $kid['body'], '18 or over' ), 'block checkout refuses under 18s: ' . $kid['code'] );
+$none = $place( '' );
+ok( 400 === $none['code'], 'block checkout refuses a missing date of birth: ' . $none['code'] );
+$co = req( $base . '/?rest_route=/wc/store/v1/checkout', array( 'method' => 'POST', 'headers' => array( 'Nonce' => wp_remote_retrieve_header( $cart['r'], 'nonce' ), 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( array( 'billing_address' => array( 'first_name' => 'A', 'last_name' => 'B', 'address_1' => '1 St', 'city' => 'Leeds', 'postcode' => 'LS1 1AA', 'country' => 'GB', 'email' => 'a@example.test', 'phone' => '0113' ), 'payment_method' => 'bacs', 'additional_fields' => array( 'wpraffle/dob' => '01/01/1990' ) ) ) ) );
 ok( 200 === $co['code'], 'block checkout places the order: ' . $co['code'] . ' ' . substr( $co['body'], 0, 160 ) );
 global $wpdb; wp_cache_flush();
 ok( Raffle_Reservations::held_quantity( $id ) > 0, 'block checkout left a hold' );
+// a basket with no competition entries is never asked for a date of birth
+$mug = new WC_Product_Simple(); $mug->set_name( 'Mug' ); $mug->set_regular_price( '5' ); $mug->set_status( 'publish' ); $mug->save();
+$jar = array(); $start = req( $base . '/?rest_route=/wc/store/v1/cart' );
+$head = array( 'Nonce' => wp_remote_retrieve_header( $start['r'], 'nonce' ), 'Content-Type' => 'application/json' );
+req( $base . '/?rest_route=/wc/store/v1/cart/add-item', array( 'method' => 'POST', 'headers' => $head, 'body' => wp_json_encode( array( 'id' => $mug->get_id(), 'quantity' => 1 ) ) ) );
+$plain = json_decode( req( $base . '/?rest_route=/wc/store/v1/cart' )['body'] );
+ok( 1 === count( $plain->items ) && empty( $plain->extensions->wpraffle->needs_age ), 'ordinary basket does not ask for a date of birth' );
+$done = req( $base . '/?rest_route=/wc/store/v1/checkout', array( 'method' => 'POST', 'headers' => $head, 'body' => wp_json_encode( array( 'billing_address' => array( 'first_name' => 'C', 'last_name' => 'D', 'address_1' => '1 St', 'city' => 'Leeds', 'postcode' => 'LS1 1AA', 'country' => 'GB', 'email' => 'c@example.test', 'phone' => '0113' ), 'payment_method' => 'bacs' ) ) ) );
+ok( 200 === $done['code'], 'ordinary order places without one: ' . $done['code'] . ' ' . substr( $done['body'], 0, 160 ) );
 // admin screens
 $jar = array(); req( $base . '/wp-login.php' );
 $jar['wordpress_test_cookie'] = new WP_Http_Cookie( array( 'name' => 'wordpress_test_cookie', 'value' => 'WP Cookie check' ) );

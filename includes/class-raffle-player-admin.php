@@ -13,6 +13,7 @@ class Raffle_Player_Admin {
 
     public static function init() {
         add_action( 'admin_post_wpraffle_player_lock', array( __CLASS__, 'handle' ) );
+        add_action( 'admin_post_wpraffle_player_settings', array( __CLASS__, 'save_settings' ) );
     }
 
     public static function handle() {
@@ -27,6 +28,16 @@ class Raffle_Player_Admin {
         );
         $notice = is_wp_error( $result ) ? $result->get_error_code() : 'saved';
         wp_safe_redirect( add_query_arg( array( 'page' => 'wpraffle-players', 'notice' => $notice ), admin_url( 'admin.php' ) ) );
+        exit;
+    }
+
+    public static function save_settings() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Unauthorised.', 'wpraffle' ), '', array( 'response' => 403 ) );
+        }
+        check_admin_referer( 'wpraffle_player_settings' );
+        update_option( Raffle_Age::OPTION, isset( $_POST['require_dob'] ) ? '1' : '0' );
+        wp_safe_redirect( add_query_arg( array( 'page' => 'wpraffle-players', 'notice' => 'saved' ), admin_url( 'admin.php' ) ) );
         exit;
     }
 
@@ -65,6 +76,14 @@ class Raffle_Player_Admin {
             <?php if ( isset( $notices[ $notice ] ) ) : ?>
                 <div class="notice notice-<?php echo 'saved' === $notice ? 'success' : 'error'; ?>"><p><?php echo esc_html( $notices[ $notice ] ); ?></p></div>
             <?php endif; ?>
+
+            <h2><?php esc_html_e( 'Age check', 'wpraffle' ); ?></h2>
+            <form method="post" action="<?php echo esc_url( $action ); ?>">
+                <input type="hidden" name="action" value="wpraffle_player_settings">
+                <?php wp_nonce_field( 'wpraffle_player_settings' ); ?>
+                <label><input type="checkbox" name="require_dob" value="1" <?php checked( Raffle_Age::enabled() ); ?>> <?php esc_html_e( 'Require a date of birth, and refuse under 18s', 'wpraffle' ); ?></label>
+                <button class="button"><?php esc_html_e( 'Save', 'wpraffle' ); ?></button>
+            </form>
 
             <h2><?php esc_html_e( 'Lock an account', 'wpraffle' ); ?></h2>
             <form method="post" action="<?php echo esc_url( $action ); ?>">

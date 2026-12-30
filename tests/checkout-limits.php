@@ -13,6 +13,9 @@ WC()->cart->empty_cart(); wc_clear_notices();
 $id = mk_raffle(); cart( $id, 3 );
 ok( errs() === array(), 'store api: valid cart has no errors' );
 $o = wc_create_order(); $o->set_billing_email( 'h@example.test' ); $o->update_meta_data( '_has_raffle_items', 'yes' ); $o->save();
+$refused = false; try { do_action( 'woocommerce_store_api_checkout_order_processed', $o ); } catch ( Exception $e ) { $refused = false !== strpos( $e->getMessage(), 'date of birth' ); }
+ok( $refused, 'block order without a date of birth refused' );
+$o->update_meta_data( '_wc_other/wpraffle/dob', '01/01/1990' );
 do_action( 'woocommerce_store_api_checkout_order_processed', $o );
 ok( Raffle_Reservations::held_quantity( $id ) === 3, 'checkout holds the tickets' );
 ok( errs() === array(), 'own hold does not block the holder' );

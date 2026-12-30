@@ -104,6 +104,12 @@ class Raffle_Free_Entry {
             wp_send_json_error( array( 'message' => $rg->get_error_message() ) );
         }
 
+        $dob = isset( $_POST['dob'] ) ? sanitize_text_field( wp_unslash( $_POST['dob'] ) ) : '';
+        $age = Raffle_Age::check( $rg_user_id, $buyer_email, $dob );
+        if ( is_wp_error( $age ) ) {
+            wp_send_json_error( array( 'message' => $age->get_error_message() ) );
+        }
+
         // SEC-14 FIX: Cumulative ticket limit across ALL entry types (paid + free + referral)
         $max_per_user = (int) ( $raffle->max_tickets_per_user ?? 100 );
         $existing_total = (int) $wpdb->get_var( $wpdb->prepare(

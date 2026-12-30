@@ -1418,6 +1418,9 @@ class Raffle_WooCommerce {
     /** Block checkout: final check, now that the billing email is known. */
     public function store_api_validate_order( $order ) {
         $errors = $this->checkout_errors( $order->get_billing_email(), true );
+        if ( ! $errors && $this->cart_raffle_totals() ) {
+            $errors = array_filter( array( Raffle_Age::order_error( $order ) ) );
+        }
         if ( $errors ) {
             throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'wpraffle_checkout', implode( ' ', $errors ), 400 );
         }

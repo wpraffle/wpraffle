@@ -103,4 +103,26 @@ $_GET = array(); ob_start(); Raffle_Player_Admin::render(); $html = ob_get_clean
 ok( false !== strpos( $html, 'l@example.test' ) && false !== strpos( $html, 'Closed' ), 'admin screen lists players' );
 Raffle_Player_Admin::apply( (string) $l, '', true );
 ok( allowed( $l, 0, 'l@example.test' ), 'admin unlock' );
+
+// age check
+$a = member( 'age@example.test' );
+$years = function ( $y, $days = 0 ) { return ( new DateTimeImmutable( current_time( 'Y-m-d' ) ) )->modify( "-$y years" )->modify( "+$days days" )->format( 'd/m/Y' ); };
+ok( is_wp_error( Raffle_Age::check( 0, 'x@example.test', '' ) ) && is_wp_error( Raffle_Age::check( 0, 'x@example.test', '31/02/1990' ) ), 'missing and impossible dates refused' );
+ok( is_wp_error( Raffle_Age::check( 0, 'x@example.test', $years( 18, 1 ) ) ), 'one day short of 18 refused' );
+ok( true === Raffle_Age::check( 0, 'x@example.test', $years( 18 ) ), '18th birthday accepted' );
+ok( is_wp_error( Raffle_Age::check( $a, 'age@example.test', $years( 15 ) ) ), 'under age member refused' );
+ok( is_wp_error( Raffle_Age::check( $a, 'age@example.test', $years( 40 ) ) ), 'cannot retry with a different date' );
+$b = member( 'adult@example.test' ); Raffle_Age::check( $b, 'adult@example.test', $years( 30 ) );
+ok( Raffle_Age::on_file( $b ) && true === Raffle_Age::check( $b, 'adult@example.test', '' ), 'asked only once' );
+add_filter( 'wpraffle_age_verification', function () { return new WP_Error( 'id', 'ID check failed' ); } );
+ok( is_wp_error( Raffle_Age::check( $b, 'adult@example.test', '' ) ), 'an ID provider can refuse' );
+remove_all_filters( 'wpraffle_age_verification' );
+wc_load_cart(); WC()->cart->empty_cart(); wp_set_current_user( 0 );
+WC()->cart->add_to_cart( raffle( $id )->wc_product_id, 1, 0, array(), array( 'raffle_id' => $id, 'raffle_quantity' => 1, 'raffle_unit_price' => 2 ) );
+wc_clear_notices(); $_POST = array( 'billing_email' => 'x@example.test' ); Raffle_Age::validate_classic();
+ok( wc_notice_count( 'error' ) === 1, 'classic checkout requires a date of birth' );
+wc_clear_notices(); $_POST['wpraffle_dob'] = '1990-01-01'; Raffle_Age::validate_classic();
+ok( wc_notice_count( 'error' ) === 0, 'classic checkout accepts an adult' );
+update_option( Raffle_Age::OPTION, '0' );
+ok( true === Raffle_Age::check( 0, 'x@example.test', '' ), 'operator can switch the check off' );
 done();
