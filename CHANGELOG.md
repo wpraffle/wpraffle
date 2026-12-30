@@ -1,5 +1,22 @@
 # wpraffle — Changelog
 
+## [1.5.0] — unreleased
+
+### Added
+
+- Age check: date of birth at checkout and free entry, under 18s refused (on by default).
+- Spending limits of zero or more, offered at registration and after a first entry.
+- Breaks, six-month and longer suspensions, permanent closure, and no competition marketing to those closed or suspended.
+- Raffles → Player Protection: locks, players to check on, instant-win majority warning.
+- Credit card rules per payment method: monthly cap, and no credit for instant-win competitions.
+- Complaints form (`[wpraffle_complaint]`) and log; support links (`[wpraffle_support]`).
+- Automated test suite in `tests/`.
+
+### Fixed
+
+- Spending limits and exclusions follow the person by account and email, and apply to the whole basket.
+- A new exclusion can no longer shorten an existing one.
+
 ## [1.4.7] — 2026-12-30
 
 ### Fixed

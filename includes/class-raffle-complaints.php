@@ -127,6 +127,13 @@ class Raffle_Complaints {
         $info = trim( (string) get_option( self::OPTION_INFO, '' ) );
         ob_start();
         ?>
+        <style>
+            .wpr-complaint-form{max-width:36rem}
+            .wpr-complaint-form label{display:block;font-weight:600}
+            .wpr-complaint-form input[type=text],.wpr-complaint-form input[type=email],.wpr-complaint-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:.35rem;font-weight:400}
+            .wpr-complaint-error{color:#b91c1c}
+            .wpr-complaint-info{font-size:.9em;opacity:.8}
+        </style>
         <form class="wpr-complaint-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
             <?php if ( isset( $errors[ $error ] ) ) : ?>
                 <p class="wpr-complaint-error" role="alert"><?php echo esc_html( $errors[ $error ] ); ?></p>
@@ -138,7 +145,7 @@ class Raffle_Complaints {
             <p><label><?php esc_html_e( 'Competition or order (optional)', 'wpraffle' ); ?><br><input type="text" name="competition" maxlength="190"></label></p>
             <p><label><?php esc_html_e( 'What happened?', 'wpraffle' ); ?><br><textarea name="message" rows="6" required maxlength="5000"></textarea></label></p>
             <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
-            <p><button type="submit" class="button"><?php esc_html_e( 'Send complaint', 'wpraffle' ); ?></button></p>
+            <p><button type="submit" class="button wp-element-button"><?php esc_html_e( 'Send complaint', 'wpraffle' ); ?></button></p>
             <?php if ( '' !== $info ) : ?>
                 <p class="wpr-complaint-info"><?php echo nl2br( esc_html( $info ) ); ?></p>
             <?php endif; ?>
