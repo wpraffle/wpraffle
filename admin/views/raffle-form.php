@@ -608,14 +608,6 @@ if ( ! function_exists( 'rs_error_msg' ) ) {
                                         </td>
                                     </tr>
                                     <tr class="question-only-field" style="<?php echo ( $raffle && $raffle->enable_question ) ? '' : 'display:none;'; ?>">
-                                        <th scope="row"><label for="qa_time_limit">Question Time Limit (seconds)</label></th>
-                                        <td>
-                                            <input name="qa_time_limit" type="number" id="qa_time_limit" class="small-text" min="0"
-                                                   value="<?php echo $raffle ? esc_attr( $raffle->qa_time_limit ?? 0 ) : '0'; ?>">
-                                            <p class="description">Seconds the buyer has to answer once they view the question. 0 = no limit.</p>
-                                        </td>
-                                    </tr>
-                                    <tr class="question-only-field" style="<?php echo ( $raffle && $raffle->enable_question ) ? '' : 'display:none;'; ?>">
                                         <th scope="row"><label for="qa_max_attempts">Max Wrong Attempts</label></th>
                                         <td>
                                             <input name="qa_max_attempts" type="number" id="qa_max_attempts" class="small-text" min="0"

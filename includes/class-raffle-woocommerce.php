@@ -75,6 +75,10 @@ class Raffle_WooCommerce {
         add_filter( 'woocommerce_cart_item_subtotal', array( $this, 'enforce_cart_item_subtotal' ), 10, 3 );
         add_action( 'woocommerce_before_calculate_totals', array( $this, 'enforce_cart_quantity_limits' ), 99, 1 );
         add_action( 'woocommerce_checkout_process', array( $this, 'validate_checkout_quantities' ) );
+        // Block checkout goes through the Store API and skips the hook above.
+        add_action( 'woocommerce_store_api_cart_errors', array( $this, 'store_api_cart_errors' ), 10, 2 );
+        add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'store_api_validate_order' ) );
+        add_action( 'woocommerce_checkout_order_processed', array( $this, 'mark_order_hold' ), 10, 1 );
     }
 
     public function add_my_raffles_endpoint() {
@@ -192,69 +196,7 @@ class Raffle_WooCommerce {
             wp_send_json_error( array( 'message' => 'Invalid email address.' ) );
         }
 
-        global $wpdb;
-        $table_raffles   = $wpdb->prefix . 'raffles';
-        $table_purchases = $wpdb->prefix . 'raffle_purchases';
-
-        $raffle = $wpdb->get_row( $wpdb->prepare(
-            "SELECT * FROM {$table_raffles} WHERE id = %d",
-            $raffle_id
-        ) );
-
-        if ( ! $raffle || Raffle_Public::get_raffle_state( $raffle ) !== 'live' ) {
-            wp_send_json_error( array( 'message' => 'This raffle is not currently active/live.' ) );
-        }
-
-        // SEC-6 FIX: Enforce geo restrictions in order creation
-        if ( class_exists( 'Raffle_Geo' ) && ! Raffle_Geo::check_eligibility( $raffle ) ) {
-            wp_send_json_error( array( 'message' => 'This competition is not available in your region.' ) );
-        }
-
-        // Validate max tickets per user
-        $max_tickets = isset( $raffle->max_tickets_per_user ) ? (int) $raffle->max_tickets_per_user : 100;
-        if ( $quantity < 1 || $quantity > $max_tickets ) {
-            wp_send_json_error( array( 'message' => sprintf( 'You can purchase between 1 and %d tickets.', $max_tickets ) ) );
-        }
-
-        // Validate skill question
-        $enable_question = isset( $raffle->enable_question ) ? (bool) $raffle->enable_question : false;
-        if ( $enable_question ) {
-            $answer_index = isset( $_POST['answer_index'] ) ? (int) $_POST['answer_index'] : -1;
-            $correct_index = isset( $raffle->correct_answer_index ) ? (int) $raffle->correct_answer_index : 0;
-            if ( $answer_index !== $correct_index ) {
-                wp_send_json_error( array( 'message' => 'Incorrect answer to the skill question. Please try again.' ) );
-            }
-        }
-
-        $available = $raffle->total_tickets - $raffle->sold_tickets;
-        if ( $quantity > $available ) {
-            wp_send_json_error( array( 'message' => 'Not enough tickets available. ' . $available . ' remaining.' ) );
-        }
-
-        // SEC-5 FIX: Validate selected_numbers server-side
-        if ( ! empty( $selected_numbers ) ) {
-            $validation = Raffle_Tickets::validate_selected_numbers( $raffle_id, $selected_numbers, $quantity );
-            if ( is_wp_error( $validation ) ) {
-                wp_send_json_error( array( 'message' => $validation->get_error_message() ) );
-            }
-        }
-
-        // Validate bundle price server-side (same pattern as ajax_add_to_cart).
-        $bundle_unit_price = 0.0;
-        if ( $bundle_price > 0 && function_exists( 'wpraffle_normalise_packages' ) ) {
-            $configured = wpraffle_normalise_packages( $raffle->packages, (float) $raffle->ticket_price );
-            foreach ( $configured as $b ) {
-                if ( (int) $b['qty'] === $quantity && (float) $b['price'] > 0 ) {
-                    if ( abs( (float) $b['price'] - $bundle_price ) < 0.01 ) {
-                        $bundle_unit_price = (float) $b['price'] / $quantity;
-                        break;
-                    }
-                }
-            }
-            if ( $bundle_unit_price <= 0 ) {
-                wp_send_json_error( array( 'message' => 'This bundle is no longer available.' ) );
-            }
-        }
+        list( $raffle, $bundle_unit_price ) = $this->validate_entry_request( $raffle_id, $quantity, $selected_numbers, $bundle_price );
 
         $unit_price  = $bundle_unit_price > 0 ? $bundle_unit_price : (float) $raffle->ticket_price;
         $total_amount = $quantity * $unit_price;
@@ -325,49 +267,11 @@ class Raffle_WooCommerce {
             wp_send_json_error( array( 'message' => 'Raffle ID and quantity are required.' ) );
         }
 
-        global $wpdb;
-        $table_raffles = $wpdb->prefix . 'raffles';
+        list( $raffle, $bundle_unit_price ) = $this->validate_entry_request( $raffle_id, $quantity, $selected_numbers, $bundle_price );
 
-        $raffle = $wpdb->get_row( $wpdb->prepare(
-            "SELECT * FROM {$table_raffles} WHERE id = %d",
-            $raffle_id
-        ) );
-
-        if ( ! $raffle || Raffle_Public::get_raffle_state( $raffle ) !== 'live' ) {
-            wp_send_json_error( array( 'message' => 'This raffle is not currently active/live.' ) );
-        }
-
-        // SEC-6 FIX: Enforce geo restrictions in add to cart
-        if ( class_exists( 'Raffle_Geo' ) && ! Raffle_Geo::check_eligibility( $raffle ) ) {
-            wp_send_json_error( array( 'message' => 'This competition is not available in your region.' ) );
-        }
-
-        // Validate max tickets per user
-        $max_tickets = isset( $raffle->max_tickets_per_user ) ? (int) $raffle->max_tickets_per_user : 100;
-        if ( $quantity < 1 || $quantity > $max_tickets ) {
-            wp_send_json_error( array( 'message' => sprintf( 'You can purchase between 1 and %d tickets.', $max_tickets ) ) );
-        }
-
-        // Validate skill question
-        $enable_question = isset( $raffle->enable_question ) ? (bool) $raffle->enable_question : false;
-        if ( $enable_question ) {
-            $correct_index = isset( $raffle->correct_answer_index ) ? (int) $raffle->correct_answer_index : 0;
-            if ( $answer_index !== $correct_index ) {
-                wp_send_json_error( array( 'message' => 'Incorrect answer to the skill question. Please try again.' ) );
-            }
-        }
-
-        $available = $raffle->total_tickets - $raffle->sold_tickets;
-        if ( $quantity > $available ) {
-            wp_send_json_error( array( 'message' => 'Not enough tickets available. Only ' . $available . ' remaining.' ) );
-        }
-
-        // SEC-5 FIX: Validate selected_numbers server-side
-        if ( ! empty( $selected_numbers ) ) {
-            $validation = Raffle_Tickets::validate_selected_numbers( $raffle_id, $selected_numbers, $quantity );
-            if ( is_wp_error( $validation ) ) {
-                wp_send_json_error( array( 'message' => $validation->get_error_message() ) );
-            }
+        $product_id = (int) $raffle->wc_product_id;
+        if ( ! $product_id || ! get_post( $product_id ) ) {
+            wp_send_json_error( array( 'message' => 'System error: WooCommerce product is not configured.' ) );
         }
 
         // Responsible-gambling gate. buyer_email falls back to the logged-in
@@ -375,35 +279,10 @@ class Raffle_WooCommerce {
         // email once they provide one at checkout.
         $rg_user_id   = get_current_user_id();
         $rg_buyer_eml = $rg_user_id ? (string) wp_get_current_user()->user_email : '';
-        $rg_amount    = $quantity * (float) $raffle->ticket_price;
+        $rg_amount    = $quantity * ( $bundle_unit_price > 0 ? $bundle_unit_price : (float) $raffle->ticket_price );
         $rg = apply_filters( 'raffle_pre_purchase_check', true, $rg_user_id, $rg_amount, $rg_buyer_eml );
         if ( is_wp_error( $rg ) ) {
             wp_send_json_error( array( 'message' => $rg->get_error_message() ) );
-        }
-
-        $product_id = (int) $raffle->wc_product_id;
-        if ( ! $product_id || ! get_post( $product_id ) ) {
-            wp_send_json_error( array( 'message' => 'System error: WooCommerce product is not configured.' ) );
-        }
-
-        // Validate the bundle price server-side. The client may claim a
-        // bundle_price (a fixed total for this quantity) but it MUST match a
-        // bundle the operator configured for this raffle — otherwise reject
-        // and fall back to standard pricing.
-        $bundle_unit_price = 0.0;
-        if ( $bundle_price > 0 && function_exists( 'wpraffle_normalise_packages' ) ) {
-            $configured = wpraffle_normalise_packages( $raffle->packages, (float) $raffle->ticket_price );
-            foreach ( $configured as $b ) {
-                if ( (int) $b['qty'] === $quantity && (float) $b['price'] > 0 ) {
-                    if ( abs( (float) $b['price'] - $bundle_price ) < 0.01 ) {
-                        $bundle_unit_price = (float) $b['price'] / $quantity;
-                        break;
-                    }
-                }
-            }
-            if ( $bundle_unit_price <= 0 ) {
-                wp_send_json_error( array( 'message' => 'This bundle is no longer available.' ) );
-            }
         }
 
         // Cart item data — include buyer_email (logged-in) and raffle_price
@@ -432,6 +311,64 @@ class Raffle_WooCommerce {
             'cart_url'     => wc_get_cart_url(),
             'checkout_url' => wc_get_checkout_url(),
         ) );
+    }
+
+    /**
+     * Checks shared by both purchase endpoints. Sends the JSON error itself.
+     *
+     * @return array [ raffle row, bundle price per ticket or 0.0 ]
+     */
+    private function validate_entry_request( $raffle_id, $quantity, $selected_numbers, $bundle_price ) {
+        global $wpdb;
+        $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}raffles WHERE id = %d", $raffle_id ) );
+
+        if ( ! $raffle || Raffle_Public::get_raffle_state( $raffle ) !== 'live' ) {
+            wp_send_json_error( array( 'message' => 'This raffle is not currently active/live.' ) );
+        }
+        if ( class_exists( 'Raffle_Geo' ) && ! Raffle_Geo::check_eligibility( $raffle ) ) {
+            wp_send_json_error( array( 'message' => 'This competition is not available in your region.' ) );
+        }
+
+        $max_tickets = isset( $raffle->max_tickets_per_user ) ? (int) $raffle->max_tickets_per_user : 100;
+        if ( $quantity < 1 || $quantity > $max_tickets ) {
+            wp_send_json_error( array( 'message' => sprintf( 'You can purchase between 1 and %d tickets.', $max_tickets ) ) );
+        }
+
+        if ( ! empty( $raffle->enable_question ) ) {
+            $answer = isset( $_POST['answer_index'] ) ? (int) $_POST['answer_index'] : -1; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by the caller.
+            $wrong  = wpraffle_skill_answer_error( $raffle, (int) $raffle->correct_answer_index === $answer, wpraffle_get_client_ip() );
+            if ( $wrong ) {
+                wp_send_json_error( array( 'message' => $wrong ) );
+            }
+        }
+
+        $available = $raffle->total_tickets - $raffle->sold_tickets;
+        if ( $quantity > $available ) {
+            wp_send_json_error( array( 'message' => 'Not enough tickets available. Only ' . $available . ' remaining.' ) );
+        }
+
+        if ( ! empty( $selected_numbers ) ) {
+            $validation = Raffle_Tickets::validate_selected_numbers( $raffle_id, $selected_numbers, $quantity );
+            if ( is_wp_error( $validation ) ) {
+                wp_send_json_error( array( 'message' => $validation->get_error_message() ) );
+            }
+        }
+
+        // A claimed bundle price must match one configured for this raffle.
+        $bundle_unit_price = 0.0;
+        if ( $bundle_price > 0 && function_exists( 'wpraffle_normalise_packages' ) ) {
+            foreach ( wpraffle_normalise_packages( $raffle->packages, (float) $raffle->ticket_price ) as $b ) {
+                if ( (int) $b['qty'] === $quantity && (float) $b['price'] > 0 && abs( (float) $b['price'] - $bundle_price ) < 0.01 ) {
+                    $bundle_unit_price = (float) $b['price'] / $quantity;
+                    break;
+                }
+            }
+            if ( $bundle_unit_price <= 0 ) {
+                wp_send_json_error( array( 'message' => 'This bundle is no longer available.' ) );
+            }
+        }
+
+        return array( $raffle, $bundle_unit_price );
     }
 
     public function set_cart_item_price( $cart_obj ) {
@@ -596,6 +533,13 @@ class Raffle_WooCommerce {
             return;
         }
 
+        // "Processing" means unpaid for cash on delivery: wait until the order
+        // is marked completed, i.e. the money has been collected.
+        $offline = (array) apply_filters( 'wpraffle_offline_gateways', array( 'cod' ) );
+        if ( in_array( $order->get_payment_method(), $offline, true ) && ! $order->has_status( 'completed' ) ) {
+            return;
+        }
+
         // Already processed?
         if ( $order->get_meta( '_raffle_tickets_generated' ) === 'yes' ) {
             return;
@@ -676,6 +620,11 @@ class Raffle_WooCommerce {
                 $item->update_meta_data( '_raffle_purchase_id', $existing->id );
                 $item->update_meta_data( '_raffle_ticket_numbers', $formatted ); $item->save();
                 $all_tickets_formatted = array_merge( $all_tickets_formatted, $formatted ); continue;
+            }
+
+            // A relisted competition must not re-issue tickets for an old order line.
+            if ( class_exists( 'Raffle_Lifecycle' ) && Raffle_Lifecycle::order_item_archived( $item_id ) ) {
+                continue;
             }
 
             // FINAL VALIDATION: Re-check quantity against raffle limits before generating tickets
@@ -773,10 +722,8 @@ class Raffle_WooCommerce {
             // track_referral re-verifies the paid-purchase gate server-side.
             if ( class_exists( 'Raffle_Referrals' ) && ! empty( $_COOKIE['wpraffle_ref'] ) ) {
                 $ref_code = preg_replace( '/[^A-Za-z0-9\-]/', '', sanitize_text_field( wp_unslash( $_COOKIE['wpraffle_ref'] ) ) );
-                if ( $ref_code && get_transient( 'wpraffle_ref_done_' . $raffle_id . '_' . md5( strtolower( $buyer_email ) ) ) === false ) {
+                if ( $ref_code ) {
                     $ref_result = Raffle_Referrals::track_referral( $raffle_id, $ref_code, $buyer_email );
-                    // Mark done for 24h so we don't retry on every order item.
-                    set_transient( 'wpraffle_ref_done_' . $raffle_id . '_' . md5( strtolower( $buyer_email ) ), 1, DAY_IN_SECONDS );
                     if ( class_exists( 'Raffle_Audit' ) ) {
                         Raffle_Audit::log( $raffle_id, 'referral_attributed', array(
                             'code'    => $ref_code,
@@ -817,6 +764,10 @@ class Raffle_WooCommerce {
 
             // Send confirmation email per raffle
             Raffle_Email::send_purchase_confirmation( $purchase_id, $raffle, $tickets, $instant_wins );
+        }
+
+        if ( ! $had_failure ) {
+            $this->release_order_hold( $order );
         }
 
         // Mark as processed on the order
@@ -897,10 +848,12 @@ class Raffle_WooCommerce {
      * shared revert_order_items() method.
      */
     public function on_order_cancelled( $order_id ) {
+        $this->release_order_hold( wc_get_order( $order_id ) );
         $this->revert_order_items( $order_id );
     }
 
     public function on_order_failed( $order_id ) {
+        $this->release_order_hold( wc_get_order( $order_id ) );
         $this->revert_order_items( $order_id );
     }
 
@@ -1215,6 +1168,7 @@ class Raffle_WooCommerce {
             return;
         }
 
+        $seen = array();
         foreach ( $cart_obj->get_cart() as $key => $value ) {
             if ( ! isset( $value['raffle_id'] ) ) {
                 continue;
@@ -1244,6 +1198,10 @@ class Raffle_WooCommerce {
             $max_tickets = (int) $raffle->max_tickets_per_user;
             $available   = (int) $raffle->total_tickets - (int) $raffle->sold_tickets;
             $buyer_email = $value['buyer_email'] ?? '';
+
+            // Count this line together with earlier lines for the same raffle.
+            $seen[ $raffle->id ] = ( $seen[ $raffle->id ] ?? 0 ) + $original_qty;
+            $original_qty        = $seen[ $raffle->id ];
 
             // Check cumulative purchases by this email
             if ( ! empty( $buyer_email ) ) {
@@ -1280,23 +1238,39 @@ class Raffle_WooCommerce {
     }
 
     /**
-     * Verify raffle item subtotals match expected price (quantity × ticket_price).
+     * The price per ticket for a cart line, honouring a configured bundle.
+     * Returns null if the raffle no longer exists.
+     */
+    private function cart_unit_price( $cart_item ) {
+        global $wpdb;
+        $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT ticket_price, packages FROM {$wpdb->prefix}raffles WHERE id = %d", (int) $cart_item['raffle_id'] ) );
+        if ( ! $raffle ) {
+            return null;
+        }
+        $unit = (float) $raffle->ticket_price;
+        $qty  = isset( $cart_item['raffle_quantity'] ) ? (int) $cart_item['raffle_quantity'] : (int) $cart_item['quantity'];
+        if ( ! empty( $cart_item['raffle_unit_price'] ) && $qty > 0 && function_exists( 'wpraffle_normalise_packages' ) ) {
+            foreach ( wpraffle_normalise_packages( $raffle->packages, $unit ) as $bundle ) {
+                if ( (int) $bundle['qty'] === $qty && (float) $bundle['price'] > 0 ) {
+                    $bundle_unit = (float) $bundle['price'] / $qty;
+                    return abs( $bundle_unit - (float) $cart_item['raffle_unit_price'] ) < 0.01 ? $bundle_unit : $unit;
+                }
+            }
+        }
+        return $unit;
+    }
+
+    /**
+     * Keep the displayed subtotal in step with the price set from the database.
      */
     public function enforce_cart_item_subtotal( $subtotal, $cart_item, $cart_item_key ) {
         if ( isset( $cart_item['raffle_id'] ) ) {
-            global $wpdb;
-            $raffle = $wpdb->get_row( $wpdb->prepare(
-                "SELECT ticket_price FROM {$wpdb->prefix}raffles WHERE id = %d",
-                (int) $cart_item['raffle_id']
-            ) );
-            if ( $raffle ) {
+            $unit = $this->cart_unit_price( $cart_item );
+            if ( null !== $unit ) {
                 $qty = isset( $cart_item['raffle_quantity'] ) ? (int) $cart_item['raffle_quantity'] : (int) $cart_item['quantity'];
-                $expected = $qty * (float) $raffle->ticket_price;
-                $actual   = (float) $cart_item['data']->get_price() * (int) $cart_item['quantity'];
-                if ( abs( $expected - $actual ) > 0.01 ) {
-                    // Force the correct price
-                    $cart_item['data']->set_price( (float) $raffle->ticket_price );
-                    return wc_price( $expected );
+                if ( abs( $unit * $qty - (float) $cart_item['data']->get_price() * (int) $cart_item['quantity'] ) > 0.01 ) {
+                    $cart_item['data']->set_price( $unit );
+                    return wc_price( $unit * $qty );
                 }
             }
         }
@@ -1304,98 +1278,160 @@ class Raffle_WooCommerce {
     }
 
     /**
-     * Final validation at checkout — re-check all raffle quantity limits.
+     * Cart lines grouped by raffle, so limits apply to the total.
+     */
+    private function cart_raffle_totals() {
+        $totals = array();
+        foreach ( WC()->cart->get_cart() as $line ) {
+            if ( ! isset( $line['raffle_id'] ) ) {
+                continue;
+            }
+            $id  = (int) $line['raffle_id'];
+            $qty = isset( $line['raffle_quantity'] ) ? (int) $line['raffle_quantity'] : (int) $line['quantity'];
+            if ( ! isset( $totals[ $id ] ) ) {
+                $totals[ $id ] = array( 'qty' => 0, 'amount' => 0.0, 'email' => '', 'numbers' => array() );
+            }
+            $totals[ $id ]['qty']    += $qty;
+            $totals[ $id ]['amount'] += $qty * (float) $this->cart_unit_price( $line );
+            $totals[ $id ]['email']   = $totals[ $id ]['email'] ?: ( $line['buyer_email'] ?? '' );
+            if ( ! empty( $line['selected_numbers'] ) ) {
+                $totals[ $id ]['numbers'] = array_merge( $totals[ $id ]['numbers'], array_map( 'intval', explode( ',', $line['selected_numbers'] ) ) );
+            }
+        }
+        return $totals;
+    }
+
+    private function hold_owner() {
+        return function_exists( 'WC' ) && WC()->session ? (string) WC()->session->get_customer_id() : '';
+    }
+
+    /**
+     * Every reason the current cart cannot be bought.
+     *
+     * @param string $billing_email Email entered at checkout, if known.
+     * @param bool   $hold          Also hold the tickets while payment happens.
+     * @return string[]
+     */
+    private function checkout_errors( $billing_email, $hold ) {
+        global $wpdb;
+        $errors = array();
+        $holder = $this->hold_owner();
+
+        foreach ( $this->cart_raffle_totals() as $raffle_id => $line ) {
+            // Serialise the availability check and the hold against other buyers.
+            $lock = 'wpraffle_hold_' . $raffle_id;
+            $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $lock ) );
+            try {
+                $error = $this->raffle_line_error( $raffle_id, $line, $billing_email, $holder );
+                if ( '' !== $error ) {
+                    $errors[] = $error;
+                    if ( $hold ) {
+                        Raffle_Reservations::release_reservation( $raffle_id, $holder );
+                    }
+                } elseif ( $hold && '' !== $holder ) {
+                    Raffle_Reservations::hold( $raffle_id, $holder, $line['qty'], $line['numbers'] );
+                }
+            } finally {
+                $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+            }
+        }
+        return $errors;
+    }
+
+    private function raffle_line_error( $raffle_id, $line, $billing_email, $holder ) {
+        global $wpdb;
+        $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}raffles WHERE id = %d", $raffle_id ) );
+        if ( ! $raffle ) {
+            return 'A raffle in your cart no longer exists. Please remove it.';
+        }
+        if ( Raffle_Public::get_raffle_state( $raffle ) !== 'live' ) {
+            return sprintf( '"%s" is no longer active.', $raffle->title );
+        }
+        if ( class_exists( 'Raffle_Geo' ) && ! Raffle_Geo::check_eligibility( $raffle ) ) {
+            return sprintf( '"%s" is not available in your region.', $raffle->title );
+        }
+
+        $qty         = $line['qty'];
+        $max_tickets = (int) $raffle->max_tickets_per_user;
+        if ( $qty > $max_tickets ) {
+            return sprintf( 'You can purchase a maximum of %d tickets for "%s".', $max_tickets, $raffle->title );
+        }
+
+        $available = max( 0, (int) $raffle->total_tickets - (int) $raffle->sold_tickets - Raffle_Reservations::held_quantity( $raffle_id, $holder ) );
+        if ( $qty > $available ) {
+            return sprintf( 'Only %d tickets remaining for "%s".', $available, $raffle->title );
+        }
+
+        if ( $line['numbers'] ) {
+            $validation = Raffle_Tickets::validate_selected_numbers( $raffle_id, implode( ',', $line['numbers'] ), count( $line['numbers'] ) );
+            if ( is_wp_error( $validation ) ) {
+                return sprintf( 'For "%s": %s', $raffle->title, $validation->get_error_message() );
+            }
+        }
+
+        $email = $line['email'] ?: $billing_email;
+        if ( $email ) {
+            $owned = (int) $wpdb->get_var( $wpdb->prepare(
+                "SELECT COALESCE(SUM(quantity), 0) FROM {$wpdb->prefix}raffle_purchases WHERE raffle_id = %d AND buyer_email = %s AND payment_status IN ('completed','pending')",
+                $raffle_id, $email
+            ) );
+            if ( $owned + $qty > $max_tickets ) {
+                return sprintf( 'You can only purchase %d more ticket(s) for "%s" (limit: %d per user).', max( 0, $max_tickets - $owned ), $raffle->title, $max_tickets );
+            }
+        }
+
+        $rg = apply_filters( 'raffle_pre_purchase_check', true, get_current_user_id(), (float) $line['amount'], $email );
+        return is_wp_error( $rg ) ? sprintf( 'For "%s": %s', $raffle->title, $rg->get_error_message() ) : '';
+    }
+
+    /**
+     * Classic checkout: final check before the order is created.
      */
     public function validate_checkout_quantities() {
         if ( ! self::is_available() ) {
             return;
         }
-        // WooCommerce validates its own checkout nonce before this hook fires.
-        if ( ! isset( $_POST['woocommerce-process-checkout-nonce'] ) && ! isset( $_POST['_wpnonce'] ) ) {
+        // WooCommerce verifies the checkout nonce before this hook fires.
+        $email = isset( $_POST['billing_email'] ) ? sanitize_email( wp_unslash( $_POST['billing_email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        foreach ( $this->checkout_errors( $email, true ) as $message ) {
+            wc_add_notice( $message, 'error' );
+        }
+    }
+
+    /** Block cart and checkout: shown before the order is placed. */
+    public function store_api_cart_errors( $errors, $cart ) {
+        foreach ( $this->checkout_errors( '', false ) as $i => $message ) {
+            $errors->add( 'wpraffle_' . $i, $message );
+        }
+    }
+
+    /** Block checkout: final check, now that the billing email is known. */
+    public function store_api_validate_order( $order ) {
+        $errors = $this->checkout_errors( $order->get_billing_email(), true );
+        if ( $errors ) {
+            throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'wpraffle_checkout', implode( ' ', $errors ), 400 );
+        }
+        $this->mark_order_hold( $order );
+    }
+
+    /** Remember whose hold this order owns: payment callbacks have no session. */
+    public function mark_order_hold( $order ) {
+        $order = $order instanceof WC_Order ? $order : wc_get_order( $order );
+        if ( $order && 'yes' === $order->get_meta( '_has_raffle_items' ) && '' !== $this->hold_owner() ) {
+            $order->update_meta_data( '_wpraffle_hold', $this->hold_owner() );
+            $order->save();
+        }
+    }
+
+    private function release_order_hold( $order ) {
+        $holder = $order ? (string) $order->get_meta( '_wpraffle_hold' ) : '';
+        if ( '' === $holder ) {
             return;
         }
-
-        foreach ( WC()->cart->get_cart() as $key => $cart_item ) {
-            if ( ! isset( $cart_item['raffle_id'] ) ) {
-                continue;
-            }
-
-            global $wpdb;
-            $raffle_id = (int) $cart_item['raffle_id'];
-            $qty       = isset( $cart_item['raffle_quantity'] ) ? (int) $cart_item['raffle_quantity'] : (int) $cart_item['quantity'];
-
-            $raffle = $wpdb->get_row( $wpdb->prepare(
-                "SELECT * FROM {$wpdb->prefix}raffles WHERE id = %d",
-                $raffle_id
-            ) );
-
-            if ( ! $raffle ) {
-                wc_add_notice( 'A raffle in your cart no longer exists. Please remove it.', 'error' );
-                continue;
-            }
-
-            // Check raffle is still live
-            if ( Raffle_Public::get_raffle_state( $raffle ) !== 'live' ) {
-                wc_add_notice( sprintf( '"%s" is no longer active.', $raffle->title ), 'error' );
-                continue;
-            }
-
-            // SEC-6 FIX: Enforce geo restrictions in checkout process
-            if ( class_exists( 'Raffle_Geo' ) && ! Raffle_Geo::check_eligibility( $raffle ) ) {
-                wc_add_notice( sprintf( '"%s" is not available in your region.', $raffle->title ), 'error' );
-                continue;
-            }
-
-            // Check max tickets per user
-            $max_tickets = (int) $raffle->max_tickets_per_user;
-            if ( $qty > $max_tickets ) {
-                wc_add_notice( sprintf( 'You can purchase a maximum of %d tickets for "%s".', $max_tickets, $raffle->title ), 'error' );
-                continue;
-            }
-
-            // Check availability
-            $available = (int) $raffle->total_tickets - (int) $raffle->sold_tickets;
-            if ( $qty > $available ) {
-                wc_add_notice( sprintf( 'Only %d tickets remaining for "%s".', $available, $raffle->title ), 'error' );
-                continue;
-            }
-
-            // SEC-5 FIX: Validate selected_numbers server-side
-            if ( ! empty( $cart_item['selected_numbers'] ) ) {
-                $validation = Raffle_Tickets::validate_selected_numbers( $raffle_id, $cart_item['selected_numbers'], $qty );
-                if ( is_wp_error( $validation ) ) {
-                    wc_add_notice( sprintf( 'For "%s": %s', $raffle->title, $validation->get_error_message() ), 'error' );
-                    continue;
-                }
-            }
-
-            // Cumulative email check
-            $buyer_email = $cart_item['buyer_email'] ?? '';
-            $billing_email = '';
-            if ( isset( $_POST['billing_email'] ) ) {
-                $billing_email = sanitize_email( wp_unslash( $_POST['billing_email'] ) );
-            }
-            $check_email = $buyer_email ?: $billing_email;
-            if ( ! empty( $check_email ) ) {
-                $existing = (int) $wpdb->get_var( $wpdb->prepare(
-                    "SELECT COALESCE(SUM(quantity), 0) FROM {$wpdb->prefix}raffle_purchases WHERE raffle_id = %d AND buyer_email = %s AND payment_status IN ('completed','pending')",
-                    $raffle_id, $check_email
-                ) );
-                if ( ( $existing + $qty ) > $max_tickets ) {
-                    $remaining = max( 0, $max_tickets - $existing );
-                    wc_add_notice( sprintf( 'You can only purchase %d more ticket(s) for "%s" (limit: %d per user).', $remaining, $raffle->title, $max_tickets ), 'error' );
-                }
-            }
-
-            // Responsible-gambling gate at checkout (final pre-payment check).
-            // user_id from the order/customer; email from cart item or the
-            // POSTed billing email so guests are protected too.
-            $rg_user_id = get_current_user_id();
-            $rg_email   = $check_email;
-            $rg_amount  = $qty * (float) $raffle->ticket_price;
-            $rg = apply_filters( 'raffle_pre_purchase_check', true, $rg_user_id, $rg_amount, $rg_email );
-            if ( is_wp_error( $rg ) ) {
-                wc_add_notice( sprintf( 'For "%s": %s', $raffle->title, $rg->get_error_message() ), 'error' );
+        foreach ( $order->get_items() as $item ) {
+            $raffle_id = (int) $item->get_meta( '_raffle_id' );
+            if ( $raffle_id ) {
+                Raffle_Reservations::release_reservation( $raffle_id, $holder );
             }
         }
     }

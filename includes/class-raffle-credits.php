@@ -148,45 +148,6 @@ class Raffle_Credits {
         return false;
     }
 
-    /**
-     * Admin-initiated manual adjustment. Requires manage_options.
-     *
-     * @param int    $user_id   Target user.
-     * @param float  $amount    Positive to credit, negative to debit.
-     * @param string $reason    Required reason.
-     * @return int|false|WP_Error
-     */
-    public static function admin_adjust( $user_id, $amount, $reason ) {
-        if ( ! current_user_can( 'manage_options' ) ) {
-            return new WP_Error( 'unauthorized', 'Unauthorized.' );
-        }
-        if ( empty( $reason ) ) {
-            return new WP_Error( 'reason_required', 'A reason is required for manual adjustments.' );
-        }
-
-        $amount = (float) $amount;
-        if ( $amount > 0 ) {
-            $result = self::credit( $user_id, $amount, self::TYPE_ADJUSTMENT, $reason, 'admin:' . get_current_user_id() );
-        } else {
-            $abs = abs( $amount );
-            $result = self::debit( $user_id, $abs, self::TYPE_ADJUSTMENT, $reason, 'admin:' . get_current_user_id() );
-        }
-
-        if ( $result ) {
-            if ( class_exists( 'Raffle_Audit' ) ) {
-                Raffle_Audit::log( 0, 'credit_adjustment', sprintf(
-                    'Admin %s %s credit %s for user #%d. Reason: %s',
-                    get_current_user_id(),
-                    $amount > 0 ? 'added' : 'removed',
-                    wpr_price( abs( $amount ) ),
-                    $user_id,
-                    $reason
-                ), 'admin' );
-            }
-        }
-
-        return $result;
-    }
 
     /* ===================================================================
        Internal

@@ -246,17 +246,6 @@ class Raffle_Admin_Validation {
                 }
                 break;
 
-            case 'advanced':
-                $retention = (int) ( $input['audit_log_days'] ?? 0 );
-                if ( $retention > 0 && $retention < 30 ) {
-                    $errors['retention'] = __( 'Audit log retention must be at least 30 days.', 'wpraffle' );
-                }
-                $rate_limit = (int) ( $input['rate_limit_per_minute'] ?? 0 );
-                if ( $rate_limit > 0 && $rate_limit < 1 ) {
-                    $errors['rate_limit'] = __( 'Rate limit must be at least 1 per minute.', 'wpraffle' );
-                }
-                break;
-
             case 'styling':
                 $color_fields = array( 'primary_color', 'accent_color', 'bg_color', 'text_color' );
                 foreach ( $color_fields as $field ) {

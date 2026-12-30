@@ -271,12 +271,12 @@ class Raffle_Public {
                     // the AJAX handler sends the email server-side if tickets exist.
                     statusEl.style.background = 'var(--wpr-success-bg, #dcfce7)';
                     statusEl.style.color = 'var(--wpr-success-text, #166534)';
-                    statusEl.textContent = '<?php esc_js( __( 'If tickets are associated with this email, a secure link has been sent. Please check your inbox (and spam folder).', 'wpraffle' ) ); ?>';
+                    statusEl.textContent = '<?php echo esc_js( __( 'If tickets are associated with this email, a secure link has been sent. Please check your inbox (and spam folder).', 'wpraffle' ) ); ?>';
                 }).fail(function(){
                     btn.disabled = false; btn.style.opacity = '1';
                     statusEl.style.background = 'var(--wpr-danger-bg, #fee2e2)';
                     statusEl.style.color = 'var(--wpr-danger-text, #991b1b)';
-                    statusEl.textContent = '<?php esc_js( __( 'Something went wrong. Please try again.', 'wpraffle' ) ); ?>';
+                    statusEl.textContent = '<?php echo esc_js( __( 'Something went wrong. Please try again.', 'wpraffle' ) ); ?>';
                 });
             });
         })();
@@ -301,6 +301,13 @@ class Raffle_Public {
             // Still return success to avoid revealing validity, but don't email.
             wp_send_json_success( array( 'sent' => false ) );
         }
+
+        // One link per address per minute. Same reply either way.
+        $rate_key = 'wpraffle_lookup_rl_' . md5( strtolower( $email ) );
+        if ( get_transient( $rate_key ) ) {
+            wp_send_json_success( array( 'sent' => true ) );
+        }
+        set_transient( $rate_key, 1, 60 );
 
         global $wpdb;
         // Only send if the email actually has purchases — avoids spamming
@@ -327,10 +334,6 @@ class Raffle_Public {
 
             Raffle_Email::send_ticket_lookup( $email, $lookup_url );
         }
-
-        // Rate-limit: one request per email per 60s to deter abuse.
-        $rate_key = 'wpraffle_lookup_rl_' . md5( $email );
-        set_transient( $rate_key, 1, 60 );
 
         wp_send_json_success( array( 'sent' => true ) );
     }
@@ -453,6 +456,7 @@ class Raffle_Public {
             if ( is_wp_error( $rate_chk ) ) {
                 wp_send_json_error( array( 'message' => $rate_chk->get_error_message() ) );
             }
+            Raffle_Rate_Limiter::hit( 'entry_list', $rate_id );
         }
 
         global $wpdb;
@@ -806,42 +810,6 @@ class Raffle_Public {
         return ob_get_clean();
     }
 
-    /**
-     * Filter a list of raffle row-objects by a raffle_category term.
-     *
-     * The `raffle_category` taxonomy is registered on the WC `product` post
-     * type (see raffle-system.php). Each raffle row carries a wc_product_id
-     * linking it to its WC product, so we resolve the term to its product IDs
-     * and keep only matching raffles. Accepts a term slug or name.
-     *
-     * @param array  $raffles  Raffle row-objects from the raffles table.
-     * @param string $term_ref A raffle_category slug or name.
-     * @return array Filtered raffle row-objects.
-     */
-    public static function filter_raffles_by_category( $raffles, $term_ref ) {
-        $term = get_term_by( 'slug', $term_ref, 'raffle_category' );
-        if ( ! $term ) {
-            $term = get_term_by( 'name', $term_ref, 'raffle_category' );
-        }
-        if ( ! $term ) {
-            // Unknown category — show nothing rather than incorrectly showing all.
-            return array();
-        }
-
-        $product_ids = get_objects_in_term( (int) $term->term_id, 'raffle_category' );
-        if ( empty( $product_ids ) || is_wp_error( $product_ids ) ) {
-            return array();
-        }
-        $product_id_set = array_flip( array_map( 'intval', $product_ids ) );
-
-        $out = array();
-        foreach ( $raffles as $r ) {
-            if ( ! empty( $r->wc_product_id ) && isset( $product_id_set[ (int) $r->wc_product_id ] ) ) {
-                $out[] = $r;
-            }
-        }
-        return $out;
-    }
 
     public function render_raffle_ended_list_shortcode( $atts ) {
         // Read tab visibility from settings

@@ -77,7 +77,6 @@ require_once RAFFLE_SYSTEM_PATH . 'includes/functions-icons.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-activator.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-tracker.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-tickets.php';
-require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-purchase.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-draw.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-email.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-duplicates.php';
@@ -254,7 +253,6 @@ add_action( 'plugins_loaded', function () {
     new Raffle_Admin();
     new Raffle_Analytics();
     new Raffle_Public();
-    new Raffle_Purchase();
     new Raffle_Draw();
     new Raffle_Duplicates();
     new Raffle_WooCommerce();
@@ -639,7 +637,8 @@ function raffle_system_handle_auto_draws() {
     $now = current_time( 'mysql' );
 
     $raffles = $wpdb->get_results( $wpdb->prepare(
-        "SELECT id, title FROM {$wpdb->prefix}raffles WHERE status = 'active' AND draw_type = 'auto' AND draw_date <= %s",
+        "SELECT id, title FROM {$wpdb->prefix}raffles WHERE ( status = 'active' OR ( status = 'finished' AND sold_tickets > 0 ) )
+           AND winner_ticket_id IS NULL AND draw_type = 'auto' AND draw_date <= %s",
         $now
     ) );
 

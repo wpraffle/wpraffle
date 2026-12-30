@@ -141,7 +141,7 @@
                                         <a href="<?php echo esc_url( admin_url( "admin.php?page=raffle-list&action=edit&id={$r->id}" ) ); ?>">Edit</a> |
                                     </span>
                                     <span class="trash">
-                                        <a href="<?php echo esc_url( wp_nonce_url( admin_url( "admin.php?page=raffle-list&action=delete&id={$r->id}" ), 'delete_raffle' ) ); ?>"
+                                        <a href="<?php echo esc_url( wp_nonce_url( admin_url( "admin.php?page=raffle-list&action=delete&id={$r->id}" ), 'delete_raffle_' . $r->id ) ); ?>"
                                            onclick="return confirm('Are you sure you want to delete this raffle and all its data?');">
                                             Delete
                                         </a>

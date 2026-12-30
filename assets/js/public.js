@@ -487,35 +487,10 @@
     ) {
       handleWooCommercePurchase(form);
     } else {
-      handleDirectPurchase(form);
+      // Tickets are only sold through WooCommerce checkout.
+      showModalError("Ticket sales are currently unavailable.");
     }
   });
-
-  function handleDirectPurchase(form) {
-    $.post(
-      rafflePublic.ajax_url,
-      {
-        action: "raffle_purchase",
-        nonce: rafflePublic.nonce,
-        raffle_id: form.find('[name="raffle_id"]').val(),
-        quantity: form.find('[name="quantity"]').val(),
-        answer_index: form.find('[name="answer_index"]').val(),
-        buyer_name: form.find('[name="buyer_name"]').val(),
-        buyer_email: form.find('[name="buyer_email"]').val(),
-      },
-      function (response) {
-        if (response.success) {
-          showConfirmation(response.data.tickets);
-          form[0].reset();
-          form.find(".raffle-submit-btn").prop("disabled", false);
-        } else {
-          showModalError(response.data.message);
-        }
-      }
-    ).fail(function () {
-      showModalError("Connection error. Please try again.");
-    });
-  }
 
   function handleWooCommercePurchase(form) {
     $.post(

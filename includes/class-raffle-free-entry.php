@@ -68,18 +68,6 @@ class Raffle_Free_Entry {
                 wp_send_json_error( array( 'message' => 'You have reached the maximum number of attempts for this question.' ) );
             }
 
-            // Time limit: a per-entrant window starts when they first view the
-            // question (recorded by the frontend via a separate transient).
-            $time_limit = isset( $raffle->qa_time_limit ) ? (int) $raffle->qa_time_limit : 0;
-            if ( $time_limit > 0 ) {
-                $started_key = 'wpraffle_qa_started_' . $raffle_id . '_' . md5( strtolower( $buyer_email ) );
-                $started     = (int) get_transient( $started_key );
-                if ( $started && ( time() - $started ) > $time_limit ) {
-                    set_transient( $attempt_key, $max_attempts, DAY_IN_SECONDS ); // Lock further attempts.
-                    wp_send_json_error( array( 'message' => 'The time limit for this question has expired.' ) );
-                }
-            }
-
             // Validate using main skill question (UK Regulations section)
             if ( ! empty( $raffle->question_answers ) ) {
                 $correct_index = (int) $raffle->correct_answer_index;
@@ -156,6 +144,7 @@ class Raffle_Free_Entry {
             }
             $existing = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(quantity),0) FROM {$wpdb->prefix}raffle_purchases WHERE raffle_id = %d AND buyer_email = %s AND payment_status IN ('completed','pending')", $raffle_id, $buyer_email ) );
             if ( $existing >= (int) $locked->max_tickets_per_user ) { return new WP_Error( 'entry_limit', 'The entry limit has been reached.' ); }
+            if ( (int) $locked->total_tickets - (int) $locked->sold_tickets <= Raffle_Reservations::held_quantity( $raffle_id ) ) { return new WP_Error( 'all_held', 'The remaining tickets are being purchased right now. Please try again shortly.' ); }
             $inserted = $wpdb->insert( $wpdb->prefix . 'raffle_purchases', array( 'raffle_id' => $raffle_id, 'buyer_name' => $buyer_name, 'buyer_email' => $buyer_email, 'quantity' => 1, 'total_amount' => 0, 'payment_status' => 'completed', 'purchase_date' => current_time( 'mysql' ), 'entry_type' => 'free' ), array( '%d','%s','%s','%d','%f','%s','%s','%s' ) );
             if ( ! $inserted || ! $wpdb->insert_id ) { return new WP_Error( 'insert_failed', 'Could not register the free entry.' ); }
             $purchase_id = $wpdb->insert_id;
@@ -163,14 +152,26 @@ class Raffle_Free_Entry {
             if ( is_wp_error( $tickets ) ) { return $tickets; }
             $ticket_number = $tickets[0];
             if ( false === $wpdb->insert( $wpdb->prefix . 'raffle_free_entries', array( 'raffle_id' => $raffle_id, 'buyer_name' => $buyer_name, 'buyer_email' => $buyer_email, 'answer_index' => $answer_index, 'ticket_number' => $ticket_number, 'status' => 'completed', 'created_at' => current_time( 'mysql' ) ), array( '%d','%s','%s','%d','%d','%s','%s' ) ) ) { return new WP_Error( 'insert_failed', 'Could not record the free entry.' ); }
-            return $ticket_number;
+            // Free entrants have the same chance at instant wins as paying ones.
+            $wins = Raffle_Instant_Wins::check_for_instant_wins( $raffle_id, $purchase_id, $tickets, $buyer_email );
+            return array( 'ticket' => $ticket_number, 'wins' => $wins );
         }, static function() use ( $rate_key, $email_rate_key ) {
             // Only successful commits consume the daily guard, under both locks.
             set_transient( $rate_key, '1', DAY_IN_SECONDS );
             set_transient( $email_rate_key, '1', DAY_IN_SECONDS );
         } );
         if ( is_wp_error( $result ) ) { wp_send_json_error( array( 'message' => $result->get_error_message() ) ); }
-        $ticket_number = $result;
+        $ticket_number = $result['ticket'];
+        if ( $result['wins'] ) {
+            // Only an account holder can be credited automatically.
+            $user = get_user_by( 'email', $buyer_email );
+            Raffle_Instant_Wins::assign_winning_prizes( $result['wins'], null, array(
+                'user_id' => $user ? $user->ID : 0,
+                'name'    => $buyer_name,
+                'email'   => $buyer_email,
+            ) );
+            Raffle_Email::send_instant_win( $buyer_email, $buyer_name, $raffle, $result['wins'] );
+        }
 
         // Record in centralized rate limiter
         Raffle_Rate_Limiter::hit( 'free_entry', $rate_id );
@@ -183,7 +184,7 @@ class Raffle_Free_Entry {
         $total_digits = strlen( (string) $raffle->total_tickets );
 
         wp_send_json_success( array(
-            'message' => 'Free entry submitted successfully!',
+            'message' => $result['wins'] ? 'Free entry submitted, and you won an instant prize! Check your email.' : 'Free entry submitted successfully!',
             'ticket'  => str_pad( $ticket_number, $total_digits, '0', STR_PAD_LEFT ),
         ) );
     }

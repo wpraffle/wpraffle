@@ -53,9 +53,9 @@ class Raffle_Reservations {
     /**
      * Get active reservations for a raffle.
      */
-    public static function get_reserved_numbers( $raffle_id ) {
+    public static function get_reserved_numbers( $raffle_id, $except_holder = '' ) {
         global $wpdb;
-        $now = current_time( 'mysql' );
+        $now = gmdate( 'Y-m-d H:i:s' );
 
         // Clean expired reservations
         $wpdb->query( $wpdb->prepare(
@@ -65,8 +65,8 @@ class Raffle_Reservations {
 
         // Get active reservation numbers
         $rows = $wpdb->get_results( $wpdb->prepare(
-            "SELECT ticket_numbers FROM {$wpdb->prefix}raffle_reservations WHERE raffle_id = %d AND expires_at >= %s",
-            $raffle_id, $now
+            "SELECT ticket_numbers FROM {$wpdb->prefix}raffle_reservations WHERE raffle_id = %d AND expires_at >= %s AND session_id != %s",
+            $raffle_id, $now, $except_holder
         ) );
 
         $reserved = array();
@@ -77,6 +77,35 @@ class Raffle_Reservations {
             }
         }
         return array_map( 'intval', array_unique( $reserved ) );
+    }
+
+    /**
+     * Hold tickets for a buyer who is paying. A number of 0 holds a place in
+     * the pool without naming a ticket.
+     *
+     * @param int    $raffle_id
+     * @param string $holder   WooCommerce session ID.
+     * @param int    $quantity
+     * @param int[]  $numbers  Hand-picked numbers, if any.
+     */
+    public static function hold( $raffle_id, $holder, $quantity, $numbers = array() ) {
+        self::release_reservation( $raffle_id, $holder );
+        $minutes = (int) apply_filters( 'wpraffle_checkout_hold_minutes', 15, $raffle_id );
+        self::reserve_tickets( $raffle_id, array_pad( $numbers, (int) $quantity, 0 ), '', $holder, $minutes );
+    }
+
+    /**
+     * How many tickets other buyers are currently holding.
+     */
+    public static function held_quantity( $raffle_id, $except_holder = '' ) {
+        global $wpdb;
+        $rows = $wpdb->get_col( $wpdb->prepare(
+            "SELECT ticket_numbers FROM {$wpdb->prefix}raffle_reservations WHERE raffle_id = %d AND expires_at >= %s AND session_id != %s",
+            $raffle_id, gmdate( 'Y-m-d H:i:s' ), $except_holder
+        ) );
+        return array_sum( array_map( static function( $json ) {
+            return count( (array) json_decode( $json, true ) );
+        }, $rows ) );
     }
 
     /**
@@ -101,7 +130,7 @@ class Raffle_Reservations {
         global $wpdb;
         $wpdb->query( $wpdb->prepare(
             "DELETE FROM {$wpdb->prefix}raffle_reservations WHERE expires_at < %s",
-            current_time( 'mysql' )
+            gmdate( 'Y-m-d H:i:s' )
         ) );
     }
 }

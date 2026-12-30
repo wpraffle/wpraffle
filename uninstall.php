@@ -38,6 +38,8 @@ $tables = array(
     $wpdb->prefix . 'raffle_audit_log',
     $wpdb->prefix . 'raffle_templates',
     $wpdb->prefix . 'raffle_free_entries',
+    $wpdb->prefix . 'raffle_relists',
+    $wpdb->prefix . 'raffle_relist_archive',
 );
 
 foreach ( $tables as $table ) {

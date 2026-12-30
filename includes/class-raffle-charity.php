@@ -372,42 +372,6 @@ class Raffle_Charity {
        Disbursement (admin operator action)
        =================================================================== */
 
-    public static function mark_disbursed( $raffle_id, $reference = '' ) {
-        if ( ! current_user_can( 'manage_options' ) ) {
-            return new WP_Error( 'unauthorized', 'Unauthorized.' );
-        }
-
-        global $wpdb;
-        $allocation = self::get_allocation( $raffle_id );
-        if ( ! $allocation ) {
-            return new WP_Error( 'no_allocation', 'No allocation found for this raffle.' );
-        }
-        if ( $allocation->status === 'disbursed' ) {
-            return new WP_Error( 'already_disbursed', 'This allocation has already been disbursed.' );
-        }
-
-        $wpdb->update(
-            $wpdb->prefix . 'raffle_charity_allocations',
-            array(
-                'status'                => 'disbursed',
-                'disbursed_at'          => current_time( 'mysql' ),
-                'disbursement_reference' => sanitize_text_field( $reference ),
-            ),
-            array( 'id' => $allocation->id ),
-            array( '%s', '%s', '%s' ),
-            array( '%d' )
-        );
-
-        if ( class_exists( 'Raffle_Audit' ) ) {
-            Raffle_Audit::log( $raffle_id, 'charity_disbursed', array(
-                'charity_id' => $allocation->charity_id,
-                'amount'     => $allocation->allocated_amount,
-                'reference'  => $reference,
-            ), get_current_user_id() );
-        }
-
-        return true;
-    }
 
     /* ===================================================================
        Display helpers / shortcode

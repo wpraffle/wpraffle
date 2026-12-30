@@ -354,7 +354,9 @@ class Raffle_Tickets {
 
         // Check active reservations (excluding current session if applicable)
         if ( class_exists( 'Raffle_Reservations' ) ) {
-            $reserved = Raffle_Reservations::get_reserved_numbers( $raffle_id );
+            // A buyer's own checkout hold must not block them.
+            $holder   = function_exists( 'WC' ) && WC()->session ? (string) WC()->session->get_customer_id() : '';
+            $reserved = Raffle_Reservations::get_reserved_numbers( $raffle_id, $holder );
             $reserved_taken = array_intersect( $numbers, $reserved );
             if ( ! empty( $reserved_taken ) ) {
                 return new WP_Error( 'reserved', sprintf( 'The following ticket numbers are currently reserved: %s.', implode( ', ', $reserved_taken ) ) );

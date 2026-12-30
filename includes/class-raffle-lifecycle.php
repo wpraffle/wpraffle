@@ -31,17 +31,11 @@ class Raffle_Lifecycle {
        =================================================================== */
 
     /**
-     * Evaluate whether a raffle meets its minimum-subscription thresholds.
-     * Called from Raffle_Draw::do_draw() before winner selection. On failure,
-     * flips status to 'failed', sets fail_reason, commits, fires the
-     * wpraffle_raffle_failed action, and returns a WP_Error so the caller
-     * aborts the draw.
-     *
-     * NOTE: this method must be called BEFORE the draw's START TRANSACTION so
-     * it can run its own self-contained transaction without nesting.
+     * Why a raffle misses its minimum thresholds, or '' if it meets them.
+     * Call while holding the raffle row lock.
      *
      * @param object $raffle Raffle row.
-     * @return true|WP_Error True if thresholds are met (or none set); WP_Error if failed.
+     * @return string
      */
     public static function threshold_reason( $raffle ) {
         if ( ! empty( $raffle->min_tickets ) && (int) $raffle->sold_tickets < (int) $raffle->min_tickets ) { return 'min_tickets'; }
@@ -53,70 +47,6 @@ class Raffle_Lifecycle {
         return '';
     }
 
-    public static function evaluate_min_thresholds( $raffle ) {
-        global $wpdb;
-        $table_raffles = $wpdb->prefix . 'raffles';
-
-        $min_tickets = isset( $raffle->min_tickets ) ? (int) $raffle->min_tickets : 0;
-        $min_users   = isset( $raffle->min_unique_users ) ? (int) $raffle->min_unique_users : 0;
-
-        if ( $min_tickets <= 0 && $min_users <= 0 ) {
-            return true; // No thresholds set.
-        }
-
-        $fail_reason = '';
-        if ( $min_tickets > 0 && (int) $raffle->sold_tickets < $min_tickets ) {
-            $fail_reason = 'min_tickets';
-        }
-
-        if ( '' === $fail_reason && $min_users > 0 ) {
-            $unique = (int) $wpdb->get_var( $wpdb->prepare(
-                "SELECT COUNT(DISTINCT buyer_email) FROM {$wpdb->prefix}raffle_purchases WHERE raffle_id = %d",
-                $raffle->id
-            ) );
-            if ( $unique < $min_users ) {
-                $fail_reason = 'min_users';
-            }
-        }
-
-        if ( '' === $fail_reason ) {
-            return true; // Thresholds met.
-        }
-
-        // Fail the raffle in its own transaction.
-        $wpdb->query( 'START TRANSACTION' );
-        $wpdb->update(
-            $table_raffles,
-            array(
-                'status'      => 'failed',
-                'fail_reason' => $fail_reason,
-            ),
-            array( 'id' => $raffle->id ),
-            array( '%s', '%s' ),
-            array( '%d' )
-        );
-        $wpdb->query( 'COMMIT' );
-
-        if ( function_exists( 'wpraffle_flush_raffle_cache' ) ) {
-            wpraffle_flush_raffle_cache( $raffle->id );
-        }
-        if ( class_exists( 'Raffle_Audit' ) ) {
-            Raffle_Audit::log( $raffle->id, 'raffle_failed', array(
-                'reason'       => $fail_reason,
-                'sold_tickets' => (int) $raffle->sold_tickets,
-                'min_tickets'  => $min_tickets,
-                'min_users'    => $min_users,
-            ), 'system' );
-        }
-
-        /**
-         * Fires when a raffle fails its min-thresholds gate. Listeners:
-         * auto-refund (this class), failed-participant + admin emails (Phase 3).
-         */
-        do_action( 'wpraffle_raffle_failed', $raffle->id, $fail_reason );
-
-        return new WP_Error( 'under_subscribed', 'Raffle failed: ' . $fail_reason . ' threshold not met.' );
-    }
 
     /* ===================================================================
        Auto-refund on fail
@@ -124,70 +54,135 @@ class Raffle_Lifecycle {
 
     /**
      * Listener for wpraffle_raffle_failed. If the raffle has auto_refund_on_fail
-     * enabled (read from its discount_rules/feature config — reusing the
-     * pattern of JSON config columns), issue a WC refund for each paid
-     * purchase via wc_create_refund(). Idempotent via a per-raffle meta flag.
+     * enabled, send each paid entry's money back through the order's payment
+     * gateway. Safe to run again: lines already refunded are skipped, and a
+     * failed gateway call leaves no refund record behind.
      */
     public static function maybe_auto_refund( $raffle_id, $fail_reason ) {
         global $wpdb;
-        $table_raffles = $wpdb->prefix . 'raffles';
-
-        $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table_raffles} WHERE id = %d", $raffle_id ) );
-        if ( ! $raffle ) {
+        $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}raffles WHERE id = %d", $raffle_id ) );
+        if ( ! $raffle || empty( $raffle->auto_refund_on_fail ) || ! function_exists( 'wc_create_refund' ) ) {
             return;
         }
 
-        // Auto-refund is opt-in via a column; default off so existing behaviour
-        // is unchanged. The flag is stored on the raffle row as a tiny feature
-        // flag (added to the admin form in Phase 2 UI work).
-        if ( empty( $raffle->auto_refund_on_fail ) ) {
-            return;
-        }
-        // Idempotency: don't refund twice.
-        $done = get_transient( 'wpraffle_autorefund_' . $raffle_id );
-        if ( $done ) {
+        $lock = 'wpraffle_autorefund_' . absint( $raffle_id );
+        if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $lock ) ) ) {
             return;
         }
 
-        if ( ! function_exists( 'wc_create_refund' ) ) {
-            return;
+        $problems = array();
+        try {
+            foreach ( self::outstanding_paid_purchases( $raffle_id ) as $purchase ) {
+                $error = self::refund_purchase( $raffle_id, $purchase );
+                if ( '' !== $error ) {
+                    $problems[ (int) $purchase->wc_order_id ] = $error;
+                }
+            }
+        } finally {
+            $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
         }
 
-        $purchases = $wpdb->get_results( $wpdb->prepare(
-            "SELECT id, wc_order_id, total_amount FROM {$wpdb->prefix}raffle_purchases WHERE raffle_id = %d AND payment_status = 'completed' AND wc_order_id > 0",
+        if ( $problems ) {
+            $lines = array();
+            foreach ( $problems as $order_id => $error ) {
+                $lines[] = sprintf( '#%d: %s', $order_id, $error );
+            }
+            wp_mail(
+                get_option( 'admin_email' ),
+                /* translators: %d: raffle ID. */
+                sprintf( __( 'Action needed: refunds failed for raffle #%d', 'wpraffle' ), $raffle_id ),
+                __( 'These orders could not be refunded automatically. Please refund them by hand in WooCommerce:', 'wpraffle' ) . "\n\n" . implode( "\n", $lines )
+            );
+        }
+    }
+
+    /**
+     * Refund one purchase. Returns '' on success, otherwise the reason.
+     */
+    private static function refund_purchase( $raffle_id, $purchase ) {
+        global $wpdb;
+        $order = $purchase->wc_order_id ? wc_get_order( $purchase->wc_order_id ) : null;
+        if ( ! $order ) {
+            return __( 'Order not found.', 'wpraffle' );
+        }
+
+        $amount     = (float) $purchase->total_amount;
+        $line_items = array();
+        $item       = self::order_item_for_purchase( $order, $purchase );
+        if ( $item ) {
+            $taxes      = $item->get_taxes();
+            $refund_tax = array_map( 'wc_format_decimal', $taxes['total'] ?? array() );
+            $amount     = (float) $item->get_total() + array_sum( $refund_tax );
+            $line_items[ $item->get_id() ] = array(
+                'qty'          => $item->get_quantity(),
+                'refund_total' => (float) $item->get_total(),
+                'refund_tax'   => $refund_tax,
+            );
+        }
+        $amount = min( $amount, (float) $order->get_remaining_refund_amount() );
+
+        if ( $amount > 0 ) {
+            try {
+                $refund = wc_create_refund( array(
+                    'order_id'       => $order->get_id(),
+                    'amount'         => wc_format_decimal( $amount, wc_get_price_decimals() ),
+                    /* translators: %d: raffle ID. */
+                    'reason'         => sprintf( __( 'Raffle #%d did not meet its minimum threshold.', 'wpraffle' ), $raffle_id ),
+                    'line_items'     => $line_items,
+                    'refund_payment' => true,
+                ) );
+            } catch ( Exception $e ) {
+                $refund = new WP_Error( 'refund_failed', $e->getMessage() );
+            }
+            if ( is_wp_error( $refund ) ) {
+                $order->add_order_note( sprintf( __( 'Automatic raffle refund failed: %s Refund this order manually.', 'wpraffle' ), $refund->get_error_message() ) ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment
+                if ( class_exists( 'Raffle_Audit' ) ) {
+                    Raffle_Audit::log( $raffle_id, 'auto_refund_error', array( 'order' => $order->get_id(), 'error' => $refund->get_error_message() ), 'system' );
+                }
+                return $refund->get_error_message();
+            }
+            if ( class_exists( 'Raffle_Audit' ) ) {
+                Raffle_Audit::log( $raffle_id, 'auto_refund', array( 'order' => $order->get_id(), 'amount' => $amount ), 'system' );
+            }
+        }
+
+        // A full order refund already removed the allocation. After a partial
+        // one the row remains, so mark it to keep it out of sales totals.
+        $wpdb->update( $wpdb->prefix . 'raffle_purchases', array( 'payment_status' => 'refunded' ), array( 'id' => $purchase->id ), array( '%s' ), array( '%d' ) );
+        return '';
+    }
+
+    private static function order_item_for_purchase( $order, $purchase ) {
+        foreach ( $order->get_items() as $item_id => $item ) {
+            if ( (int) $item_id === (int) $purchase->wc_order_item_id || (int) $item->get_meta( '_raffle_purchase_id' ) === (int) $purchase->id ) {
+                return $item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Paid entries for a raffle whose money has not been returned.
+     */
+    public static function outstanding_paid_purchases( $raffle_id ) {
+        global $wpdb;
+        Raffle_Feature_Schema::ensure();
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT * FROM {$wpdb->prefix}raffle_purchases WHERE raffle_id = %d AND payment_status = 'completed' AND total_amount > 0",
             $raffle_id
         ) );
 
-        foreach ( $purchases as $purchase ) {
-            $order = wc_get_order( $purchase->wc_order_id );
+        return array_values( array_filter( $rows, static function( $purchase ) {
+            $order = $purchase->wc_order_id && function_exists( 'wc_get_order' ) ? wc_get_order( $purchase->wc_order_id ) : null;
             if ( ! $order ) {
-                continue;
+                return true;
             }
-            try {
-                $refund = wc_create_refund( array(
-                    'order_id' => $purchase->wc_order_id,
-                    'amount'   => (float) $purchase->total_amount,
-                    'reason'   => sprintf( __( 'Raffle #%d did not meet its minimum threshold.', 'wpraffle' ), $raffle_id ), // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment -- translators: %d: raffle ID.
-                ) );
-                if ( $refund && ! is_wp_error( $refund ) ) {
-                    if ( class_exists( 'Raffle_Audit' ) ) {
-                        Raffle_Audit::log( $raffle_id, 'auto_refund', array(
-                            'order'   => $purchase->wc_order_id,
-                            'amount'  => $purchase->total_amount,
-                        ), 'system' );
-                    }
-                }
-            } catch ( Exception $e ) {
-                if ( class_exists( 'Raffle_Audit' ) ) {
-                    Raffle_Audit::log( $raffle_id, 'auto_refund_error', array(
-                        'order'  => $purchase->wc_order_id,
-                        'error'  => $e->getMessage(),
-                    ), 'system' );
-                }
+            if ( $order->has_status( 'refunded' ) ) {
+                return false;
             }
-        }
-
-        set_transient( 'wpraffle_autorefund_' . $raffle_id, 1, DAY_IN_SECONDS );
+            $item = self::order_item_for_purchase( $order, $purchase );
+            return ! $item || (float) $item->get_total() <= 0 || (float) $order->get_total_refunded_for_item( $item->get_id() ) + 0.005 < (float) $item->get_total();
+        } ) );
     }
 
     /* ===================================================================
@@ -254,9 +249,11 @@ class Raffle_Lifecycle {
        =================================================================== */
 
     /**
-     * Reset a finished/failed raffle in place: snapshot history, clear entries
-     * + winners, re-instantiate instant wins, reopen the WC product. Reuses the
-     * same raffle id (preserves permalink/SEO), unlike clone().
+     * Reset a finished/failed raffle in place: archive the old entries, clear
+     * them and the winners, reopen the WC product. Reuses the same raffle id
+     * (preserves permalink/SEO), unlike clone().
+     *
+     * Refused while anyone's entry is still undrawn or unrefunded.
      *
      * @param int    $raffle_id
      * @param string $new_draw_date Optional new draw date (defaults to +7 days).
@@ -265,64 +262,84 @@ class Raffle_Lifecycle {
     public static function relist_raffle( $raffle_id, $new_draw_date = '' ) {
         if ( class_exists( 'Raffle_Draw_Receipts' ) && Raffle_Draw_Receipts::commitment( $raffle_id ) ) { return new WP_Error( 'committed_history', 'Create a new competition instead of relisting a committed draw.' ); }
         global $wpdb;
-        $table_raffles    = $wpdb->prefix . 'raffles';
-        $table_tickets    = $wpdb->prefix . 'raffle_tickets';
-        $table_purchases  = $wpdb->prefix . 'raffle_purchases';
-        $table_relists    = $wpdb->prefix . 'raffle_relists';
+        $table_raffles = $wpdb->prefix . 'raffles';
 
-        $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table_raffles} WHERE id = %d FOR UPDATE", $raffle_id ) );
-        if ( ! $raffle ) {
-            return new WP_Error( 'not_found', __( 'Raffle not found.', 'wpraffle' ) );
+        // CREATE TABLE commits implicitly, so it has to happen before the transaction.
+        if ( ! self::ensure_archive_table() ) {
+            return new WP_Error( 'archive_unavailable', __( 'Could not create the relist archive table.', 'wpraffle' ) );
         }
 
-        // Snapshot the current state into the relist history table.
-        $wpdb->insert(
-            $table_relists,
-            array(
-                'raffle_id'   => $raffle_id,
-                'snapshot'    => wp_json_encode( $raffle ),
-                'ticket_count' => (int) $raffle->sold_tickets,
-                'status'      => $raffle->status,
-                'relisted_at' => current_time( 'mysql' ),
-            ),
-            array( '%d', '%s', '%d', '%s', '%s' )
-        );
+        $ts            = $new_draw_date ? strtotime( $new_draw_date ) : false;
+        $new_draw_date = gmdate( 'Y-m-d H:i:s', $ts ?: time() + ( 7 * DAY_IN_SECONDS ) );
 
-        // Compute new draw date (default: +7 days from now).
-        if ( empty( $new_draw_date ) ) {
-            $new_draw_date = gmdate( 'Y-m-d H:i:s', time() + ( 7 * DAY_IN_SECONDS ) );
-        } else {
-            $ts = strtotime( $new_draw_date );
-            $new_draw_date = $ts ? gmdate( 'Y-m-d H:i:s', $ts ) : gmdate( 'Y-m-d H:i:s', time() + ( 7 * DAY_IN_SECONDS ) );
+        $raffle = Raffle_Transactions::run( array( 'wpraffle_relist_' . absint( $raffle_id ) ), static function() use ( $wpdb, $table_raffles, $raffle_id, $new_draw_date ) {
+            $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table_raffles} WHERE id = %d FOR UPDATE", $raffle_id ) );
+            if ( ! $raffle ) {
+                return new WP_Error( 'not_found', __( 'Raffle not found.', 'wpraffle' ) );
+            }
+
+            if ( ! $raffle->winner_ticket_id ) {
+                if ( 'failed' === $raffle->status ) {
+                    if ( self::outstanding_paid_purchases( $raffle_id ) ) {
+                        return new WP_Error( 'unrefunded_entries', __( 'Refund the paid entries before relisting this competition.', 'wpraffle' ) );
+                    }
+                } elseif ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}raffle_purchases WHERE raffle_id = %d AND payment_status = 'completed' LIMIT 1", $raffle_id ) ) ) {
+                    return new WP_Error( 'undrawn_entries', __( 'This competition has entries that have not been drawn. Draw it before relisting.', 'wpraffle' ) );
+                }
+            }
+
+            if ( false === $wpdb->insert(
+                $wpdb->prefix . 'raffle_relists',
+                array(
+                    'raffle_id'    => $raffle_id,
+                    'snapshot'     => wp_json_encode( $raffle ),
+                    'ticket_count' => (int) $raffle->sold_tickets,
+                    'status'       => $raffle->status,
+                    'relisted_at'  => current_time( 'mysql' ),
+                ),
+                array( '%d', '%s', '%d', '%s', '%s' )
+            ) ) {
+                return new WP_Error( 'relist_failed', __( 'Could not record the relist.', 'wpraffle' ) );
+            }
+
+            if ( ! self::archive_entries( $raffle_id, (int) $wpdb->insert_id ) ) {
+                return new WP_Error( 'relist_failed', __( 'Could not archive the old entries.', 'wpraffle' ) );
+            }
+
+            $cleared = false !== $wpdb->delete( $wpdb->prefix . 'raffle_tickets', array( 'raffle_id' => $raffle_id ), array( '%d' ) )
+                && false !== $wpdb->delete( $wpdb->prefix . 'raffle_purchases', array( 'raffle_id' => $raffle_id ), array( '%d' ) )
+                && false !== $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}raffle_prizes SET winner_ticket_id = NULL WHERE raffle_id = %d", $raffle_id ) )
+                && false !== $wpdb->update(
+                    $table_raffles,
+                    array(
+                        'sold_tickets'     => 0,
+                        'winner_ticket_id' => null,
+                        'status'           => 'active',
+                        'fail_reason'      => '',
+                        'extended_from'    => null,
+                        'reminder_sent'    => 0,
+                        'draw_date'        => $new_draw_date,
+                    ),
+                    array( 'id' => $raffle_id ),
+                    array( '%d', null, '%s', '%s', null, '%d', '%s' ),
+                    array( '%d' )
+                );
+
+            return $cleared ? $raffle : new WP_Error( 'relist_failed', __( 'Could not reset the competition.', 'wpraffle' ) );
+        } );
+
+        if ( is_wp_error( $raffle ) ) {
+            return $raffle;
         }
 
-        // Reset the raffle row.
-        $wpdb->query( 'START TRANSACTION' );
+        if ( class_exists( 'Raffle_Referrals' ) ) {
+            Raffle_Referrals::reset_claims( $raffle_id );
+        }
 
-        $wpdb->delete( $table_tickets, array( 'raffle_id' => $raffle_id ), array( '%d' ) );
-        $wpdb->delete( $table_purchases, array( 'raffle_id' => $raffle_id ), array( '%d' ) );
-
-        $wpdb->update(
-            $table_raffles,
-            array(
-                'sold_tickets'     => 0,
-                'winner_ticket_id' => null,
-                'status'           => 'active',
-                'fail_reason'      => '',
-                'extended_from'    => null,
-                'reminder_sent'    => 0,
-                'draw_date'        => $new_draw_date,
-            ),
-            array( 'id' => $raffle_id ),
-            array( '%d', null, '%s', '%s', null, '%d', '%s' ),
-            array( '%d' )
-        );
-
-        $wpdb->query( 'COMMIT' );
-
-        // Re-instantiate instant wins to 'available' (reverses any assigned prizes).
+        // Free the instant-win slots. Prizes won in a completed draw stay with
+        // their winners; they are only reversed when the competition failed.
         if ( class_exists( 'Raffle_Instant_Wins' ) ) {
-            Raffle_Instant_Wins::reset_for_raffle( $raffle_id );
+            Raffle_Instant_Wins::reset_for_raffle( $raffle_id, ! $raffle->winner_ticket_id );
         }
 
         // Reset the linked WC product stock.
@@ -339,9 +356,6 @@ class Raffle_Lifecycle {
                 }
             }
         }
-
-        // Clear any stale auto-refund guard so a future fail can refund again.
-        delete_transient( 'wpraffle_autorefund_' . $raffle_id );
 
         if ( function_exists( 'wpraffle_flush_raffle_cache' ) ) {
             wpraffle_flush_raffle_cache( $raffle_id );
@@ -360,6 +374,73 @@ class Raffle_Lifecycle {
         do_action( 'wpraffle_raffle_relisted', $raffle_id, $raffle );
 
         return true;
+    }
+
+    public static function archive_table() {
+        global $wpdb;
+        return $wpdb->prefix . 'raffle_relist_archive';
+    }
+
+    public static function ensure_archive_table() {
+        global $wpdb;
+        $table = self::archive_table();
+        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) {
+            return true;
+        }
+        $charset = $wpdb->get_charset_collate();
+        $wpdb->query( "CREATE TABLE IF NOT EXISTS {$table} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            raffle_id bigint(20) unsigned NOT NULL,
+            relist_id bigint(20) unsigned NOT NULL,
+            kind varchar(20) NOT NULL,
+            buyer_email varchar(100) NOT NULL DEFAULT '',
+            order_item_id bigint(20) unsigned DEFAULT NULL,
+            data longtext NOT NULL,
+            PRIMARY KEY  (id),
+            KEY raffle_id (raffle_id),
+            KEY buyer_email (buyer_email),
+            KEY order_item_id (order_item_id)
+        ) {$charset}" );
+        return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table;
+    }
+
+    /** Copy the rows a relist is about to remove or reset. */
+    private static function archive_entries( $raffle_id, $relist_id ) {
+        global $wpdb;
+        $sources = array(
+            'purchase'    => array( 'raffle_purchases', 'buyer_email' ),
+            'ticket'      => array( 'raffle_tickets', 'buyer_email' ),
+            'prize'       => array( 'raffle_prizes', '' ),
+            'instant_win' => array( 'raffle_instant_wins', 'winner_email' ),
+        );
+        foreach ( $sources as $kind => $source ) {
+            list( $table, $email_column ) = $source;
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}{$table} WHERE raffle_id = %d", $raffle_id ), ARRAY_A );
+            foreach ( (array) $rows as $row ) {
+                $saved = $wpdb->insert( self::archive_table(), array(
+                    'raffle_id'     => $raffle_id,
+                    'relist_id'     => $relist_id,
+                    'kind'          => $kind,
+                    'buyer_email'   => $email_column ? (string) ( $row[ $email_column ] ?? '' ) : '',
+                    'order_item_id' => 'purchase' === $kind && ! empty( $row['wc_order_item_id'] ) ? (int) $row['wc_order_item_id'] : null,
+                    'data'          => wp_json_encode( $row ),
+                ) );
+                if ( ! $saved ) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Whether an order line's entries were archived by a relist. */
+    public static function order_item_archived( $item_id ) {
+        global $wpdb;
+        $table = self::archive_table();
+        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+            return false;
+        }
+        return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE order_item_id = %d LIMIT 1", $item_id ) );
     }
 
     /* ===================================================================
@@ -422,29 +503,5 @@ class Raffle_Lifecycle {
                 );
             }
         }
-    }
-
-    /* ===================================================================
-       Status helpers (used by reads that must respect new statuses)
-       =================================================================== */
-
-    /**
-     * The statuses that mean a raffle is no longer enterable (closed for new
-     * entries). Reads that filter for "live" raffles should exclude these.
-     *
-     * @return string[]
-     */
-    public static function closed_statuses() {
-        return array( 'finished', 'failed' );
-    }
-
-    /**
-     * Whether a raffle is visible in the "ended" listings (both successful
-     * draws and failures are shown as ended, distinct from a draft).
-     *
-     * @return string[]
-     */
-    public static function ended_statuses() {
-        return array( 'finished', 'failed' );
     }
 }

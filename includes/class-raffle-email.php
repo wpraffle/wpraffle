@@ -455,7 +455,7 @@ class Raffle_Email {
         }
         $s = self::get_settings();
         $reason_text = ( 'min_tickets' === $fail_reason ) ? 'it did not reach the minimum number of tickets required' : 'it did not reach the minimum number of entrants required';
-        $refund_note = ! empty( $raffle->auto_refund_on_fail ) ? ' A refund for your entry is being processed automatically.' : ' Please contact us if you have any questions about your entry.';
+        $refund_note = ! empty( $raffle->auto_refund_on_fail ) ? ' We will refund your entry. If you do not see the money within a few working days, please contact us.' : ' Please contact us if you have any questions about your entry.';
         $body = self::section_heading( 'Competition Update' )
             . self::muted_p( 'Hi <strong>' . esc_html( $buyer_name ) . '</strong>, unfortunately <strong>' . esc_html( $raffle->title ) . '</strong> did not go ahead because ' . $reason_text . '.' . $refund_note );
         wp_mail( $buyer_email, 'Update: ' . $raffle->title, self::wrap( $body, 'An update on ' . $raffle->title . '.' ), self::get_headers( $s ) );

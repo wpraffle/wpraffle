@@ -302,7 +302,7 @@ class Raffle_Audit {
         fputcsv( $output, array( 'ID', 'Date/Time', 'Raffle ID', 'Raffle Title', 'Action', 'User', 'Details', 'Fairness Proof' ) );
 
         foreach ( $logs as $log ) {
-            fputcsv( $output, array(
+            fputcsv( $output, wpraffle_csv_safe( array(
                 $log->id,
                 $log->created_at,
                 $log->raffle_id,
@@ -311,7 +311,7 @@ class Raffle_Audit {
                 $log->user_display ?? ( $log->user_id ? 'User #' . $log->user_id : 'System/Guest' ),
                 $log->details,
                 $log->fairness_proof ?? '',
-            ) );
+            ) ) );
         }
 
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closing the php://output stream for CSV export.

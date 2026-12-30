@@ -43,9 +43,6 @@ $email = wp_parse_args( get_option( 'wpraffle_email_settings', array() ), array(
 
 $advanced = wp_parse_args( get_option( 'wpraffle_advanced_settings', array() ), array(
     'auto_fix_duplicates' => 1,
-    'rate_limit_per_minute' => 5,
-    'audit_log_days' => 90,
-    'enable_audit' => 1,
 ) );
 
 // Trusted-proxy allowlist (S3) — only honoured in wpraffle_get_client_ip()
@@ -1118,13 +1115,6 @@ $update_available = $latest_version && version_compare( $latest_version, RAFFLE_
             <h2 class="rs-card-title">Security</h2>
             <table class="form-table" style="margin:0;">
                 <tr>
-                    <th scope="row"><label for="rate_limit_per_minute">Rate Limit (per minute)</label></th>
-                    <td>
-                        <input type="number" id="rate_limit_per_minute" name="rate_limit_per_minute" value="<?php echo esc_attr( $advanced['rate_limit_per_minute'] ); ?>" min="1" max="60" class="small-text">
-                        <p class="description">Max AJAX requests per IP per minute. Prevents brute-force ticket purchasing.</p>
-                    </td>
-                </tr>
-                <tr>
                     <th scope="row"><label for="trusted_proxies">Trusted Proxy IPs</label></th>
                     <td>
                         <textarea id="trusted_proxies" name="trusted_proxies" rows="2" class="large-text" placeholder="e.g. 173.245.48.1, 103.21.244.1 (CloudFlare)"><?php echo esc_textarea( $trusted_proxies ); ?></textarea>
@@ -1136,24 +1126,7 @@ $update_available = $latest_version && version_compare( $latest_version, RAFFLE_
             </table>
         </div>
 
-        <div class="rs-card" style="margin-bottom:20px;">
-            <h2 class="rs-card-title">Audit Log</h2>
-            <table class="form-table" style="margin:0;">
-                <tr>
-                    <th scope="row">Enable Audit Logging</th>
-                    <td>
-                        <label><input type="checkbox" name="enable_audit" value="1" <?php checked( $advanced['enable_audit'], 1 ); ?>> Log all raffle actions (draws, purchases, admin changes)</label>
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row"><label for="audit_log_days">Retention Period (days)</label></th>
-                    <td>
-                        <input type="number" id="audit_log_days" name="audit_log_days" value="<?php echo esc_attr( $advanced['audit_log_days'] ); ?>" min="7" max="365" class="small-text">
-                        <p class="description">Logs older than this will be automatically purged.</p>
-                    </td>
-                </tr>
-            </table>
-        </div>
+
 
         <div class="rs-card" style="margin-bottom:20px;">
             <h2 class="rs-card-title">Scheduled Tasks</h2>

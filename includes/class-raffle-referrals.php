@@ -5,13 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Raffle_Referrals {
 
-    public function __construct() {
-        add_action( 'wp_ajax_raffle_get_referral', array( $this, 'ajax_get_referral' ) );
-        add_action( 'wp_ajax_nopriv_raffle_get_referral', array( $this, 'ajax_get_referral' ) );
-        add_action( 'wp_ajax_raffle_track_referral', array( $this, 'ajax_track_referral' ) );
-        add_action( 'wp_ajax_nopriv_raffle_track_referral', array( $this, 'ajax_track_referral' ) );
-    }
-
     /**
      * Get or create a referral code for a user + raffle.
      */
@@ -52,6 +45,17 @@ class Raffle_Referrals {
         return $code;
     }
 
+    private static function claim_key( $raffle_id, $email ) {
+        return 'wpraffle_refclaim_' . absint( $raffle_id ) . '_' . md5( strtolower( $email ) );
+    }
+
+    /** Forget who has been referred, for a fresh round after a relist. */
+    public static function reset_claims( $raffle_id ) {
+        global $wpdb;
+        $names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'wpraffle_refclaim_' . absint( $raffle_id ) . '_' ) . '%' ) );
+        array_map( 'delete_option', $names );
+    }
+
     /**
      * Track a referral click and award bonus entries.
      */
@@ -69,7 +73,7 @@ class Raffle_Referrals {
         }
 
         // Don't allow self-referral
-        if ( $referral->user_email === $referred_email ) {
+        if ( 0 === strcasecmp( $referral->user_email, $referred_email ) ) {
             return new WP_Error( 'self_referral', 'Cannot refer yourself.' );
         }
 
@@ -91,12 +95,6 @@ class Raffle_Referrals {
             );
         }
 
-        // Rate limiting: prevent duplicate referral tracking per email pair per raffle
-        $rate_key = 'raffle_ref_' . md5( $raffle_id . '_' . $referral_code . '_' . $referred_email );
-        if ( get_transient( $rate_key ) ) {
-            return new WP_Error( 'already_tracked', 'This referral has already been tracked.' );
-        }
-
         // Get raffle settings
         $raffle = $wpdb->get_row( $wpdb->prepare(
             "SELECT * FROM {$wpdb->prefix}raffles WHERE id = %d",
@@ -110,6 +108,13 @@ class Raffle_Referrals {
         // Check raffle is still live
         if ( class_exists( 'Raffle_Public' ) && Raffle_Public::get_raffle_state( $raffle ) !== 'live' ) {
             return new WP_Error( 'raffle_not_live', 'This raffle is no longer accepting entries.' );
+        }
+
+        // One bonus per referred entrant per competition, whichever code they
+        // used. add_option() fails if the row exists, so it doubles as a lock.
+        $claim_key = self::claim_key( $raffle_id, $referred_email );
+        if ( ! add_option( $claim_key, time(), '', 'no' ) ) {
+            return new WP_Error( 'already_tracked', 'This referral has already been tracked.' );
         }
 
         $bonus_qty = (int) $raffle->referral_bonus_entries;
@@ -176,8 +181,7 @@ class Raffle_Referrals {
                 }
 
                 if ( ! $committed ) {
-                    // Set rate limit even on failure to avoid tight retry loops.
-                    set_transient( $rate_key, '1', HOUR_IN_SECONDS );
+                    delete_option( $claim_key );
                     return new WP_Error( 'bonus_failed', 'Could not award referral bonus. Please try again.' );
                 }
             }
@@ -188,9 +192,6 @@ class Raffle_Referrals {
                 sanitize_email( $referred_email ), $referral->id
             ) );
         }
-
-        // Set rate limit to prevent duplicate tracking (24 hours)
-        set_transient( $rate_key, '1', DAY_IN_SECONDS );
 
         Raffle_Audit::log( $raffle_id, 'referral_tracked', array(
             'referral_code' => $referral_code,
@@ -204,62 +205,4 @@ class Raffle_Referrals {
         );
     }
 
-    /**
-     * AJAX: Get referral code for current user.
-     */
-    public function ajax_get_referral() {
-        // SEC-1 FIX: Verify nonce to prevent CSRF
-        if ( ! isset( $_REQUEST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ), 'raffle_purchase_nonce' ) ) {
-            wp_send_json_error( array( 'message' => 'Security error. Please refresh the page.' ) );
-        }
-
-        $raffle_id   = absint( $_GET['raffle_id'] ?? $_POST['raffle_id'] ?? 0 );
-        $user_email  = sanitize_email( wp_unslash( $_GET['email'] ?? $_POST['email'] ?? '' ) );
-
-        if ( ! $raffle_id || ! $user_email ) {
-            wp_send_json_error( 'Missing parameters' );
-        }
-
-        // SEC-M2: Rate-limit to prevent enumeration / bulk code minting.
-        if ( class_exists( 'Raffle_Rate_Limiter' ) ) {
-            $rate_id  = wpraffle_get_client_ip();
-            $rate_chk = Raffle_Rate_Limiter::check_or_error( 'referral', $rate_id );
-            if ( is_wp_error( $rate_chk ) ) {
-                wp_send_json_error( array( 'message' => $rate_chk->get_error_message() ) );
-            }
-        }
-
-        $code = self::get_referral_code( $raffle_id, $user_email );
-        $url  = add_query_arg( 'ref', $code, get_permalink( $raffle_id ) );
-
-        wp_send_json_success( array(
-            'code' => $code,
-            'url'  => $url,
-        ) );
-    }
-
-    /**
-     * AJAX: Track referral click.
-     */
-    public function ajax_track_referral() {
-        // SEC-1 FIX: Verify nonce to prevent CSRF
-        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'raffle_purchase_nonce' ) ) {
-            wp_send_json_error( array( 'message' => 'Security error. Please refresh the page.' ) );
-        }
-
-        $raffle_id      = absint( $_POST['raffle_id'] ?? 0 );
-        $referral_code  = sanitize_text_field( wp_unslash( $_POST['referral_code'] ?? '' ) );
-        $referred_email = sanitize_email( wp_unslash( $_POST['referred_email'] ?? '' ) );
-
-        if ( ! $raffle_id || ! $referral_code || ! $referred_email ) {
-            wp_send_json_error( 'Missing parameters' );
-        }
-
-        $result = self::track_referral( $raffle_id, $referral_code, $referred_email );
-        if ( is_wp_error( $result ) ) {
-            wp_send_json_error( $result->get_error_message() );
-        }
-
-        wp_send_json_success( $result );
-    }
 }

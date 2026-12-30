@@ -23,7 +23,7 @@ class Raffle_Rate_Limiter {
             'referral'     => array( 'max' => 10, 'window' => 60,   'block' => 300 ),   // 10 per min, then 5min block
             'otp_verify'   => array( 'max' => 5,  'window' => 300,  'block' => 900 ),   // 5 per 5min, then 15min block
             'otp_resend'   => array( 'max' => 3,  'window' => 300,  'block' => 600 ),   // 3 per 5min, then 10min block
-            'entry_list'   => array( 'max' => 10, 'window' => 60,   'block' => 120 ),   // 10 per min, then 2min block
+            'entry_list'   => array( 'max' => 60, 'window' => 60,   'block' => 120 ),   // 10 per min, then 2min block
             'ajax_general' => array( 'max' => 20, 'window' => 60,   'block' => 120 ),   // 20 per min general, then 2min
         ) );
     }

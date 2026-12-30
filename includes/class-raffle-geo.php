@@ -30,29 +30,32 @@ class Raffle_Geo {
             return false;
         }
 
-        return in_array( $user_country, $allowed_countries, true );
+        if ( ! in_array( $user_country, $allowed_countries, true ) ) {
+            return false;
+        }
+
+        // A billing address can narrow access but never widen it.
+        $billing = self::get_billing_country();
+        return '' === $billing || in_array( $billing, $allowed_countries, true );
     }
 
     /**
-     * Get user's country code from IP or WooCommerce billing address.
-     *
-     * SEC-M1: Use the shared wpraffle_get_client_ip() helper so that
-     * CloudFlare/Nginx proxy headers (X-Forwarded-For, CF-Connecting-IP) are
-     * honoured consistently with the purchase + rate-limiter logic. Reading
-     * REMOTE_ADDR directly geolocated the proxy, not the end user.
+     * The visitor's billing country, from the checkout form or their account.
+     */
+    private static function get_billing_country() {
+        // WooCommerce verifies its checkout nonce before raffle checks run.
+        if ( ! empty( $_POST['billing_country'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            return sanitize_text_field( wp_unslash( $_POST['billing_country'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        }
+        $customer = function_exists( 'WC' ) && is_user_logged_in() ? WC()->customer : null;
+        return $customer ? (string) $customer->get_billing_country() : '';
+    }
+
+    /**
+     * Get the user's country code from their IP address. Billing details are
+     * not used here: anyone can type any address.
      */
     public static function get_user_country() {
-        // Try WooCommerce billing country first (logged in users)
-        if ( function_exists( 'WC' ) && is_user_logged_in() ) {
-            $customer = WC()->customer;
-            if ( $customer ) {
-                $billing_country = $customer->get_billing_country();
-                if ( $billing_country ) {
-                    return $billing_country;
-                }
-            }
-        }
-
         // Try IP geolocation using the shared, proxy-aware client IP helper.
         $ip = function_exists( 'wpraffle_get_client_ip' ) ? wpraffle_get_client_ip() : '';
         if ( empty( $ip ) || $ip === '0.0.0.0' ) {

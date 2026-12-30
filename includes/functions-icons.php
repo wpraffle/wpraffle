@@ -94,6 +94,64 @@ function wpr_price( $amount, $decimals = 2 ) {
 }
 
 /**
+ * Whether an IP matches any entry in a list of addresses or CIDR ranges.
+ */
+function wpraffle_ip_in_list( $ip, $list ) {
+    $packed = @inet_pton( (string) $ip ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+    if ( false === $packed ) {
+        return false;
+    }
+    foreach ( $list as $entry ) {
+        list( $net, $bits ) = array_pad( explode( '/', $entry, 2 ), 2, null );
+        $net = @inet_pton( trim( $net ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        if ( false === $net || strlen( $net ) !== strlen( $packed ) ) {
+            continue;
+        }
+        $max  = 8 * strlen( $net );
+        $bits = null === $bits ? $max : (int) $bits;
+        if ( $bits < 0 || $bits > $max || ( 0 === $bits && '0' !== trim( explode( '/', $entry )[1] ) ) ) {
+            continue;
+        }
+        $bytes = intdiv( $bits, 8 );
+        $rest  = $bits % 8;
+        if ( substr( $packed, 0, $bytes ) !== substr( $net, 0, $bytes ) ) {
+            continue;
+        }
+        $mask = $rest ? ( 0xFF << ( 8 - $rest ) ) & 0xFF : 0;
+        if ( ! $rest || ( ord( $packed[ $bytes ] ) & $mask ) === ( ord( $net[ $bytes ] ) & $mask ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Apply the raffle's wrong-answer limit. Returns an error message, or ''.
+ */
+function wpraffle_skill_answer_error( $raffle, $correct, $identity ) {
+    $max      = isset( $raffle->qa_max_attempts ) ? (int) $raffle->qa_max_attempts : 0;
+    $key      = 'wpraffle_qa_attempts_' . (int) $raffle->id . '_' . md5( strtolower( $identity ) );
+    $attempts = (int) get_transient( $key );
+    if ( $max > 0 && $attempts >= $max ) {
+        return 'You have reached the maximum number of attempts for this question.';
+    }
+    if ( $correct ) {
+        return '';
+    }
+    set_transient( $key, $attempts + 1, DAY_IN_SECONDS );
+    return $max > 0 ? sprintf( 'Incorrect answer. %d attempt(s) remaining.', max( 0, $max - $attempts - 1 ) ) : 'Incorrect answer. Please try again.';
+}
+
+/**
+ * CSV cells starting with these characters are run as formulas by spreadsheets.
+ */
+function wpraffle_csv_safe( $row ) {
+    return array_map( static function( $value ) {
+        return is_string( $value ) && '' !== $value && ! is_numeric( $value ) && false !== strpos( "=+-@\t\r", $value[0] ) ? "'" . $value : $value;
+    }, $row );
+}
+
+/**
  * Get the client IP address, honouring proxy headers only when REMOTE_ADDR is
  * a trusted proxy.
  *
@@ -117,7 +175,7 @@ function wpraffle_get_client_ip() {
 
     // Only consult forwarding headers if the direct connection is from a
     // trusted proxy. Otherwise the headers are attacker-controlled.
-    $is_trusted_proxy = in_array( strtolower( $remote_addr ), $trusted, true );
+    $is_trusted_proxy = wpraffle_ip_in_list( $remote_addr, $trusted );
 
     $headers = $is_trusted_proxy
         ? array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP' )
@@ -126,9 +184,11 @@ function wpraffle_get_client_ip() {
     foreach ( $headers as $header ) {
         if ( ! empty( $_SERVER[ $header ] ) ) {
             $ip = sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) );
-            // X-Forwarded-For can contain multiple IPs — take the first (client).
+            // X-Forwarded-For is appended to by each hop, so only the right-hand
+            // end is reliable: skip our own proxies and take the next address.
             if ( strpos( $ip, ',' ) !== false ) {
-                $ip = trim( explode( ',', $ip )[0] );
+                $hops = array_map( 'trim', explode( ',', $ip ) );
+                do { $ip = array_pop( $hops ); } while ( $hops && wpraffle_ip_in_list( $ip, $trusted ) );
             }
             if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
                 return $ip;

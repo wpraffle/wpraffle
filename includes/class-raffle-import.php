@@ -59,13 +59,13 @@ class Raffle_Import {
         fputs( $out, "\xEF\xBB\xBF" );
         fputcsv( $out, array( 'Ticket Number', 'Buyer Name', 'Buyer Email', 'Purchase Date', 'Payment Status' ) );
         foreach ( $tickets as $t ) {
-            fputcsv( $out, array(
+            fputcsv( $out, wpraffle_csv_safe( array(
                 Raffle_Tickets::format_ticket_number( $t->ticket_number, $raffle->total_tickets, $raffle ),
                 $t->buyer_name,
                 $t->buyer_email,
                 $t->purchase_date,
                 $t->payment_status,
-            ) );
+            ) ) );
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closing the php://output stream for CSV export.
         fclose( $out );
@@ -99,7 +99,7 @@ class Raffle_Import {
         fputs( $out, "\xEF\xBB\xBF" );
         fputcsv( $out, array( 'Ticket Number', 'Prize Name', 'Prize Type', 'Prize Config (JSON)', 'Status' ) );
         foreach ( $rows as $r ) {
-            fputcsv( $out, array( $r->ticket_number, $r->prize_name, $r->prize_type, $r->prize_config, $r->status ) );
+            fputcsv( $out, wpraffle_csv_safe( array( $r->ticket_number, $r->prize_name, $r->prize_type, $r->prize_config, $r->status ) ) );
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closing the php://output stream for CSV export.
         fclose( $out );
@@ -183,8 +183,8 @@ class Raffle_Import {
             } else {
                 // Skip duplicates.
                 $exists = $wpdb->get_var( $wpdb->prepare(
-                    "SELECT COUNT(*) FROM {$table_instant} WHERE raffle_id = %d AND ticket_number = %d",
-                    $raffle_id, $ticket_num
+                    "SELECT (SELECT COUNT(*) FROM {$table_instant} WHERE raffle_id = %d AND ticket_number = %d) + (SELECT COUNT(*) FROM {$wpdb->prefix}raffle_tickets WHERE raffle_id = %d AND ticket_number = %d)",
+                    $raffle_id, $ticket_num, $raffle_id, $ticket_num
                 ) );
                 if ( $exists ) {
                     $skipped++;

@@ -220,8 +220,10 @@ CREATE TABLE {$wpdb->prefix}raffle_payouts (
 
         // Pending-payout retry lookup index.
         $payouts = $wpdb->prefix . 'raffle_payouts';
-        $idx     = $wpdb->get_results( $wpdb->prepare( "SHOW INDEX FROM {$payouts} WHERE Key_name = %s", 'status' ) );
-        if ( empty( $idx ) ) {
+        // On a fresh install the backstop creates this table, index included, later.
+        $has_table = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $payouts ) ) === $payouts;
+        $idx       = $has_table ? $wpdb->get_results( $wpdb->prepare( "SHOW INDEX FROM {$payouts} WHERE Key_name = %s", 'status' ) ) : array();
+        if ( $has_table && empty( $idx ) ) {
             $wpdb->query( "ALTER TABLE {$payouts} ADD KEY status (status)" );
         }
 

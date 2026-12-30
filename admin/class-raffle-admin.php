@@ -676,7 +676,7 @@ class Raffle_Admin {
                 return Raffle_Tickets::format_ticket_number( $n, $raffle->total_tickets );
             }, $tickets );
 
-            fputcsv( $out, array(
+            fputcsv( $out, wpraffle_csv_safe( array(
                 $p->id,
                 $p->buyer_name,
                 $p->buyer_email,
@@ -685,7 +685,7 @@ class Raffle_Admin {
                 $p->payment_status,
                 $p->purchase_date,
                 implode( ', ', $formatted ),
-            ) );
+            ) ) );
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closing the php://output stream for CSV export.
         fclose( $out );
@@ -1015,30 +1015,32 @@ class Raffle_Admin {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
-        if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'delete_raffle' ) ) {
+        $raffle_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+        if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'delete_raffle_' . $raffle_id ) ) {
             wp_die( 'Security error.' );
         }
 
         global $wpdb;
-        $raffle_id = absint( $_GET['id'] );
-
-        // Delete associated WooCommerce product if exists
-        if ( class_exists( 'WooCommerce' ) ) {
-            $wc_product_id = (int) $wpdb->get_var( $wpdb->prepare(
-                "SELECT wc_product_id FROM {$wpdb->prefix}raffles WHERE id = %d",
-                $raffle_id
-            ) );
-            if ( $wc_product_id ) {
-                wp_delete_post( $wc_product_id, true );
-            }
+        $raffle = $wpdb->get_row( $wpdb->prepare( "SELECT winner_ticket_id, wc_product_id FROM {$wpdb->prefix}raffles WHERE id = %d", $raffle_id ) );
+        if ( ! $raffle ) {
+            wp_die( esc_html__( 'Raffle not found.', 'wpraffle' ) );
+        }
+        if ( ! $raffle->winner_ticket_id && Raffle_Lifecycle::outstanding_paid_purchases( $raffle_id ) ) {
+            wp_die( esc_html__( 'This competition has paid entries that have not been drawn or refunded. Draw it or refund the orders before deleting it.', 'wpraffle' ), '', array( 'back_link' => true ) );
         }
 
         // ATOMIC TRANSACTION: delete everything or nothing
         $wpdb->query( 'START TRANSACTION' );
-        $wpdb->delete( $wpdb->prefix . 'raffle_tickets', array( 'raffle_id' => $raffle_id ), array( '%d' ) );
-        $wpdb->delete( $wpdb->prefix . 'raffle_purchases', array( 'raffle_id' => $raffle_id ), array( '%d' ) );
+        foreach ( array( 'raffle_tickets', 'raffle_purchases', 'raffle_instant_wins', 'raffle_instant_win_groups', 'raffle_prizes', 'raffle_referrals', 'raffle_reservations', 'raffle_free_entries' ) as $table ) {
+            $wpdb->delete( $wpdb->prefix . $table, array( 'raffle_id' => $raffle_id ), array( '%d' ) );
+        }
         $wpdb->delete( $wpdb->prefix . 'raffles', array( 'id' => $raffle_id ), array( '%d' ) );
         $wpdb->query( 'COMMIT' );
+
+        // Trash, not destroy: past orders still refer to the product.
+        if ( $raffle->wc_product_id && class_exists( 'WooCommerce' ) ) {
+            wp_trash_post( (int) $raffle->wc_product_id );
+        }
 
         wp_safe_redirect( admin_url( 'admin.php?page=raffle-list&message=deleted' ) );
         exit;
@@ -1205,9 +1207,6 @@ class Raffle_Admin {
 
         $settings = array(
             'auto_fix_duplicates'   => absint( $_POST['auto_fix_duplicates'] ?? 0 ),
-            'rate_limit_per_minute' => absint( $_POST['rate_limit_per_minute'] ?? 5 ),
-            'audit_log_days'        => absint( $_POST['audit_log_days'] ?? 90 ),
-            'enable_audit'          => absint( $_POST['enable_audit'] ?? 1 ),
         );
         update_option( 'wpraffle_advanced_settings', $settings );
 

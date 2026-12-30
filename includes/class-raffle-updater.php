@@ -29,7 +29,8 @@ class Raffle_Updater {
     public function __construct() {
         add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check_for_update' ) );
         add_filter( 'plugins_api', array( $this, 'plugins_api_info' ), 10, 3 );
-        add_filter( 'upgrader_post_install', array( $this, 'after_install' ), 10, 3 );
+        add_filter( 'upgrader_source_selection', array( $this, 'fix_folder_name' ), 10, 4 );
+        add_filter( 'upgrader_pre_download', array( $this, 'verify_download' ), 10, 3 );
         add_action( 'admin_init', array( $this, 'handle_manual_check' ) );
 
         // Schedule periodic checks if not already scheduled
@@ -84,11 +85,13 @@ class Raffle_Updater {
 
         // Find the zip asset
         $download_url = '';
+        $digest       = '';
         if ( ! empty( $body['assets'] ) ) {
             foreach ( $body['assets'] as $asset ) {
                 if ( isset( $asset['browser_download_url'] ) &&
                      preg_match( '/\.zip$/', $asset['name'] ) ) {
                     $download_url = $asset['browser_download_url'];
+                    $digest       = $asset['digest'] ?? '';
                     break;
                 }
             }
@@ -102,6 +105,7 @@ class Raffle_Updater {
         return array(
             'version'       => ltrim( $body['tag_name'], 'v' ),
             'download_url'  => $download_url,
+            'digest'        => $digest,
             'released_at'   => $body['published_at'] ?? '',
             'changelog'     => $body['body'] ?? '',
             'name'          => $body['name'] ?? $body['tag_name'],
@@ -181,7 +185,7 @@ class Raffle_Updater {
             $obj->banners      = array();
             $obj->banners_rtl  = array();
             $obj->requires     = '6.0';
-            $obj->tested       = '6.7';
+            $obj->tested       = '6.8';
             $obj->requires_php = '8.0';
 
             // Auto-update support
@@ -221,7 +225,7 @@ class Raffle_Updater {
         $info->homepage      = $release_info['url'];
         $info->download_link = $release_info['download_url'];
         $info->requires      = '6.0';
-        $info->tested        = '6.7';
+        $info->tested        = '6.8';
         $info->requires_php  = '8.0';
         $info->sections      = array(
             'description' => '<p>A fully-featured WooCommerce raffle & competition system with instant wins, skill questions, postal entries, live draws, and more.</p>',
@@ -232,37 +236,38 @@ class Raffle_Updater {
     }
 
     /**
-     * After install, ensure the plugin folder name is correct.
+     * Check a release asset against the SHA-256 that GitHub publishes for it.
      */
-    public function after_install( $response, $hook_extra, $result ) {
-        if ( ! isset( $hook_extra['plugin'] ) ) {
-            return $response;
+    public function verify_download( $reply, $package, $upgrader ) {
+        $release = get_transient( 'wpraffle_release_info' );
+        if ( false !== $reply || empty( $release['digest'] ) || $package !== $release['download_url'] || 0 !== strpos( $release['digest'], 'sha256:' ) ) {
+            return $reply;
         }
-
-        $plugin_file = $hook_extra['plugin'];
-        if ( strpos( $plugin_file, 'wpraffle' ) === false && strpos( $plugin_file, 'raffle-system' ) === false ) {
-            return $response;
+        $file = download_url( $package );
+        if ( is_wp_error( $file ) ) {
+            return $file;
         }
-
-        // Ensure correct folder name
-        $desired = dirname( RAFFLE_SYSTEM_PATH ) . '/wpraffle';
-        if ( $result['destination'] !== $desired ) {
-            // Use the WP_Filesystem API rather than PHP's rename() for
-            // portability across hosting environments.
-            global $wp_filesystem;
-            if ( ! $wp_filesystem ) {
-                require_once ABSPATH . 'wp-admin/includes/file.php';
-                WP_Filesystem();
-            }
-            $moved = $wp_filesystem && $wp_filesystem->move( $result['destination'], $desired );
-            if ( $moved ) {
-                $result['destination'] = $desired;
-            } else {
-                return new WP_Error( 'rename_failed', 'Could not rename plugin folder to "wpraffle". Please rename manually.' );
-            }
+        if ( ! hash_equals( substr( $release['digest'], 7 ), (string) hash_file( 'sha256', $file ) ) ) {
+            wp_delete_file( $file );
+            return new WP_Error( 'checksum_mismatch', 'The downloaded WPRaffle package does not match its published checksum.' );
         }
+        return $file;
+    }
 
-        // BUG-3 FIX: Return $result (the modified array) not $response (a boolean)
-        return $result;
+    /**
+     * GitHub zips unpack to a versioned folder. Rename it before install so the
+     * plugin keeps its current folder and stays active.
+     */
+    public function fix_folder_name( $source, $remote_source, $upgrader, $hook_extra = array() ) {
+        $plugin_file = plugin_basename( RAFFLE_SYSTEM_PATH . 'raffle-system.php' );
+        if ( is_wp_error( $source ) || ( $hook_extra['plugin'] ?? '' ) !== $plugin_file ) {
+            return $source;
+        }
+        global $wp_filesystem;
+        $desired = trailingslashit( $remote_source ) . trailingslashit( dirname( $plugin_file ) );
+        if ( trailingslashit( $source ) === $desired ) {
+            return $source;
+        }
+        return $wp_filesystem->move( $source, $desired ) ? $desired : new WP_Error( 'rename_failed', 'Could not prepare the WPRaffle update folder.' );
     }
 }

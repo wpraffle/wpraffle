@@ -38,6 +38,8 @@ class Raffle_Privacy {
         add_action( 'wp_ajax_raffle_export_my_data', array( __CLASS__, 'ajax_export_my_data' ) );
         add_action( 'wp_ajax_raffle_request_deletion', array( __CLASS__, 'ajax_request_deletion' ) );
         add_action( 'wp_ajax_raffle_confirm_deletion', array( __CLASS__, 'ajax_confirm_deletion' ) );
+        // The emailed confirmation link lands here.
+        add_action( 'template_redirect', array( __CLASS__, 'handle_confirm_link' ) );
     }
 
     /**
@@ -148,8 +150,8 @@ class Raffle_Privacy {
 
         // ── Referrals ──
         $referrals = $wpdb->get_results( $wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}raffle_referrals WHERE user_email = %s OR referred_email = %s ORDER BY created_at DESC LIMIT 500",
-            $email, $email
+            "SELECT * FROM {$wpdb->prefix}raffle_referrals WHERE user_email = %s OR referred_email = %s ORDER BY created_at DESC, id DESC LIMIT 500 OFFSET %d",
+            $email, $email, ( $page - 1 ) * 500
         ) );
 
         foreach ( $referrals as $ref ) {
@@ -173,8 +175,8 @@ class Raffle_Privacy {
              FROM {$wpdb->prefix}raffle_instant_wins iw
              LEFT JOIN {$wpdb->prefix}raffles r ON r.id = iw.raffle_id
              WHERE iw.winner_email = %s
-             ORDER BY iw.created_at DESC LIMIT 500",
-            $email
+             ORDER BY iw.created_at DESC, iw.id DESC LIMIT 500 OFFSET %d",
+            $email, ( $page - 1 ) * 500
         ) );
 
         foreach ( $wins as $w ) {
@@ -192,9 +194,33 @@ class Raffle_Privacy {
             );
         }
 
+        // ── Entries archived by a relist ──
+        if ( class_exists( 'Raffle_Lifecycle' ) && Raffle_Lifecycle::ensure_archive_table() ) {
+            $archived = $wpdb->get_results( $wpdb->prepare(
+                'SELECT id, kind, data FROM ' . Raffle_Lifecycle::archive_table() . ' WHERE buyer_email = %s ORDER BY id LIMIT 500 OFFSET %d',
+                $email,
+                ( $page - 1 ) * 500
+            ) );
+            foreach ( $archived as $row ) {
+                $data = array();
+                foreach ( (array) json_decode( $row->data, true ) as $name => $value ) {
+                    $data[] = array( 'name' => $name, 'value' => $value );
+                }
+                $export_items[] = array(
+                    'group_id'    => 'raffle-archive',
+                    'group_label' => 'Raffle Entries From Earlier Listings',
+                    'item_id'     => 'raffle-archive-' . $row->id,
+                    'data'        => $data,
+                );
+            }
+        }
+
+        // Another page is needed while any source returned a full one.
+        $counts = array( count( $purchases ), count( $free ), count( $referrals ), count( $wins ), isset( $archived ) ? count( $archived ) : 0 );
+
         return array(
             'data' => $export_items,
-            'done' => true,
+            'done' => max( $counts ) < 500,
         );
     }
 
@@ -214,6 +240,21 @@ class Raffle_Privacy {
         global $wpdb;
         $tables  = self::get_data_tables();
         $anon_id = self::get_anon_id( $email );
+
+        // Order line meta keeps its own copy of the name and email.
+        if ( function_exists( 'wc_get_order' ) ) {
+            $order_ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT wc_order_id FROM {$tables['purchases']} WHERE buyer_email = %s AND wc_order_id > 0", $email ) );
+            foreach ( $order_ids as $order_id ) {
+                $order = wc_get_order( $order_id );
+                foreach ( $order ? $order->get_items() : array() as $item ) {
+                    if ( 0 === strcasecmp( (string) $item->get_meta( '_raffle_buyer_email' ), $email ) ) {
+                        $item->update_meta_data( '_raffle_buyer_email', 'deleted_' . $anon_id . '@anonymous' );
+                        $item->update_meta_data( '_raffle_buyer_name', 'Deleted User' );
+                        $item->save();
+                    }
+                }
+            }
+        }
 
         // ── Anonymize purchases ──
         $wpdb->update(
@@ -279,6 +320,27 @@ class Raffle_Privacy {
             array( '%s' ),
             array( '%s' )
         );
+
+        // ── Entries archived by a relist ──
+        if ( class_exists( 'Raffle_Lifecycle' ) && Raffle_Lifecycle::ensure_archive_table() ) {
+            $archive  = Raffle_Lifecycle::archive_table();
+            $archived = $wpdb->get_results( $wpdb->prepare( "SELECT id, data FROM {$archive} WHERE buyer_email = %s", $email ) );
+            foreach ( $archived as $row ) {
+                $data = (array) json_decode( $row->data, true );
+                foreach ( array( 'buyer_name' => 'Deleted User', 'buyer_email' => $new_email, 'winner_email' => $new_email ) as $key => $value ) {
+                    if ( ! empty( $data[ $key ] ) ) {
+                        $data[ $key ] = $value;
+                    }
+                }
+                $wpdb->update( $archive, array( 'buyer_email' => $new_email, 'data' => wp_json_encode( $data ) ), array( 'id' => $row->id ) );
+            }
+        }
+
+        // Audit entries stay, with the address replaced.
+        $wpdb->query( $wpdb->prepare(
+            "UPDATE {$wpdb->prefix}raffle_audit_log SET details = REPLACE(details, %s, %s) WHERE details LIKE %s",
+            $email, $new_email, '%' . $wpdb->esc_like( $email ) . '%'
+        ) );
 
         // ── Audit log ──
         if ( class_exists( 'Raffle_Audit' ) ) {
@@ -454,7 +516,7 @@ class Raffle_Privacy {
                 'uid'                   => $user_id,
                 'token'                 => $token,
             ),
-            wc_get_account_endpoint_url( 'gdpr' )
+            function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/' )
         );
 
         if ( class_exists( 'Raffle_Email' ) ) {
@@ -468,6 +530,44 @@ class Raffle_Privacy {
         wp_send_json_success( array(
             'message' => 'A confirmation link has been emailed to you. Click it within 24 hours to complete deletion.',
         ) );
+    }
+
+    /**
+     * Show a confirmation button for the emailed link. The link itself only
+     * displays the page, so mail scanners that open links cannot erase data.
+     */
+    public static function handle_confirm_link() {
+        if ( empty( $_GET['raffle_confirm_delete'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            return;
+        }
+        if ( ! is_user_logged_in() ) {
+            auth_redirect();
+        }
+
+        $user_id = get_current_user_id();
+        $token   = isset( $_REQUEST['token'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['token'] ) ) : '';
+        $stored  = get_transient( 'wpraffle_del_' . $user_id );
+        $title   = __( 'Delete my raffle data', 'wpraffle' );
+
+        if ( absint( $_GET['uid'] ?? 0 ) !== $user_id || ! $stored || ! hash_equals( $stored['token'], wp_hash( $token ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            wp_die( esc_html__( 'This link is invalid, has expired, or belongs to another account.', 'wpraffle' ), esc_html( $title ), array( 'response' => 403, 'back_link' => true ) );
+        }
+
+        if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+            check_admin_referer( 'wpraffle_confirm_delete_' . $user_id );
+            delete_transient( 'wpraffle_del_' . $user_id );
+            self::erase_data( $stored['email'] );
+            wp_die( esc_html__( 'Your raffle data has been anonymised.', 'wpraffle' ), esc_html( $title ), array( 'response' => 200 ) );
+        }
+
+        wp_die(
+            '<p>' . esc_html__( 'This permanently removes your personal details from your raffle entries. It cannot be undone, and you will not be contactable if one of your entries wins.', 'wpraffle' ) . '</p>'
+            . '<form method="post">' . wp_nonce_field( 'wpraffle_confirm_delete_' . $user_id, '_wpnonce', true, false )
+            . '<input type="hidden" name="token" value="' . esc_attr( $token ) . '">'
+            . '<button type="submit" class="button">' . esc_html( $title ) . '</button></form>',
+            esc_html( $title ),
+            array( 'response' => 200 )
+        );
     }
 
     /**

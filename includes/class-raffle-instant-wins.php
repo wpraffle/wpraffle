@@ -93,6 +93,10 @@ class Raffle_Instant_Wins {
                 $wpdb->query( 'ROLLBACK' );
                 wp_send_json_error( array( 'message' => 'Ticket is already an instant win.' ) );
             }
+            if ( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}raffle_tickets WHERE raffle_id = %d AND ticket_number = %d", $raffle_id, $ticket_num ) ) ) {
+                $wpdb->query( 'ROLLBACK' );
+                wp_send_json_error( array( 'message' => 'That ticket has already been sold, so it cannot be made an instant win.' ) );
+            }
         }
 
         // Support quantity > 1: create multiple rows with different ticket numbers
@@ -336,15 +340,15 @@ class Raffle_Instant_Wins {
      * lifecycle relist flow (Phase 2) so a re-run raffle can re-award its
      * instant wins.
      */
-    public static function reset_for_raffle( $raffle_id ) {
+    public static function reset_for_raffle( $raffle_id, $reverse_prizes = true ) {
         global $wpdb;
         $table = $wpdb->prefix . 'raffle_instant_wins';
 
         // Reverse any still-assigned prizes first (safety).
-        $assigned = $wpdb->get_results( $wpdb->prepare(
+        $assigned = $reverse_prizes ? $wpdb->get_results( $wpdb->prepare(
             "SELECT id FROM {$table} WHERE raffle_id = %d AND status = 'won'",
             $raffle_id
-        ) );
+        ) ) : array();
         foreach ( $assigned as $row ) {
             if ( class_exists( 'Raffle_Instant_Win_Prize_Types' ) ) {
                 Raffle_Instant_Win_Prize_Types::reverse( $row->id, 0 );
@@ -369,13 +373,6 @@ class Raffle_Instant_Wins {
        Prize groups CRUD (new in 1.3.0)
        =================================================================== */
 
-    public static function get_groups( $raffle_id ) {
-        global $wpdb;
-        return $wpdb->get_results( $wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}raffle_instant_win_groups WHERE raffle_id = %d ORDER BY created_at ASC",
-            $raffle_id
-        ) );
-    }
 
     public static function save_group( $raffle_id, $name, $image_id = 0, $display_config = array() ) {
         global $wpdb;
