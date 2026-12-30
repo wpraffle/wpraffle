@@ -110,6 +110,8 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
 </div>
 <?php endif; ?>
 
+<?php echo Raffle_Harm::support_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the method. ?>
+
 <script>
 jQuery(function($){
     $('#wpraffle-rg-limit-form').on('submit', function(e){

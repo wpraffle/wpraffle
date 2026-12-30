@@ -62,6 +62,8 @@ $options = array(
     'wpraffle_credit_methods',
     'wpraffle_credit_cap',
     'wpraffle_complaint_info',
+    'wpraffle_harm_thresholds',
+    'wpraffle_harm_checked',
     'raffle_auto_fix_duplicates',
     'raffle_rate_limit_log',
     'wpraffle_pages',

@@ -148,6 +148,9 @@ class Raffle_Responsible_Gambling {
             $period = $settings->spend_limit_period;
             $spent  = self::spend_for_emails( $identity['emails'], $period );
             if ( round( $spent + (float) $pending_amount, 2 ) > $limit ) {
+                if ( class_exists( 'Raffle_Harm' ) && $identity['emails'] ) {
+                    Raffle_Harm::record_limit_hit( reset( $identity['emails'] ) );
+                }
                 return new WP_Error(
                     'rg_spend_limit',
                     sprintf(

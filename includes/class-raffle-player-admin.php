@@ -143,6 +143,8 @@ class Raffle_Player_Admin {
                 <button class="button"><?php esc_html_e( 'Save', 'wpraffle' ); ?></button>
             </form>
 
+            <?php Raffle_Harm::render_section(); ?>
+
             <?php self::render_credit( $action ); ?>
 
             <h2><?php esc_html_e( 'Lock an account', 'wpraffle' ); ?></h2>
