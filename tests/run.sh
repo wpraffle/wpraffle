@@ -49,6 +49,7 @@ run draws-refunds
 run checkout-limits
 run player-protection
 run credit
+run complaints
 run_http http-plugin
 if [ "$HAS_THEME" = 1 ]; then
     run theme wpraffle-theme

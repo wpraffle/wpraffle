@@ -145,6 +145,15 @@ class Raffle_Admin {
             array( 'Raffle_Player_Admin', 'render' )
         );
 
+        add_submenu_page(
+            'raffle-system',
+            __( 'Complaints', 'wpraffle' ),
+            __( 'Complaints', 'wpraffle' ),
+            'manage_options',
+            'wpraffle-complaints',
+            array( 'Raffle_Complaints', 'render' )
+        );
+
         // 5. Charities (links to the raffle_charity CPT list)
         add_submenu_page(
             'raffle-system',

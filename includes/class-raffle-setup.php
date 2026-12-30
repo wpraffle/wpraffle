@@ -26,6 +26,7 @@ class Raffle_Setup {
         self::migration_v16_featured_competitions();
         self::migration_v17_drop_dead_bundle_config();
         self::migration_v18_spend_limits();
+        self::migration_v19_complaints();
         // Flag-independent backstops: dbDelta silently no-op'd on some installs
         // during v6, leaving raffle_payouts / raffle_credits missing even
         // though raffle_system_db_migrated_v6 was set. These run on every
@@ -939,6 +940,36 @@ CREATE TABLE {$wpdb->prefix}raffle_charity_allocations (
 
         if ( $ok ) {
             update_option( 'raffle_system_db_migrated_v18', 1 );
+        }
+    }
+
+    public static function migration_v19_complaints() {
+        if ( get_option( 'raffle_system_db_migrated_v19' ) ) {
+            return;
+        }
+        global $wpdb;
+        $table   = $wpdb->prefix . 'raffle_complaints';
+        $charset = $wpdb->get_charset_collate();
+        // phpcs:disable WordPress.DB.PreparedSQL
+        $wpdb->query( "CREATE TABLE IF NOT EXISTS {$table} (
+            id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) UNSIGNED NOT NULL DEFAULT 0,
+            name varchar(190) NOT NULL DEFAULT '',
+            email varchar(190) NOT NULL DEFAULT '',
+            competition varchar(190) NOT NULL DEFAULT '',
+            message text NOT NULL,
+            status varchar(20) NOT NULL DEFAULT 'open',
+            response text NOT NULL,
+            created_at datetime NOT NULL,
+            updated_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            KEY status (status),
+            KEY email (email)
+        ) {$charset}" );
+        $exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table;
+        // phpcs:enable
+        if ( $exists ) {
+            update_option( 'raffle_system_db_migrated_v19', 1 );
         }
     }
 }

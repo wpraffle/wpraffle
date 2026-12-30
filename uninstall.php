@@ -40,6 +40,7 @@ $tables = array(
     $wpdb->prefix . 'raffle_free_entries',
     $wpdb->prefix . 'raffle_relists',
     $wpdb->prefix . 'raffle_relist_archive',
+    $wpdb->prefix . 'raffle_complaints',
 );
 
 foreach ( $tables as $table ) {
@@ -55,6 +56,12 @@ $options = array(
     'raffle_system_db_migrated_v3',
     'raffle_system_db_migrated_v4',
     'raffle_system_db_migrated_v5',
+    'raffle_system_db_migrated_v18',
+    'raffle_system_db_migrated_v19',
+    'wpraffle_require_dob',
+    'wpraffle_credit_methods',
+    'wpraffle_credit_cap',
+    'wpraffle_complaint_info',
     'raffle_auto_fix_duplicates',
     'raffle_rate_limit_log',
     'wpraffle_pages',

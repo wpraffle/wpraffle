@@ -50,4 +50,11 @@ $t = 'tok123'; set_transient( 'wpraffle_del_1', array( 'token' => wp_hash( $t ),
 $g = req( $base . "/?raffle_confirm_delete=1&uid=1&token=$t" ); ok( false !== strpos( $g['body'], '<form method="post">' ), 'deletion link shows confirmation' );
 preg_match( '/name="_wpnonce" value="([^"]+)"/', $g['body'], $n );
 $g = req( $base . "/?raffle_confirm_delete=1&uid=1&token=$t", array( 'method' => 'POST', 'body' => array( 'token' => $t, '_wpnonce' => $n[1] ?? '' ) ) ); ok( false !== strpos( $g['body'], 'anonymised' ), 'confirming erases' );
+// complaints form, as a logged-out visitor
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'complain', 'post_title' => 'Complain', 'post_content' => '[wpraffle_complaint]' ) );
+$page = wp_remote_get( $base . '/?pagename=complain' );
+preg_match( '/name="_wpnonce" value="([a-f0-9]+)"/', wp_remote_retrieve_body( $page ), $m );
+$post = wp_remote_post( $base . '/wp-admin/admin-post.php', array( 'redirection' => 0, 'headers' => array( 'Referer' => $base . '/?pagename=complain' ), 'body' => array( 'action' => 'wpraffle_complaint', '_wpnonce' => $m[1] ?? '', 'name' => "O'Brien", 'email' => 'ob@example.test', 'message' => 'Hello' ) ) );
+ok( false !== strpos( (string) wp_remote_retrieve_header( $post, 'location' ), 'wpr_complaint=C-' ), 'visitor can send a complaint' );
+ok( "O'Brien" === $wpdb->get_var( "SELECT name FROM {$wpdb->prefix}raffle_complaints ORDER BY id DESC LIMIT 1" ), 'saved without added slashes' );
 done();
