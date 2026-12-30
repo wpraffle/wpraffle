@@ -25,7 +25,7 @@ $jar = array(); req( $base . '/wp-login.php' );
 $jar['wordpress_test_cookie'] = new WP_Http_Cookie( array( 'name' => 'wordpress_test_cookie', 'value' => 'WP Cookie check' ) );
 $l = req( $base . '/wp-login.php', array( 'method' => 'POST', 'body' => array( 'log' => get_userdata( 1 )->user_login, 'pwd' => 'test-only-pass', 'testcookie' => 1 ) ) );
 ok( 302 === $l['code'], 'admin login' );
-foreach ( array( 'raffle-list', 'raffle-list&action=view&id=' . $id, 'raffle-list&action=edit&id=' . $id, 'wpraffle-settings&tab=advanced', 'wpraffle-settings&tab=general', 'wpraffle-settings&tab=updates' ) as $p ) {
+foreach ( array( 'raffle-list', 'wpraffle-players', 'raffle-list&action=view&id=' . $id, 'raffle-list&action=edit&id=' . $id, 'wpraffle-settings&tab=advanced', 'wpraffle-settings&tab=general', 'wpraffle-settings&tab=updates' ) as $p ) {
     $a = req( $base . '/wp-admin/admin.php?page=' . $p );
     ok( 200 === $a['code'] && false === strpos( $a['body'], 'critical error' ) && false !== strpos( $a['body'], '</html>' ), "admin $p (" . $a['code'] . ')' );
 }

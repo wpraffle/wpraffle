@@ -99,6 +99,12 @@ class Raffle_Responsible_Gambling {
 
     const PERIOD_DAYS = array( 'day' => 1, 'week' => 7, 'month' => 30 );
 
+    /** A closed account is an exclusion that never ends. */
+    const CLOSED_UNTIL = '9999-12-31 00:00:00';
+
+    /** Short breaks, then suspensions of six months or more. */
+    const EXCLUSION_DAYS = array( 7, 30, 90, 180, 365, 1825 );
+
     /**
      * Check whether this person may enter, and spend the given amount.
      *
@@ -122,7 +128,9 @@ class Raffle_Responsible_Gambling {
                 return new WP_Error( 'rg_locked', 'Your account is currently locked from making purchases. Please contact support.' );
             }
             if ( $settings->self_excluded_until && $settings->self_excluded_until > $now ) {
-                return new WP_Error( 'rg_self_excluded', 'You are currently self-excluded. Self-exclusion cannot be lifted early.' );
+                return new WP_Error( 'rg_self_excluded', self::CLOSED_UNTIL === $settings->self_excluded_until
+                    ? 'This account has been closed to competition entries.'
+                    : 'You are currently self-excluded. Self-exclusion cannot be lifted early.' );
             }
         }
 
@@ -337,33 +345,59 @@ class Raffle_Responsible_Gambling {
             return new WP_Error( 'unauthorized', 'You can only change your own settings.' );
         }
 
-        $until_ts = strtotime( $until );
+        $until_ts = strtotime( $until . ' UTC' );
         if ( ! $until_ts || $until_ts < time() ) {
             return new WP_Error( 'invalid_date', 'Exclusion end date must be in the future.' );
         }
-        // Cap exclusion at 5 years per UKGC norm.
-        $max_ts = strtotime( '+5 years' );
-        if ( $until_ts > $max_ts ) {
-            $until_ts = $max_ts;
-        }
+        $until = gmdate( 'Y-m-d H:i:s', min( $until_ts, strtotime( '+5 years' ) ) );
 
+        return self::exclude_until( $user_id, $until, 'rg_self_excluded' );
+    }
+
+    /**
+     * Permanently close the current user's account to entries and marketing.
+     * Order history is kept; nothing here can be undone by the player.
+     *
+     * @param int $user_id
+     * @return true|WP_Error
+     */
+    public static function close_account( $user_id ) {
+        $user_id = absint( $user_id );
+        if ( ! $user_id || get_current_user_id() !== $user_id ) {
+            return new WP_Error( 'unauthorized', 'You can only change your own settings.' );
+        }
+        return self::exclude_until( $user_id, self::CLOSED_UNTIL, 'rg_account_closed' );
+    }
+
+    private static function exclude_until( $user_id, $until, $event ) {
         global $wpdb;
-        $wpdb->update(
-            $wpdb->prefix . 'raffle_rg_settings',
-            array( 'self_excluded_until' => gmdate( 'Y-m-d H:i:s', $until_ts ) ),
-            array( 'user_id' => $user_id ),
-            array( '%s' ),
-            array( '%d' )
-        );
+        $current = self::get_settings( $user_id );
+        if ( $current->self_excluded_until && $current->self_excluded_until >= $until ) {
+            return true; // An exclusion is never shortened.
+        }
+        if ( false === $wpdb->update( $wpdb->prefix . 'raffle_rg_settings', array( 'self_excluded_until' => $until ), array( 'user_id' => $user_id ) ) ) {
+            return new WP_Error( 'save_failed', 'Your request could not be saved. Please try again or contact support.' );
+        }
 
         if ( class_exists( 'Raffle_Audit' ) ) {
-            Raffle_Audit::log( 0, 'rg_self_excluded', sprintf(
-                'User #%d self-excluded until %s.',
-                $user_id, $until
-            ), 'system' );
+            Raffle_Audit::log( 0, $event, sprintf( 'User #%d excluded until %s.', $user_id, $until ), 'system' );
         }
 
+        // For mailing list and CRM integrations to unsubscribe this person.
+        do_action( 'wpraffle_player_suspended', self::identity( $user_id, '' )['emails'], $until );
+
         return true;
+    }
+
+    /** True while this person must not be sent competition marketing. */
+    public static function marketing_blocked( $email ) {
+        $now = gmdate( 'Y-m-d H:i:s' );
+        foreach ( self::rows_for( self::identity( 0, $email ) ) as $row ) {
+            if ( ! empty( $row->operator_locked ) || ( $row->self_excluded_until && $row->self_excluded_until > $now ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -446,23 +480,23 @@ class Raffle_Responsible_Gambling {
             return new WP_Error( 'reason_required', 'A reason is required for an operator lock.' );
         }
 
+        self::get_settings( $user_id ); // Make sure there is a row to lock.
+
         global $wpdb;
         $wpdb->update(
             $wpdb->prefix . 'raffle_rg_settings',
             array(
                 'operator_locked'      => 1,
                 'operator_lock_reason' => sanitize_text_field( $reason ),
-                'locked_until'         => sanitize_text_field( $until ),
+                'locked_until'         => $until ? sanitize_text_field( $until ) : null,
             ),
-            array( 'user_id' => absint( $user_id ) ),
-            array( '%d', '%s', '%s' ),
-            array( '%d' )
+            array( 'user_id' => absint( $user_id ) )
         );
 
         if ( class_exists( 'Raffle_Audit' ) ) {
             Raffle_Audit::log( 0, 'rg_operator_lock', sprintf(
                 'Operator locked user #%d until %s. Reason: %s',
-                $user_id, $until, $reason
+                $user_id, $until ? $until : 'unlocked by an administrator', $reason
             ), 'admin' );
         }
 

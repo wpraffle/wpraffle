@@ -22,7 +22,10 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
 <h3 style="margin:0 0 6px;font-size:18px;color:var(--wpr-text-primary);">Responsible Gambling</h3>
 <p style="color:var(--wpr-text-muted);font-size:13px;margin:0 0 20px;">Tools to help you stay in control of your competition entries. These limits are enforced automatically.</p>
 
-<?php if ( $is_excluded ) : ?>
+<?php $is_closed = Raffle_Responsible_Gambling::CLOSED_UNTIL === $settings->self_excluded_until; ?>
+<?php if ( $is_closed ) : ?>
+    <div class="woocommerce-info"><strong>Your account is closed to competition entries.</strong> You will not be sent competition marketing. Your order history is kept.</div>
+<?php elseif ( $is_excluded ) : ?>
     <div style="background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:16px;margin-bottom:20px;">
         <strong><svg class="wpr-icon wpr-icon--sm"><use href="#wpr-x-circle"></use></svg> You are currently self-excluded</strong> until <?php echo esc_html( date_i18n( 'jS F Y g:i a', strtotime( $settings->self_excluded_until ) ) ); ?>.
         You cannot enter competitions during this period, and the exclusion cannot be lifted early.
@@ -84,16 +87,28 @@ $cool_off    = $settings->cool_off_change_until && $settings->cool_off_change_un
         <div>
             <label style="display:block;font-size:11px;color:var(--wpr-text-muted);margin-bottom:3px;">Duration</label>
             <select name="days" style="padding:6px 8px;border:1px solid var(--wpr-border-color);border-radius:6px;background:var(--wpr-bg-surface);color:var(--wpr-text-primary);" <?php echo $is_excluded ? 'disabled' : ''; ?>>
-                <option value="7">7 days</option>
-                <option value="30">30 days</option>
-                <option value="90">3 months</option>
-                <option value="180">6 months</option>
-                <option value="365">1 year</option>
+                <option value="7">7 day break</option>
+                <option value="30">30 day break</option>
+                <option value="90">3 month break</option>
+                <option value="180">6 month suspension</option>
+                <option value="365">1 year suspension</option>
+                <option value="1825">5 year suspension</option>
             </select>
         </div>
         <button type="submit" class="woocommerce-Button button" style="background:#dc2626;color:#fff;" <?php echo $is_excluded ? 'disabled' : ''; ?>>Exclude Me</button>
     </form>
 </div>
+
+<?php if ( ! $is_closed ) : ?>
+<div style="background:var(--wpr-bg-surface);border:1px solid var(--wpr-border-color);border-radius:12px;padding:20px;margin-bottom:16px;">
+    <h4 style="margin:0 0 6px;font-size:15px;color:var(--wpr-text-primary);">Close to competitions permanently</h4>
+    <p style="font-size:12px;color:var(--wpr-text-muted);margin:0 0 14px;">Stops all entries and competition marketing for good. <strong>This cannot be undone.</strong></p>
+    <form id="wpraffle-rg-close-form">
+        <label style="display:block;font-size:12px;margin-bottom:8px;"><input type="checkbox" required> I understand this is permanent.</label>
+        <button type="submit" class="woocommerce-Button button">Close permanently</button>
+    </form>
+</div>
+<?php endif; ?>
 
 <script>
 jQuery(function($){
@@ -111,6 +126,15 @@ jQuery(function($){
             alert(res.success ? res.data.message : (res.data.message || 'Error'));
             if (res.success) location.reload();
         }).fail(function(){ btn.prop('disabled', false).text('Save Limit'); alert('Connection error.'); });
+    });
+
+    $('#wpraffle-rg-close-form').on('submit', function(e){
+        e.preventDefault();
+        if (!confirm('Close permanently? This cannot be undone.')) return;
+        $.post(rafflePublic.ajax_url, { action: 'raffle_rg_close', nonce: '<?php echo esc_js( $rg_nonce ); ?>' }, function(res){
+            alert(res.data.message || 'Error');
+            if (res.success) location.reload();
+        }).fail(function(){ alert('Connection error.'); });
     });
 
     $('#wpraffle-rg-exclude-form').on('submit', function(e){

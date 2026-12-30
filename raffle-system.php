@@ -108,6 +108,7 @@ require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-charity.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-credits.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-wallet-adapter.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-responsible-gambling.php';
+require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-player-admin.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-account.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-styling.php';
 
@@ -419,6 +420,10 @@ add_action( 'raffle_draw_completed', function ( $raffle_id, $winner_ticket ) {
     ) );
     foreach ( $buyers as $buyer ) {
         if ( in_array( strtolower( $buyer->buyer_email ), $winner_emails, true ) ) {
+            continue;
+        }
+        // No money-off offers to anyone suspended, closed or locked.
+        if ( Raffle_Responsible_Gambling::marketing_blocked( $buyer->buyer_email ) ) {
             continue;
         }
         Raffle_Email::send_no_luck( $buyer->buyer_email, $buyer->buyer_name, $raffle );

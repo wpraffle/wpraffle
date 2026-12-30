@@ -67,4 +67,40 @@ $offer = function () use ( $o ) { ob_start(); ( new Raffle_Account() )->offer_li
 ok( false !== strpos( $offer(), 'Set a limit' ), 'limit offered after first entry' );
 $rg::set_spend_limit( $f, 'month', null );
 ok( '' === $offer(), 'not offered again once chosen' );
+
+// breaks, suspensions and closure
+$s = member( 's@example.test' );
+$wpdb->delete( $t, array( 'user_id' => $s ) );
+$until = function ( $days ) { return gmdate( 'Y-m-d H:i:s', time() + $days * DAY_IN_SECONDS ); };
+ok( true === $rg::self_exclude( $s, $until( 180 ) ) && ! allowed( $s, 0, 's@example.test' ), 'suspension saved even without an earlier settings row' );
+$before = row( $s )->self_excluded_until;
+$rg::self_exclude( $s, $until( 7 ) );
+ok( row( $s )->self_excluded_until === $before, 'a suspension cannot be shortened' );
+$told = array(); add_action( 'wpraffle_player_suspended', function ( $emails ) use ( &$told ) { $told = $emails; } );
+$rg::close_account( $s );
+ok( row( $s )->self_excluded_until === $rg::CLOSED_UNTIL && array( 's@example.test' ) === $told, 'account closed and integrations told' );
+$rg::self_exclude( $s, $until( 30 ) );
+ok( row( $s )->self_excluded_until === $rg::CLOSED_UNTIL, 'closure cannot be undone' );
+$r = $rg::check_purchase_allowed( $s, 0, 's@example.test' );
+ok( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'closed' ), 'closed account told why' );
+
+// no marketing
+$sent = array(); remove_all_filters( 'pre_wp_mail' );
+add_filter( 'pre_wp_mail', function ( $x, $a ) use ( &$sent ) { $sent[] = is_array( $a['to'] ) ? implode( ',', $a['to'] ) : $a['to']; return true; }, 10, 2 );
+$launch = raffle( $id );
+Raffle_Email::send_raffle_started( 's@example.test', 'S', $launch ); Raffle_Email::send_draw_reminder( 's@example.test', 'S', $launch );
+ok( $rg::marketing_blocked( 's@example.test' ) && ! in_array( 's@example.test', $sent, true ), 'no launch or reminder emails after closure' );
+Raffle_Email::send_raffle_started( 'ok@example.test', 'O', $launch );
+ok( in_array( 'ok@example.test', $sent, true ), 'other people still get launch emails' );
+
+// operator locks
+$l = member( 'l@example.test' );
+$wpdb->delete( $t, array( 'user_id' => $l ) );
+wp_set_current_user( 1 );
+ok( is_wp_error( Raffle_Player_Admin::apply( 'l@example.test', '', false ) ), 'lock needs a reason' );
+ok( true === Raffle_Player_Admin::apply( 'l@example.test', 'Checking', false ) && ! allowed( $l, 0, 'l@example.test' ), 'admin lock enforced' );
+$_GET = array(); ob_start(); Raffle_Player_Admin::render(); $html = ob_get_clean();
+ok( false !== strpos( $html, 'l@example.test' ) && false !== strpos( $html, 'Closed' ), 'admin screen lists players' );
+Raffle_Player_Admin::apply( (string) $l, '', true );
+ok( allowed( $l, 0, 'l@example.test' ), 'admin unlock' );
 done();

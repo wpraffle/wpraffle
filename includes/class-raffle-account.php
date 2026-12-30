@@ -22,6 +22,7 @@ class Raffle_Account {
         // AJAX for RG settings only — no endpoint registration.
         add_action( 'wp_ajax_raffle_rg_save_limit', array( $this, 'ajax_save_limit' ) );
         add_action( 'wp_ajax_raffle_rg_self_exclude', array( $this, 'ajax_self_exclude' ) );
+        add_action( 'wp_ajax_raffle_rg_close', array( $this, 'ajax_close_account' ) );
         // A limit can be set when registering, and is offered after a first entry.
         add_action( 'woocommerce_register_form', array( $this, 'register_limit_field' ) );
         add_action( 'woocommerce_created_customer', array( $this, 'save_register_limit' ) );
@@ -97,7 +98,7 @@ class Raffle_Account {
         check_ajax_referer( 'raffle_rg_nonce', 'nonce' );
 
         $days = absint( $_POST['days'] ?? 0 );
-        if ( $days < 1 ) {
+        if ( ! in_array( $days, Raffle_Responsible_Gambling::EXCLUSION_DAYS, true ) ) {
             wp_send_json_error( array( 'message' => 'Invalid exclusion period.' ) );
         }
 
@@ -107,5 +108,18 @@ class Raffle_Account {
             wp_send_json_error( array( 'message' => $result->get_error_message() ) );
         }
         wp_send_json_success( array( 'message' => 'You are now self-excluded until ' . date_i18n( 'jS F Y', strtotime( $until ) ) . '.' ) );
+    }
+
+    public function ajax_close_account() {
+        if ( ! is_user_logged_in() ) {
+            wp_send_json_error( array( 'message' => 'Unauthorized.' ) );
+        }
+        check_ajax_referer( 'raffle_rg_nonce', 'nonce' );
+
+        $result = Raffle_Responsible_Gambling::close_account( get_current_user_id() );
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+        }
+        wp_send_json_success( array( 'message' => 'Your account is now closed to competition entries.' ) );
     }
 }
