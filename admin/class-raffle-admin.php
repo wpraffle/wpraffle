@@ -213,6 +213,38 @@ class Raffle_Admin {
             'template_nonce' => wp_create_nonce( 'raffle_template_nonce' ),
         ) );
 
+        // Competition form steps (does nothing on other screens).
+        wp_enqueue_script( 'wpraffle-form-steps', RAFFLE_SYSTEM_URL . 'assets/js/form-steps.js', array( 'jquery' ), RAFFLE_SYSTEM_VERSION, true );
+        wp_localize_script( 'wpraffle-form-steps', 'raffleSteps', array(
+            'curSym' => wpr_currency_symbol(),
+            'i18n'   => array(
+                'prize' => __( 'Prize', 'wpraffle' ),
+                'tickets' => __( 'Tickets', 'wpraffle' ),
+                'draw' => __( 'Draw', 'wpraffle' ),
+                'rules' => __( 'Rules', 'wpraffle' ),
+                'publish' => __( 'Publish', 'wpraffle' ),
+                'prizeCard' => __( 'Prize options', 'wpraffle' ),
+                'ticketsCard' => __( 'Ticket sales', 'wpraffle' ),
+                'drawCard' => __( 'Draw timing', 'wpraffle' ),
+                'publishCard' => __( 'Visibility', 'wpraffle' ),
+                'back' => __( 'Back', 'wpraffle' ),
+                'next' => __( 'Next', 'wpraffle' ),
+                'showAll' => __( 'Show everything on one page', 'wpraffle' ),
+                'showSteps' => __( 'Show as steps', 'wpraffle' ),
+                'preview' => __( 'Summary', 'wpraffle' ),
+                'untitled' => __( 'Untitled competition', 'wpraffle' ),
+                'price' => __( 'Ticket price', 'wpraffle' ),
+                'maxSales' => __( 'Sales if sold out', 'wpraffle' ),
+                'drawDate' => __( 'Draw', 'wpraffle' ),
+                'needTitle' => __( 'Add a title.', 'wpraffle' ),
+                'needPrice' => __( 'Set a ticket price.', 'wpraffle' ),
+                'needTickets' => __( 'Set the number of tickets.', 'wpraffle' ),
+                'pastDraw' => __( 'The draw date is in the past.', 'wpraffle' ),
+                'noFreeEntry' => __( 'Free entry is off. Check the free entry route you offer before publishing.', 'wpraffle' ),
+                'ready' => __( 'The basics are filled in.', 'wpraffle' ),
+            ),
+        ) );
+
         // Dashboard page — Chart.js + dashboard.js (hook is toplevel_page_raffle-system)
         if ( strpos( $hook, 'toplevel_page_raffle-system' ) !== false ) {
             wp_enqueue_script( 'chartjs', RAFFLE_SYSTEM_URL . 'assets/vendor/chart.umd.min.js', array(), '4.4.7', true );

@@ -13,6 +13,7 @@
 - Automated test suite in `tests/`.
 - New admin dashboard: today's sales, a "needs your attention" list and a shared design system.
 - My Account shows results on the page instead of in browser pop-ups.
+- Creating and editing a competition is split into five steps with a live summary; a one-page view is still available.
 
 ### Fixed
 

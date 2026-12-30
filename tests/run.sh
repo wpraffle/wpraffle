@@ -52,6 +52,7 @@ run credit
 run complaints
 run harm
 run dashboard
+run form-steps
 run_http http-plugin
 if [ "$HAS_THEME" = 1 ]; then
     run theme wpraffle-theme

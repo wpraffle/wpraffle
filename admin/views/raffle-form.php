@@ -29,7 +29,7 @@ if ( ! function_exists( 'rs_error_msg' ) ) {
 }
 ?>
 
-<div class="wrap">
+<div class="wrap wpr-ui">
     <h1 class="wp-heading-inline"><?php echo $raffle ? ( $is_template ? 'Create Raffle from Template' : 'Edit Raffle' ) : 'Create New Raffle'; ?></h1>
     <a href="<?php echo esc_url( admin_url( 'admin.php?page=raffle-list' ) ); ?>" class="page-title-action">Back to List</a>
     <hr class="wp-header-end">
