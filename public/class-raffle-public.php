@@ -129,6 +129,26 @@ class Raffle_Public {
             $localize_data['checkout_url'] = wc_get_checkout_url();
         }
 
+        $localize_data['i18n'] = array(
+            /* translators: %s: a number of tickets, a price or a list count. */
+            'ticketOne' => __( '%s TICKET', 'wpraffle' ),
+            /* translators: %s: number of tickets. */
+            'ticketMany' => __( '%s TICKETS', 'wpraffle' ),
+            /* translators: %s: amount of money saved. */
+            'youSave' => __( 'You save %s', 'wpraffle' ),
+            'answerToEnter' => __( 'Please select an answer to enter the competition.', 'wpraffle' ),
+            /* translators: %s: number of tickets. */
+            'alreadySelected' => __( 'You have already selected %s numbers.', 'wpraffle' ),
+            'cartError' => __( 'Error adding to cart.', 'wpraffle' ),
+            'connError' => __( 'Connection error. Please try again.', 'wpraffle' ),
+            'salesClosed' => __( 'Ticket sales are currently unavailable.', 'wpraffle' ),
+            'orderError' => __( 'Error creating order.', 'wpraffle' ),
+            'selectAnswer' => __( 'Please select an answer.', 'wpraffle' ),
+            'freeDone' => __( 'Your free entry has been submitted. Ticket number: ', 'wpraffle' ),
+            'freeError' => __( 'Error submitting free entry.', 'wpraffle' ),
+            'freeSubmit' => __( 'Submit Free Entry', 'wpraffle' ),
+            'refCopied' => __( 'Referral link copied!', 'wpraffle' ),
+        );
         wp_localize_script( 'raffle-public', 'rafflePublic', $localize_data );
         wp_localize_script( 'raffle-public', 'raffleCountdown', array(
             'labels' => array(
@@ -964,7 +984,7 @@ class Raffle_Public {
                     <?php if ( $show['image'] ) : ?>
                         <?php if ( ! empty( $r->prize_image ) ) : ?>
                         <div style="position:relative;overflow:hidden;">
-                            <img src="<?php echo esc_url( $r->prize_image ); ?>" style="width:100%;height:200px;object-fit:cover;">
+                            <img src="<?php echo esc_url( $r->prize_image ); ?>" alt="" style="width:100%;height:200px;object-fit:cover;">
                             <?php if ( $show['date'] && $r->draw_date ) : ?>
                             <div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.65);color:var(--wpr-text-inverse);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;"><?php echo esc_html( date_i18n( 'jS M Y', strtotime( $r->draw_date ) ) ); ?></div>
                             <?php endif; ?>
@@ -990,7 +1010,7 @@ class Raffle_Public {
                                 <span style="font-size:14px;font-weight:700;color:var(--wpr-success-text);"><?php echo esc_html( self::winner_display_name( $winner_info->buyer_name ) ); ?></span>
                                 <span style="font-size:12px;color:var(--wpr-text-muted);">Ticket: <span style="font-family:monospace;background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:2px 6px;border-radius:4px;font-weight:bold;"><?php echo esc_html( $formatted_num ); ?></span></span>
                             <?php else : ?>
-                                <span style="font-size:13px;color:var(--wpr-text-muted);font-weight:600;">Draw pending</span>
+                                <span style="font-size:13px;color:var(--wpr-text-muted);font-weight:600;"><?php esc_html_e( 'Draw pending', 'wpraffle' ); ?></span>
                             <?php endif; ?>
                         </div>
                         <?php endif; ?>
@@ -1038,7 +1058,7 @@ class Raffle_Public {
                     <?php if ( $show['image'] ) : ?>
                         <?php if ( ! empty( $r->prize_image ) ) : ?>
                         <div style="position:relative;overflow:hidden;">
-                            <img src="<?php echo esc_url( $r->prize_image ); ?>" style="width:100%;height:200px;object-fit:cover;">
+                            <img src="<?php echo esc_url( $r->prize_image ); ?>" alt="" style="width:100%;height:200px;object-fit:cover;">
                             <?php if ( $show['date'] && $r->draw_date ) : ?>
                             <div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.65);color:var(--wpr-text-inverse);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;"><?php echo esc_html( date_i18n( 'jS M Y', strtotime( $r->draw_date ) ) ); ?></div>
                             <?php endif; ?>
@@ -1057,7 +1077,7 @@ class Raffle_Public {
                             <h3 style="margin:0 0 4px 0;font-size:17px;font-weight:700;color:var(--wpr-text-primary);line-height:1.3;"><?php echo esc_html( $r->title ); ?></h3>
                             <div style="font-size:13px;color:var(--wpr-text-muted);">
                                 <?php if ( $show['entries'] ) : ?><?php echo esc_html( $r->sold_tickets ); ?> / <?php echo esc_html( $r->total_tickets ); ?> entries<?php endif; ?>
-                                <span style="background:var(--wpr-info-bg);color:var(--wpr-info-text);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-left:6px;">AUTO</span>
+                                <span style="background:var(--wpr-info-bg);color:var(--wpr-info-text);padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-left:6px;"><?php esc_html_e( 'AUTO', 'wpraffle' ); ?></span>
                             </div>
                         </div>
                         <?php if ( $show['winner'] ) : ?>
@@ -1067,7 +1087,7 @@ class Raffle_Public {
                                 <span style="font-size:14px;font-weight:700;color:var(--wpr-success-text);"><?php echo esc_html( self::winner_display_name( $winner_info->buyer_name ) ); ?></span>
                                 <span style="font-size:12px;color:var(--wpr-text-muted);">Ticket: <span style="font-family:monospace;background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:2px 6px;border-radius:4px;font-weight:bold;"><?php echo esc_html( $formatted_num ); ?></span></span>
                             <?php else : ?>
-                                <span style="font-size:13px;color:var(--wpr-text-muted);font-weight:600;">Draw pending</span>
+                                <span style="font-size:13px;color:var(--wpr-text-muted);font-weight:600;"><?php esc_html_e( 'Draw pending', 'wpraffle' ); ?></span>
                             <?php endif; ?>
                         </div>
                         <?php endif; ?>
@@ -1119,7 +1139,7 @@ class Raffle_Public {
                                     <?php echo esc_html( $iw->raffle_title ); ?> &bull; Ticket #<span style="font-family:monospace;font-weight:700;"><?php echo esc_html( $fn ); ?></span>
                                 </div>
                             </div>
-                            <div style="background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;flex-shrink:0;">Won</div>
+                            <div style="background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;flex-shrink:0;"><?php esc_html_e( 'Won', 'wpraffle' ); ?></div>
                         </div>
                         <?php endforeach; ?>
                     </div>
@@ -1147,7 +1167,7 @@ class Raffle_Public {
         </script>
 
         <?php else : ?>
-            <div style="text-align:center;padding:40px;color:var(--wpr-text-muted);font-weight:500;font-size:16px;">No tabs enabled. Configure winners page in Settings.</div>
+            <div style="text-align:center;padding:40px;color:var(--wpr-text-muted);font-weight:500;font-size:16px;"><?php esc_html_e( 'No tabs enabled. Configure winners page in Settings.', 'wpraffle' ); ?></div>
         <?php endif; ?>
 
         </div>

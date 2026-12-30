@@ -36,12 +36,12 @@ if ( $progress >= 85 ) {
     if ( $r_computed_state === 'ended' ) : ?>
         <div class="raffle-finished-banner" style="background: var(--wpr-danger-bg); border: 1px solid var(--wpr-danger-border); color: var(--wpr-danger-text); padding: 15px 20px; border-radius: 8px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; font-size: 16px;">
             <?php wpr_icon( 'flag', 'wpr-icon--lg' ); ?>
-            <span>This raffle has ended</span>
+            <span><?php esc_html_e( 'This raffle has ended', 'wpraffle' ); ?></span>
         </div>
     <?php elseif ( $r_computed_state === 'draft' ) : ?>
         <div class="raffle-finished-banner" style="background: var(--wpr-warning-bg); border: 1px solid var(--wpr-warning-border); color: var(--wpr-warning-text); padding: 15px 20px; border-radius: 8px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; font-size: 16px;">
             <?php wpr_icon( 'edit', 'wpr-icon--lg' ); ?>
-            <span>PREVIEW: This raffle is in DRAFT / SCHEDULING mode</span>
+            <span><?php esc_html_e( 'PREVIEW: This raffle is in DRAFT / SCHEDULING mode', 'wpraffle' ); ?></span>
         </div>
     <?php endif; ?>
 
@@ -49,7 +49,7 @@ if ( $progress >= 85 ) {
     <div class="raffle-stats-header">
         <div class="raffle-stat-box">
             <?php wpr_icon( 'ticket', 'wpr-icon--md' ); ?>
-            <span class="raffle-stat-text">Max <?php echo number_format( $max_tickets ); ?> tickets per user</span>
+            <span class="raffle-stat-text"><?php echo esc_html( sprintf( /* translators: %s: ticket limit. */ __( 'Max %s tickets per user', 'wpraffle' ), number_format_i18n( $max_tickets ) ) ); ?></span>
         </div>
         <div class="raffle-stat-box">
             <?php wpr_icon( 'ticket', 'wpr-icon--md' ); ?>
@@ -71,7 +71,7 @@ if ( $progress >= 85 ) {
                 <div class="raffle-image-card">
                     <img src="<?php echo esc_url( $raffle->prize_image ); ?>" alt="<?php echo esc_attr( $raffle->title ); ?>">
                     <?php if ( ! empty( $raffle->enable_cash_alternative ) ) : ?>
-                        <div class="raffle-image-overlay-badge">+ Cash Alternative Available</div>
+                        <div class="raffle-image-overlay-badge"><?php esc_html_e( '+ Cash Alternative Available', 'wpraffle' ); ?></div>
                     <?php endif; ?>
                 </div>
                 <?php do_action( 'wpraffle_single_after_media', $raffle ); ?>
@@ -83,7 +83,7 @@ if ( $progress >= 85 ) {
             <!-- Draw Date Banner -->
             <?php if ( $raffle->draw_date ) : ?>
                 <div class="raffle-draw-banner-green">
-                    DRAW <?php echo esc_html( strtoupper( date_i18n( 'D jS M @ g:i A', strtotime( $raffle->draw_date ) ) ) ); ?>
+                    <?php echo esc_html( sprintf( /* translators: %s: draw date and time. */ __( 'DRAW %s', 'wpraffle' ), strtoupper( date_i18n( 'D jS M @ g:i A', strtotime( $raffle->draw_date ) ) ) ) ); ?>
                 </div>
             <?php endif; ?>
 
@@ -127,7 +127,7 @@ if ( $progress >= 85 ) {
                     echo '<div style="flex-grow: 1;">';
                     echo '<h4 style="margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--wpr-text-primary, #1f2937);">' . esc_html( $c->name ) . '</h4>';
                     if ( ! empty( $c->registration_number ) ) {
-                        echo '<div style="font-size: 11px; color: var(--wpr-text-muted, #6b7280); font-weight: 600;">Registered Charity No. ' . esc_html( $c->registration_number ) . '</div>';
+                        echo '<div style="font-size: 11px; color: var(--wpr-text-muted, #6b7280); font-weight: 600;">' . esc_html( sprintf( /* translators: %s: charity number. */ __( 'Registered Charity No. %s', 'wpraffle' ), $c->registration_number ) ) . '</div>';
                     }
                     echo '</div>';
                     echo '</div>';
@@ -150,7 +150,7 @@ if ( $progress >= 85 ) {
             <!-- Entry Price -->
             <div class="raffle-price-row">
                 <span class="raffle-price-value"><?php echo esc_html( wpr_price( $raffle->ticket_price ) ); ?></span>
-                <span class="raffle-price-label">PER ENTRY</span>
+                <span class="raffle-price-label"><?php esc_html_e( 'PER ENTRY', 'wpraffle' ); ?></span>
             </div>
 
             <!-- Scarcity badges (Phase 2.5) -->
@@ -197,8 +197,8 @@ if ( $progress >= 85 ) {
 
             <!-- Tabs Selection -->
             <div class="raffle-entry-tabs">
-                <button type="button" class="raffle-tab-btn active" data-tab="online">ONLINE ENTRY</button>
-                <button type="button" class="raffle-tab-btn" data-tab="postal">FREE POSTAL ENTRY</button>
+                <button type="button" class="raffle-tab-btn active" data-tab="online"><?php esc_html_e( 'ONLINE ENTRY', 'wpraffle' ); ?></button>
+                <button type="button" class="raffle-tab-btn" data-tab="postal"><?php esc_html_e( 'FREE POSTAL ENTRY', 'wpraffle' ); ?></button>
             </div>
 
             <!-- Tab Content Area -->
@@ -228,23 +228,23 @@ if ( $progress >= 85 ) {
                         <!-- Ended State Results Card -->
                         <div class="raffle-ended-results-card" style="background: var(--wpr-bg-surface)fff; border: 1px solid var(--wpr-border-color); border-radius: 12px; padding: 25px; margin-top: 15px; box-shadow: 0 4px 6px var(--wpr-bg-overlay); display: flex; flex-direction: column; gap: 20px;">
                             
-                            <h4 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--wpr-text-primary); border-bottom: 1px solid var(--wpr-bg-muted); padding-bottom: 10px;"><?php wpr_icon( 'trophy', 'wpr-icon--sm' ); ?> COMPETITION RESULTS</h4>
+                            <h4 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--wpr-text-primary); border-bottom: 1px solid var(--wpr-bg-muted); padding-bottom: 10px;"><?php wpr_icon( 'trophy', 'wpr-icon--sm' ); ?> <?php esc_html_e( 'COMPETITION RESULTS', 'wpraffle' ); ?></h4>
                             
                             <!-- Stats -->
                             <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                                 <div style="flex: 1; min-width: 120px; background: var(--wpr-bg-subtle); border: 1px solid var(--wpr-bg-muted); padding: 12px; border-radius: 8px; text-align: center;">
-                                    <div style="font-size: 11px; color: var(--wpr-text-muted); font-weight: 600; text-transform: uppercase;">Total Entries</div>
+                                    <div style="font-size: 11px; color: var(--wpr-text-muted); font-weight: 600; text-transform: uppercase;"><?php esc_html_e( 'Total Entries', 'wpraffle' ); ?></div>
                                     <div style="font-size: 18px; font-weight: 800; color: var(--wpr-text-primary); margin-top: 4px;"><?php echo esc_html( $raffle->sold_tickets ); ?> / <?php echo esc_html( $raffle->total_tickets ); ?></div>
                                 </div>
                                 <div style="flex: 1; min-width: 120px; background: var(--wpr-bg-subtle); border: 1px solid var(--wpr-bg-muted); padding: 12px; border-radius: 8px; text-align: center;">
-                                    <div style="font-size: 11px; color: var(--wpr-text-muted); font-weight: 600; text-transform: uppercase;">Ticket Price</div>
+                                    <div style="font-size: 11px; color: var(--wpr-text-muted); font-weight: 600; text-transform: uppercase;"><?php esc_html_e( 'Ticket Price', 'wpraffle' ); ?></div>
                                     <div style="font-size: 18px; font-weight: 800; color: var(--wpr-text-primary); margin-top: 4px;"><?php echo esc_html( wpr_price( $raffle->ticket_price ) ); ?></div>
                                 </div>
                             </div>
 
                             <!-- Main Winner -->
                             <div style="background: var(--wpr-accent-border); border: 1px solid var(--wpr-info-border); border-radius: 8px; padding: 15px; text-align: center; border-left: 5px solid var(--wpr-accent-text);">
-                                <div style="font-size: 12px; color: var(--wpr-accent-dark); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Main Draw Winner</div>
+                                <div style="font-size: 12px; color: var(--wpr-accent-dark); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;"><?php esc_html_e( 'Main Draw Winner', 'wpraffle' ); ?></div>
                                 <?php 
                                 global $wpdb;
                                 $winner_info = null;
@@ -267,7 +267,7 @@ if ( $progress >= 85 ) {
                                         Winning Ticket: <strong style="font-family: monospace; background: var(--wpr-bg-surface); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--wpr-info-border);"><?php echo esc_html( $formatted_num ); ?></strong>
                                     </div>
                                 <?php else : ?>
-                                    <div style="font-size: 14px; color: var(--wpr-text-secondary); font-weight: 600;">Draw pending / no winner selected yet</div>
+                                    <div style="font-size: 14px; color: var(--wpr-text-secondary); font-weight: 600;"><?php esc_html_e( 'Draw pending / no winner selected yet', 'wpraffle' ); ?></div>
                                 <?php endif; ?>
                             </div>
 
@@ -305,7 +305,7 @@ if ( $progress >= 85 ) {
                                     </div>
                                 <?php else : ?>
                                     <div style="font-size: 13px; color: var(--wpr-text-light); font-style: italic; text-align: center; padding: 15px 0; border: 1px dashed var(--wpr-border-color); border-radius: 8px;">
-                                        No instant wins were claimed in this competition.
+                                        <?php esc_html_e( 'No instant wins were claimed in this competition.', 'wpraffle' ); ?>
                                     </div>
                                 <?php endif; ?>
                             </div>
@@ -330,8 +330,8 @@ if ( $progress >= 85 ) {
                         <!-- Draft State Coming Soon Notice -->
                         <div style="background: var(--wpr-bg-subtle); border: 2px dashed var(--wpr-border-strong); border-radius: 12px; padding: 30px; text-align: center; margin-top: 15px;">
                             <span style="font-size: 36px; display: block; margin-bottom: 10px;">⏳</span>
-                            <h4 style="margin: 0 0 6px 0; font-size: 18px; font-weight: 700; color: var(--wpr-text-primary);">Coming Soon</h4>
-                            <p style="margin: 0; color: var(--wpr-text-muted); font-size: 14px;">This competition is not active yet. Check back soon for your chance to enter!</p>
+                            <h4 style="margin: 0 0 6px 0; font-size: 18px; font-weight: 700; color: var(--wpr-text-primary);"><?php esc_html_e( 'Coming Soon', 'wpraffle' ); ?></h4>
+                            <p style="margin: 0; color: var(--wpr-text-muted); font-size: 14px;"><?php esc_html_e( 'This competition is not active yet. Check back soon for your chance to enter!', 'wpraffle' ); ?></p>
                             <?php if ( ! empty( $raffle->start_date ) ) : ?>
                                 <div style="margin-top: 15px; font-size: 14px; color: var(--wpr-text-secondary); font-weight: 600;">
                                     Scheduled start: <?php echo esc_html( date_i18n( 'jS F Y @ g:i a', strtotime( $raffle->start_date ) ) ); ?>
@@ -429,15 +429,15 @@ if ( $progress >= 85 ) {
                         <!-- Slider selector -->
                         <div class="raffle-slider-qty-selector">
                             <div class="raffle-slider-controls">
-                                <button type="button" class="raffle-slider-btn minus">-</button>
+                                <button type="button" class="raffle-slider-btn minus" aria-label="<?php esc_attr_e( 'One ticket fewer', 'wpraffle' ); ?>">-</button>
                                 <div class="raffle-slider-track-wrap">
-                                    <input type="range" id="raffle-qty-range-slider" min="1" max="<?php echo esc_attr( min( $max_tickets, $remaining ) ); ?>" value="1">
-                                    <div class="raffle-slider-tooltip" id="raffle-qty-slider-tooltip">1 TICKET</div>
+                                    <input type="range" id="raffle-qty-range-slider" aria-label="<?php esc_attr_e( 'Number of tickets', 'wpraffle' ); ?>" min="1" max="<?php echo esc_attr( min( $max_tickets, $remaining ) ); ?>" value="1">
+                                    <div class="raffle-slider-tooltip" id="raffle-qty-slider-tooltip"><?php esc_html_e( '1 TICKET', 'wpraffle' ); ?></div>
                                 </div>
-                                <button type="button" class="raffle-slider-btn plus">+</button>
+                                <button type="button" class="raffle-slider-btn plus" aria-label="<?php esc_attr_e( 'One ticket more', 'wpraffle' ); ?>">+</button>
                             </div>
                             <div class="raffle-manual-qty-input-wrap">
-                                <input type="number" id="raffle-manual-qty-num" min="1" max="<?php echo esc_attr( min( $max_tickets, $remaining ) ); ?>" value="1">
+                                <input type="number" id="raffle-manual-qty-num" aria-label="<?php esc_attr_e( 'Type the number of tickets', 'wpraffle' ); ?>" min="1" max="<?php echo esc_attr( min( $max_tickets, $remaining ) ); ?>" value="1">
                             </div>
                         </div>
 
@@ -449,14 +449,14 @@ if ( $progress >= 85 ) {
                                     <strong class="raffle-entry-total-price"><?php echo esc_html( wpr_price( $raffle->ticket_price ) ); ?></strong>
                                 </p>
                                 <button type="button" class="raffle-enter-comp-btn" id="raffle-enter-comp-submit-btn">
-                                    ENTER COMPETITION
+                                    <?php esc_html_e( 'ENTER COMPETITION', 'wpraffle' ); ?>
                                 </button>
                                 <p class="raffle-free-route">
                                     <?php esc_html_e( 'No purchase necessary.', 'wpraffle' ); ?>
                                     <button type="button" class="raffle-free-route-link"><?php esc_html_e( 'Enter free by post', 'wpraffle' ); ?></button>
                                 </p>
                             <?php else : ?>
-                                <div class="raffle-sold-out-badge">SOLD OUT</div>
+                                <div class="raffle-sold-out-badge"><?php esc_html_e( 'SOLD OUT', 'wpraffle' ); ?></div>
                             <?php endif; ?>
                         </div>
 
@@ -466,19 +466,19 @@ if ( $progress >= 85 ) {
                                  data-draw-date="<?php echo esc_attr( get_gmt_from_date( $raffle->draw_date, 'Y-m-d\TH:i:s\Z' ) ); ?>">
                                 <div class="raffle-cd-box">
                                     <span class="raffle-cd-num" id="cd-inline-days">00</span>
-                                    <span class="raffle-cd-lbl">DAYS</span>
+                                    <span class="raffle-cd-lbl"><?php esc_html_e( 'DAYS', 'wpraffle' ); ?></span>
                                 </div>
                                 <div class="raffle-cd-box">
                                     <span class="raffle-cd-num" id="cd-inline-hours">00</span>
-                                    <span class="raffle-cd-lbl">HRS</span>
+                                    <span class="raffle-cd-lbl"><?php esc_html_e( 'HRS', 'wpraffle' ); ?></span>
                                 </div>
                                 <div class="raffle-cd-box">
                                     <span class="raffle-cd-num" id="cd-inline-minutes">00</span>
-                                    <span class="raffle-cd-lbl">MINS</span>
+                                    <span class="raffle-cd-lbl"><?php esc_html_e( 'MINS', 'wpraffle' ); ?></span>
                                 </div>
                                 <div class="raffle-cd-box">
                                     <span class="raffle-cd-num" id="cd-inline-seconds">00</span>
-                                    <span class="raffle-cd-lbl">SECS</span>
+                                    <span class="raffle-cd-lbl"><?php esc_html_e( 'SECS', 'wpraffle' ); ?></span>
                                 </div>
                             </div>
                             
@@ -511,23 +511,23 @@ if ( $progress >= 85 ) {
 
         <?php if ( $ticket_selection === 'manual' ) : ?>
             <div id="raffle-manual-selection" style="display:none; margin: 20px 0; background: var(--wpr-bg-surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px var(--wpr-bg-overlay);">
-                <h3 style="margin-top:0;">Pick Your <span id="manual-qty-target">0</span> Numbers</h3>
-                <p>Click on the available numbers below to select them. <span style="float:right;"><span id="manual-qty-selected">0</span> selected</span></p>
+                <h3 style="margin-top:0;"><?php echo wp_kses( sprintf( /* translators: %s: how many numbers to choose. */ __( 'Pick Your %s Numbers', 'wpraffle' ), '<span id="manual-qty-target">0</span>' ), array( 'span' => array( 'id' => true ) ) ); ?></h3>
+                <p>Click on the available numbers below to select them. <span style="float:right;"><span id="manual-qty-selected">0</span> <?php esc_html_e( 'selected', 'wpraffle' ); ?></span></p>
                 <div id="raffle-number-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(60px, 1fr)); gap:10px; max-height:400px; overflow-y:auto; padding:10px 0;">
                     <!-- Populated by JS -->
                 </div>
                 <div style="margin-top:15px; text-align:right;">
-                    <button class="rs-btn rs-btn-secondary" id="cancel-manual-selection">Cancel</button>
-                    <button class="rs-btn rs-btn-primary" id="confirm-manual-selection" disabled>Confirm Numbers</button>
+                    <button class="rs-btn rs-btn-secondary" id="cancel-manual-selection"><?php esc_html_e( 'Cancel', 'wpraffle' ); ?></button>
+                    <button class="rs-btn rs-btn-primary" id="confirm-manual-selection" disabled><?php esc_html_e( 'Confirm Numbers', 'wpraffle' ); ?></button>
                 </div>
             </div>
         <?php endif; ?>
 
         <!-- Trust -->
         <div class="raffle-trust" style="margin-top: 25px;">
-            <div class="raffle-trust-item"><?php wpr_icon( 'shield', 'wpr-icon--sm' ); ?> Secure purchase</div>
-            <div class="raffle-trust-item"><?php wpr_icon( 'mail', 'wpr-icon--sm' ); ?> Instant confirmation</div>
-            <div class="raffle-trust-item"><?php wpr_icon( 'refresh', 'wpr-icon--sm' ); ?> Random numbers</div>
+            <div class="raffle-trust-item"><?php wpr_icon( 'shield', 'wpr-icon--sm' ); ?> <?php esc_html_e( 'Secure purchase', 'wpraffle' ); ?></div>
+            <div class="raffle-trust-item"><?php wpr_icon( 'mail', 'wpr-icon--sm' ); ?> <?php esc_html_e( 'Instant confirmation', 'wpraffle' ); ?></div>
+            <div class="raffle-trust-item"><?php wpr_icon( 'refresh', 'wpr-icon--sm' ); ?> <?php esc_html_e( 'Random numbers', 'wpraffle' ); ?></div>
         </div>
 
     <?php endif; ?>
@@ -556,7 +556,7 @@ if ( $progress >= 85 ) {
             <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 20px; font-weight: 700; color: var(--wpr-text-primary); display: flex; align-items: center; gap: 8px;">
                 <?php wpr_icon( 'gift', 'wpr-icon--sm' ); ?> Instant Win Prizes
             </h3>
-            <p style="margin-top: 0; margin-bottom: 20px; color: var(--wpr-text-muted); font-size: 14px;">Purchase tickets for this raffle and win any of these prizes instantly if your ticket number matches!</p>
+            <p style="margin-top: 0; margin-bottom: 20px; color: var(--wpr-text-muted); font-size: 14px;"><?php esc_html_e( 'Purchase tickets for this raffle and win any of these prizes instantly if your ticket number matches!', 'wpraffle' ); ?></p>
             
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
                 <?php foreach ( $iw_grouped as $iw_prize_name => $iw_group ) :
@@ -584,11 +584,11 @@ if ( $progress >= 85 ) {
                                 }
                                 ?>
                                 <span style="background: var(--wpr-border-color); color: var(--wpr-text-primary); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase;">
-                                    All claimed <?php echo $initials ? '(' . esc_html( $initials ) . ')' : ''; ?>
+                                    <?php esc_html_e( 'All claimed', 'wpraffle' ); ?> <?php echo $initials ? '(' . esc_html( $initials ) . ')' : ''; ?>
                                 </span>
                             <?php else : ?>
                                 <span style="background: var(--wpr-draw-color); color: #ffffff; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px;<?php echo $iw_group['total'] > 1 ? '' : ' animation: rs-pulse 2s infinite;'; ?>">
-                                    <span style="width: 6px; height: 6px; background: #ffffff; border-radius: 50%;"></span> <?php echo $iw_group['total'] > 1 ? esc_html( $iw_group['available'] ) . ' left' : 'Available'; ?>
+                                    <span style="width: 6px; height: 6px; background: #ffffff; border-radius: 50%;"></span> <?php echo $iw_group['total'] > 1 ? esc_html( sprintf( /* translators: %s: prizes still to be won. */ __( '%s left', 'wpraffle' ), $iw_group['available'] ) ) : esc_html__( 'Available', 'wpraffle' ); ?>
                                 </span>
                             <?php endif; ?>
                         </div>
@@ -676,7 +676,7 @@ if ( $progress >= 85 ) {
         <?php if ( $has_desc ) : ?>
         <div class="rs-accordion-item">
             <button type="button" class="rs-accordion-header" aria-expanded="false">
-                <span>Prize Description</span>
+                <span><?php esc_html_e( 'Prize Description', 'wpraffle' ); ?></span>
                 <?php wpr_icon( 'chevron-down', 'rs-accordion-chevron' ); ?>
             </button>
             <div class="rs-accordion-body">
@@ -688,7 +688,7 @@ if ( $progress >= 85 ) {
         <?php if ( $has_rules ) : ?>
         <div class="rs-accordion-item">
             <button type="button" class="rs-accordion-header" aria-expanded="false">
-                <span>Raffle Rules</span>
+                <span><?php esc_html_e( 'Raffle Rules', 'wpraffle' ); ?></span>
                 <?php wpr_icon( 'chevron-down', 'rs-accordion-chevron' ); ?>
             </button>
             <div class="rs-accordion-body">
@@ -700,7 +700,7 @@ if ( $progress >= 85 ) {
         <?php if ( $has_faq ) : ?>
         <div class="rs-accordion-item">
             <button type="button" class="rs-accordion-header" aria-expanded="false">
-                <span>Frequently Asked Questions</span>
+                <span><?php esc_html_e( 'Frequently Asked Questions', 'wpraffle' ); ?></span>
                 <?php wpr_icon( 'chevron-down', 'rs-accordion-chevron' ); ?>
             </button>
             <div class="rs-accordion-body">
@@ -760,20 +760,20 @@ if ( $progress >= 85 ) {
         <!-- Purchase Modal -->
         <div class="raffle-modal" id="raffle-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="raffle-modal-title">
             <div class="raffle-modal-content">
-                <button type="button" class="raffle-modal-close" aria-label="Close">&times;</button>
+                <button type="button" class="raffle-modal-close" aria-label="<?php esc_attr_e( 'Close', 'wpraffle' ); ?>"><?php esc_html_e( '×', 'wpraffle' ); ?></button>
                 <div class="raffle-modal-header">
-                    <h3 id="raffle-modal-title">Complete Purchase</h3>
+                    <h3 id="raffle-modal-title"><?php esc_html_e( 'Complete Purchase', 'wpraffle' ); ?></h3>
                 </div>
 
                 <!-- Sticky live order summary: qty × price = total, with any bundle savings.
                      Populated + updated by public.js refreshModalSummary() as the slider moves. -->
                 <div class="raffle-order-summary" aria-live="polite">
                     <div class="raffle-order-summary__row">
-                        <span class="raffle-order-summary__label" data-summary="qty-label">1 ticket</span>
+                        <span class="raffle-order-summary__label" data-summary="qty-label"><?php esc_html_e( '1 ticket', 'wpraffle' ); ?></span>
                         <span class="raffle-order-summary__unit" data-summary="unit-price"></span>
                     </div>
                     <div class="raffle-order-summary__row raffle-order-summary__row--total">
-                        <span class="raffle-order-summary__label">Total</span>
+                        <span class="raffle-order-summary__label"><?php esc_html_e( 'Total', 'wpraffle' ); ?></span>
                         <span class="raffle-order-summary__total" data-summary="total"></span>
                     </div>
                     <div class="raffle-order-summary__savings" data-summary="savings" style="display:none;"></div>
@@ -786,14 +786,14 @@ if ( $progress >= 85 ) {
                     <input type="hidden" name="answer_index" id="raffle-answer-index" value="-1">
                     
                     <div class="raffle-form-group">
-                        <label for="buyer_name">Full name</label>
+                        <label for="buyer_name"><?php esc_html_e( 'Full name', 'wpraffle' ); ?></label>
                         <input type="text" id="buyer_name" name="buyer_name" required
-                               placeholder="E.g.: John Smith">
+                               placeholder="<?php esc_attr_e( 'E.g.: John Smith', 'wpraffle' ); ?>">
                     </div>
                     <div class="raffle-form-group">
-                        <label for="buyer_email">Email address</label>
+                        <label for="buyer_email"><?php esc_html_e( 'Email address', 'wpraffle' ); ?></label>
                         <input type="email" id="buyer_email" name="buyer_email" required
-                               placeholder="john@example.com">
+                               placeholder="<?php esc_attr_e( 'john@example.com', 'wpraffle' ); ?>">
                     </div>
                     <button type="submit" class="raffle-submit-btn">
                         <?php if ( Raffle_WooCommerce::is_available() ) : ?>
@@ -805,7 +805,7 @@ if ( $progress >= 85 ) {
                 </form>
                 <div class="raffle-loading" style="display:none;">
                     <div class="raffle-spinner"></div>
-                    <span>Processing your purchase...</span>
+                    <span><?php esc_html_e( 'Processing your purchase...', 'wpraffle' ); ?></span>
                 </div>
                 <div class="raffle-modal-secure"><?php wpr_icon( 'shield', 'wpr-icon--xs' ); ?> Your data is protected</div>
             </div>
@@ -814,10 +814,10 @@ if ( $progress >= 85 ) {
         <!-- Confirmation -->
         <div class="raffle-confirmation" id="raffle-confirmation" style="display:none;">
             <div class="raffle-confirmation-content">
-                <button type="button" class="raffle-modal-close" aria-label="Close">&times;</button>
+                <button type="button" class="raffle-modal-close" aria-label="<?php esc_attr_e( 'Close', 'wpraffle' ); ?>"><?php esc_html_e( '×', 'wpraffle' ); ?></button>
                 <div class="raffle-confirmation-icon"><?php wpr_icon( 'star', 'wpr-icon--2xl wpr-icon--primary', 'Success' ); ?></div>
-                <h3>Purchase Successful!</h3>
-                <p>Your ticket numbers:</p>
+                <h3><?php esc_html_e( 'Purchase Successful!', 'wpraffle' ); ?></h3>
+                <p><?php esc_html_e( 'Your ticket numbers:', 'wpraffle' ); ?></p>
                 <div class="raffle-ticket-numbers" id="raffle-ticket-numbers"></div>
                 <p class="raffle-confirmation-email">
                     <?php wpr_icon( 'mail', 'wpr-icon--xs' ); ?> A confirmation email with your numbers has been sent.

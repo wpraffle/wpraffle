@@ -1,0 +1,3785 @@
+# Copyright (C) 2026 WPRaffle
+# This file is distributed under the GPL-2.0+.
+msgid ""
+msgstr ""
+"Project-Id-Version: WPRaffle 1.4.7\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpraffle\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-30T14:05:14+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wpraffle\n"
+
+#. Plugin Name of the plugin
+#. Author of the plugin
+#: raffle-system.php
+msgid "WPRaffle"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: raffle-system.php
+msgid "https://github.com/wpraffle/wpraffle"
+msgstr ""
+
+#. Description of the plugin
+#: raffle-system.php
+msgid "A fully-featured WooCommerce raffle & competition system. Run live competitions, manage tickets, instant wins, skill questions, postal entries, and lifecycle states — all for free."
+msgstr ""
+
+#. Author URI of the plugin
+#: raffle-system.php
+msgid "https://github.com/wpraffle"
+msgstr ""
+
+#: admin/class-raffle-admin.php:114
+#: admin/class-raffle-admin.php:115
+#: admin/views/recurring-raffles.php:3
+msgid "Recurring Raffles"
+msgstr ""
+
+#: admin/class-raffle-admin.php:123
+#: admin/class-raffle-admin.php:124
+#: admin/views/insights.php:14
+msgid "Insights"
+msgstr ""
+
+#: admin/class-raffle-admin.php:132
+#: admin/class-raffle-admin.php:133
+#: admin/views/draw-verification.php:3
+msgid "Draw Verification"
+msgstr ""
+
+#: admin/class-raffle-admin.php:141
+#: admin/class-raffle-admin.php:142
+#: includes/class-raffle-player-admin.php:133
+msgid "Player Protection"
+msgstr ""
+
+#: admin/class-raffle-admin.php:150
+#: admin/class-raffle-admin.php:151
+#: includes/class-raffle-complaints.php:211
+msgid "Complaints"
+msgstr ""
+
+#: admin/class-raffle-admin.php:224
+msgid "Prize"
+msgstr ""
+
+#: admin/class-raffle-admin.php:225
+#: admin/views/dashboard.php:26
+#: admin/views/dashboard.php:108
+#: admin/views/dashboard.php:115
+#: admin/views/insights.php:23
+#: admin/views/templates.php:45
+msgid "Tickets"
+msgstr ""
+
+#: admin/class-raffle-admin.php:226
+#: admin/class-raffle-admin.php:241
+msgid "Draw"
+msgstr ""
+
+#: admin/class-raffle-admin.php:227
+msgid "Rules"
+msgstr ""
+
+#: admin/class-raffle-admin.php:228
+msgid "Publish"
+msgstr ""
+
+#: admin/class-raffle-admin.php:229
+msgid "Prize options"
+msgstr ""
+
+#: admin/class-raffle-admin.php:230
+msgid "Ticket sales"
+msgstr ""
+
+#: admin/class-raffle-admin.php:231
+msgid "Draw timing"
+msgstr ""
+
+#: admin/class-raffle-admin.php:232
+msgid "Visibility"
+msgstr ""
+
+#: admin/class-raffle-admin.php:233
+msgid "Back"
+msgstr ""
+
+#: admin/class-raffle-admin.php:234
+msgid "Next"
+msgstr ""
+
+#: admin/class-raffle-admin.php:235
+msgid "Show everything on one page"
+msgstr ""
+
+#: admin/class-raffle-admin.php:236
+msgid "Show as steps"
+msgstr ""
+
+#: admin/class-raffle-admin.php:237
+msgid "Summary"
+msgstr ""
+
+#: admin/class-raffle-admin.php:238
+msgid "Untitled competition"
+msgstr ""
+
+#: admin/class-raffle-admin.php:239
+msgid "Ticket price"
+msgstr ""
+
+#: admin/class-raffle-admin.php:240
+msgid "Sales if sold out"
+msgstr ""
+
+#: admin/class-raffle-admin.php:242
+msgid "Add a title."
+msgstr ""
+
+#: admin/class-raffle-admin.php:243
+msgid "Set a ticket price."
+msgstr ""
+
+#: admin/class-raffle-admin.php:244
+msgid "Set the number of tickets."
+msgstr ""
+
+#: admin/class-raffle-admin.php:245
+msgid "The draw date is in the past."
+msgstr ""
+
+#: admin/class-raffle-admin.php:246
+msgid "Free entry is off. Check the free entry route you offer before publishing."
+msgstr ""
+
+#: admin/class-raffle-admin.php:247
+msgid "The basics are filled in."
+msgstr ""
+
+#: admin/class-raffle-admin.php:593
+msgid "Error saving raffle."
+msgstr ""
+
+#: admin/class-raffle-admin.php:702
+#: admin/class-raffle-admin.php:762
+#: admin/class-raffle-admin.php:797
+#: admin/class-raffle-admin.php:840
+#: admin/class-raffle-admin.php:1178
+#: admin/class-raffle-admin.php:1214
+#: includes/class-raffle-import.php:31
+#: includes/class-raffle-import.php:81
+#: includes/class-raffle-import.php:119
+msgid "Permission denied."
+msgstr ""
+
+#: admin/class-raffle-admin.php:709
+#: admin/class-raffle-admin.php:1085
+#: includes/class-raffle-import.php:39
+#: includes/class-raffle-lifecycle.php:206
+#: includes/class-raffle-lifecycle.php:278
+msgid "Raffle not found."
+msgstr ""
+
+#: admin/class-raffle-admin.php:768
+#: admin/class-raffle-admin.php:803
+msgid "Lifecycle feature unavailable."
+msgstr ""
+
+#: admin/class-raffle-admin.php:852
+msgid "Wallet adapter unavailable."
+msgstr ""
+
+#. translators: 1: credited count, 2: processed count.
+#: admin/class-raffle-admin.php:860
+#, php-format
+msgid "%1$d payout credited (%2$d processed)."
+msgid_plural "%1$d payouts credited (%2$d processed)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: count still pending.
+#: admin/class-raffle-admin.php:867
+#, php-format
+msgid "%d still pending."
+msgid_plural "%d still pending."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-raffle-admin.php:908
+#: admin/views/settings.php:851
+#: admin/views/settings.php:876
+#: admin/views/settings.php:901
+#: admin/views/settings.php:1193
+msgid "You do not have permission to do that."
+msgstr ""
+
+#: admin/class-raffle-admin.php:1088
+msgid "This competition has paid entries that have not been drawn or refunded. Draw it or refund the orders before deleting it."
+msgstr ""
+
+#: admin/views/dashboard.php:11
+msgid "Dashboard"
+msgstr ""
+
+#: admin/views/dashboard.php:15
+msgid "Refresh"
+msgstr ""
+
+#: admin/views/dashboard.php:16
+msgid "New competition"
+msgstr ""
+
+#: admin/views/dashboard.php:23
+msgid "Today"
+msgstr ""
+
+#: admin/views/dashboard.php:25
+msgid "Sales"
+msgstr ""
+
+#: admin/views/dashboard.php:27
+#: admin/views/insights.php:23
+msgid "Buyers"
+msgstr ""
+
+#: admin/views/dashboard.php:31
+msgid "Needs your attention"
+msgstr ""
+
+#: admin/views/dashboard.php:33
+msgid "Nothing is waiting on you."
+msgstr ""
+
+#: admin/views/dashboard.php:38
+msgid "Urgent"
+msgstr ""
+
+#: admin/views/dashboard.php:38
+msgid "Check"
+msgstr ""
+
+#: admin/views/dashboard.php:40
+msgid "View"
+msgstr ""
+
+#: admin/views/dashboard.php:50
+msgid "Total revenue"
+msgstr ""
+
+#: admin/views/dashboard.php:54
+msgid "Net profit"
+msgstr ""
+
+#: admin/views/dashboard.php:58
+msgid "Tickets sold"
+msgstr ""
+
+#: admin/views/dashboard.php:62
+#: admin/views/insights.php:8
+msgid "Unique buyers"
+msgstr ""
+
+#: admin/views/dashboard.php:66
+msgid "Sell rate"
+msgstr ""
+
+#: admin/views/dashboard.php:72
+#: includes/class-raffle-player-admin.php:181
+#: includes/class-raffle-woocommerce.php:1628
+msgid "Active"
+msgstr ""
+
+#: admin/views/dashboard.php:73
+msgid "All competitions"
+msgstr ""
+
+#: admin/views/dashboard.php:74
+msgid "Average ticket price"
+msgstr ""
+
+#: admin/views/dashboard.php:75
+msgid "This month"
+msgstr ""
+
+#: admin/views/dashboard.php:81
+msgid "Sales trend"
+msgstr ""
+
+#: admin/views/dashboard.php:83
+#: public/views/account/responsible-gambling.php:68
+msgid "Daily"
+msgstr ""
+
+#: admin/views/dashboard.php:84
+#: public/views/account/responsible-gambling.php:70
+msgid "Monthly"
+msgstr ""
+
+#: admin/views/dashboard.php:85
+msgid "Annual"
+msgstr ""
+
+#: admin/views/dashboard.php:91
+msgid "Revenue by competition"
+msgstr ""
+
+#: admin/views/dashboard.php:95
+msgid "Tickets by competition"
+msgstr ""
+
+#: admin/views/dashboard.php:99
+msgid "Net profit by competition"
+msgstr ""
+
+#: admin/views/dashboard.php:106
+msgid "Top 10 buyers"
+msgstr ""
+
+#: admin/views/dashboard.php:108
+msgid "#"
+msgstr ""
+
+#: admin/views/dashboard.php:108
+msgid "Name"
+msgstr ""
+
+#: admin/views/dashboard.php:108
+#: admin/views/insights.php:23
+msgid "Purchases"
+msgstr ""
+
+#: admin/views/dashboard.php:108
+msgid "Spent"
+msgstr ""
+
+#: admin/views/dashboard.php:109
+#: admin/views/dashboard.php:116
+msgid "Loading..."
+msgstr ""
+
+#: admin/views/dashboard.php:113
+msgid "Latest transactions"
+msgstr ""
+
+#: admin/views/dashboard.php:115
+msgid "Competition"
+msgstr ""
+
+#: admin/views/dashboard.php:115
+msgid "Buyer"
+msgstr ""
+
+#: admin/views/dashboard.php:115
+#: public/views/raffle-display.php:776
+msgid "Total"
+msgstr ""
+
+#: admin/views/dashboard.php:115
+#: includes/class-raffle-audit.php:249
+#: includes/class-raffle-player-admin.php:164
+#: includes/class-raffle-woocommerce.php:1752
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:74
+msgid "Status"
+msgstr ""
+
+#: admin/views/draw-verification.php:3
+msgid "Publish a commitment before entries open, then share a reproducible draw record."
+msgstr ""
+
+#: admin/views/draw-verification.php:5
+msgid "Enable verification"
+msgstr ""
+
+#: admin/views/draw-verification.php:5
+msgid "Choose a new raffle with no entries or winner. An existing commitment cannot be replaced."
+msgstr ""
+
+#: admin/views/draw-verification.php:8
+msgid "Raffle ID"
+msgstr ""
+
+#: admin/views/draw-verification.php:8
+msgid "Find the raffle ID in All Raffles."
+msgstr ""
+
+#: admin/views/draw-verification.php:9
+msgid "Enable and publish commitment"
+msgstr ""
+
+#: admin/views/draw-verification.php:12
+msgid "How it works"
+msgstr ""
+
+#: admin/views/draw-verification.php:12
+msgid "Enable verification before accepting entries."
+msgstr ""
+
+#: admin/views/draw-verification.php:12
+msgid "Display the commitment on your website and save a copy before sales begin."
+msgstr ""
+
+#: admin/views/draw-verification.php:12
+msgid "Run the draw to reveal the seed and eligible ticket pool."
+msgstr ""
+
+#: admin/views/draw-verification.php:12
+msgid "Display the record with this shortcode, replacing 123 with your raffle ID:"
+msgstr ""
+
+#: admin/views/draw-verification.php:12
+msgid "Keep the private seed secure until the draw. Verification reproduces the selected numbers; it does not establish pool completeness or regulatory compliance."
+msgstr ""
+
+#: admin/views/insights.php:5
+#: admin/views/insights.php:23
+msgid "Gross sales"
+msgstr ""
+
+#: admin/views/insights.php:6
+msgid "Completed purchases"
+msgstr ""
+
+#: admin/views/insights.php:7
+msgid "Confirmed tickets"
+msgstr ""
+
+#: admin/views/insights.php:9
+msgid "Repeat buyers"
+msgstr ""
+
+#: admin/views/insights.php:10
+msgid "Average purchase"
+msgstr ""
+
+#: admin/views/insights.php:14
+msgid "Sales and customer activity across your raffles."
+msgstr ""
+
+#: admin/views/insights.php:20
+msgid "Top raffles by sales"
+msgstr ""
+
+#: admin/views/insights.php:21
+msgid "Up to 100 raffles, ordered by completed-purchase sales."
+msgstr ""
+
+#: admin/views/insights.php:22
+msgid "Raffle sales"
+msgstr ""
+
+#: admin/views/insights.php:23
+#: includes/class-raffle-audit.php:245
+#: includes/class-raffle-elementor.php:135
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:110
+msgid "Raffle"
+msgstr ""
+
+#: admin/views/insights.php:25
+msgid "No raffle sales to display yet."
+msgstr ""
+
+#: admin/views/insights.php:29
+msgid "Based on current completed purchases. Sales are gross amounts, not profit or historical net revenue. Removed or refunded records may change these totals. Buyers are counted by email address."
+msgstr ""
+
+#: admin/views/raffle-details.php:45
+msgid "Raffle extended and reopened for entries."
+msgstr ""
+
+#: admin/views/raffle-details.php:45
+msgid "Raffle relisted with a fresh entry slate."
+msgstr ""
+
+#: admin/views/raffle-details.php:50
+#: admin/views/settings.php:1101
+msgid "Wallet payouts re-synced."
+msgstr ""
+
+#. translators: %d: number of pending payouts.
+#: admin/views/raffle-details.php:62
+#, php-format
+msgid "%d pending payout awaiting sync."
+msgid_plural "%d pending payouts awaiting sync."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/raffle-details.php:65
+msgid "Sync Wallet Payouts"
+msgstr ""
+
+#: admin/views/raffle-details.php:70
+msgid "Re-check payouts"
+msgstr ""
+
+#: admin/views/raffle-details.php:85
+msgid "Extend Deadline"
+msgstr ""
+
+#: admin/views/raffle-details.php:89
+msgid "Relist Raffle"
+msgstr ""
+
+#: admin/views/raffle-details.php:92
+msgid "Extend pushes the deadline out (keeps entries). Relist wipes entries and re-runs in place (preserves the permalink)."
+msgstr ""
+
+#: admin/views/raffle-details.php:203
+msgid "Upload Photo"
+msgstr ""
+
+#: admin/views/raffle-details.php:204
+msgid "Remove"
+msgstr ""
+
+#: admin/views/raffle-details.php:387
+msgid "Search buyers"
+msgstr ""
+
+#: admin/views/raffle-details.php:388
+msgid "Search name or email…"
+msgstr ""
+
+#: admin/views/raffle-details.php:390
+msgid "Export Buyers"
+msgstr ""
+
+#: admin/views/raffle-details.php:393
+msgid "Export Tickets"
+msgstr ""
+
+#: admin/views/raffle-details.php:396
+msgid "Export Instant Wins"
+msgstr ""
+
+#: admin/views/raffle-form.php:41
+msgid "Creating from template:"
+msgstr ""
+
+#: admin/views/raffle-form.php:44
+msgid "Configuration has been pre-filled. Add a title, prize details and dates, then publish. Instant wins from the template will be added when you save."
+msgstr ""
+
+#. translators: %s: number of validation errors.
+#: admin/views/raffle-form.php:55
+#, php-format
+msgid "Please fix %s error before saving:"
+msgid_plural "Please fix %s errors before saving:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/raffle-form.php:178
+msgid "Each row is an entry option. Set a Quantity, and optionally a fixed Bundle Price (leave blank to charge the standard ticket price × qty). Label and Badge show on the entry button."
+msgstr ""
+
+#: admin/views/raffle-form.php:184
+msgid "Enable Bundle display (shows price + savings % on the entry buttons)"
+msgstr ""
+
+#: admin/views/raffle-form.php:188
+msgid "Show visual Number Picker Grid (lets buyers choose specific ticket numbers)"
+msgstr ""
+
+#: admin/views/raffle-form.php:410
+msgid "Engagement & Marketing"
+msgstr ""
+
+#: admin/views/raffle-form.php:417
+msgid "Consolation Coupons"
+msgstr ""
+
+#: admin/views/raffle-form.php:421
+msgid "Email a WooCommerce coupon to every non-winning entrant after the draw."
+msgstr ""
+
+#: admin/views/raffle-form.php:429
+msgid "Type:"
+msgstr ""
+
+#: admin/views/raffle-form.php:431
+msgid "Percentage"
+msgstr ""
+
+#: admin/views/raffle-form.php:432
+msgid "Fixed amount"
+msgstr ""
+
+#: admin/views/raffle-form.php:435
+msgid "Amount:"
+msgstr ""
+
+#: admin/views/raffle-form.php:438
+msgid "Expiry (days):"
+msgstr ""
+
+#: admin/views/raffle-form.php:442
+msgid "Coupons are single-use, locked to each entrant's email, and issued once per draw."
+msgstr ""
+
+#: admin/views/raffle-form.php:448
+msgid "Live Scarcity"
+msgstr ""
+
+#: admin/views/raffle-form.php:452
+msgid "Animate the progress bar and show live \"only N tickets left\" updates."
+msgstr ""
+
+#: admin/views/raffle-form.php:457
+msgid "Viewing Now"
+msgstr ""
+
+#: admin/views/raffle-form.php:461
+msgid "Show an \"X people viewing this raffle\" social-proof badge."
+msgstr ""
+
+#: admin/views/raffle-form.php:466
+msgid "Share & Refer"
+msgstr ""
+
+#: admin/views/raffle-form.php:470
+msgid "Show social share buttons (WhatsApp, Facebook, X, copy-link) on the entry page."
+msgstr ""
+
+#: admin/views/raffle-form.php:475
+msgid "Featured Spotlight"
+msgstr ""
+
+#: admin/views/raffle-form.php:479
+msgid "Mark as a featured competition (shown in the homepage Featured Spotlight section, if enabled)."
+msgstr ""
+
+#: admin/views/raffle-form.php:491
+msgid "Lifecycle & Relist"
+msgstr ""
+
+#: admin/views/raffle-form.php:513
+msgid "Auto-refund on Fail"
+msgstr ""
+
+#: admin/views/raffle-form.php:517
+msgid "Automatically refund all participants via WooCommerce if the raffle fails its minimum threshold."
+msgstr ""
+
+#: admin/views/raffle-form.php:522
+msgid "Auto-Relist"
+msgstr ""
+
+#: admin/views/raffle-form.php:526
+msgid "Automatically relist this raffle when it finishes or fails."
+msgstr ""
+
+#: admin/views/raffle-form.php:939
+msgid "Import CSV"
+msgstr ""
+
+#: admin/views/raffle-form.php:952
+msgid "Please choose a CSV file first."
+msgstr ""
+
+#: admin/views/raffle-form.php:962
+msgid "Importing…"
+msgstr ""
+
+#: admin/views/raffle-form.php:970
+msgid "Import complete."
+msgstr ""
+
+#: admin/views/raffle-form.php:973
+#: admin/views/raffle-form.php:979
+msgid "Import failed."
+msgstr ""
+
+#: admin/views/raffle-list.php:67
+msgid "Search raffles"
+msgstr ""
+
+#: admin/views/raffle-list.php:68
+msgid "Search by title…"
+msgstr ""
+
+#: admin/views/raffle-list.php:69
+msgid "Filter by status"
+msgstr ""
+
+#: admin/views/raffle-list.php:71
+msgid "All statuses"
+msgstr ""
+
+#: admin/views/raffle-list.php:72
+#: public/class-raffle-public.php:449
+msgid "Live"
+msgstr ""
+
+#: admin/views/raffle-list.php:73
+#: includes/class-raffle-woocommerce.php:1627
+msgid "Draft"
+msgstr ""
+
+#: admin/views/raffle-list.php:74
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:99
+msgid "Ended"
+msgstr ""
+
+#: admin/views/raffle-list.php:75
+#: includes/class-raffle-woocommerce.php:1629
+#: public/class-raffle-public.php:449
+msgid "Finished"
+msgstr ""
+
+#: admin/views/raffle-list.php:76
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:100
+msgid "Failed"
+msgstr ""
+
+#: admin/views/raffle-list.php:77
+msgid "Extended"
+msgstr ""
+
+#: admin/views/raffle-list.php:79
+msgid "Filter"
+msgstr ""
+
+#: admin/views/raffle-list.php:81
+msgid "Reset"
+msgstr ""
+
+#. translators: 1: shown count, 2: total count
+#: admin/views/raffle-list.php:86
+#, php-format
+msgid "Showing %1$s of %2$s"
+msgstr ""
+
+#. translators: %s: number of items.
+#: admin/views/raffle-list.php:217
+#, php-format
+msgid "%s item"
+msgid_plural "%s items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/raffle-list.php:227
+msgid "First page"
+msgstr ""
+
+#: admin/views/raffle-list.php:228
+msgid "Previous page"
+msgstr ""
+
+#: admin/views/raffle-list.php:230
+msgid "Current Page"
+msgstr ""
+
+#: admin/views/raffle-list.php:231
+msgid "of"
+msgstr ""
+
+#: admin/views/raffle-list.php:233
+msgid "Next page"
+msgstr ""
+
+#: admin/views/raffle-list.php:234
+msgid "Last page"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:3
+msgid "Create fresh raffle drafts on a schedule while keeping previous entries and results."
+msgstr ""
+
+#: admin/views/recurring-raffles.php:4
+msgid "Create a schedule"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:7
+msgid "Source raffle ID"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:7
+msgid "The raffle whose settings and prize rules will be copied."
+msgstr ""
+
+#: admin/views/recurring-raffles.php:8
+msgid "Interval in days"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:8
+msgid "Create a draft every 1–365 days."
+msgstr ""
+
+#: admin/views/recurring-raffles.php:9
+msgid "Number of drafts"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:9
+msgid "Create between 1 and 52 drafts."
+msgstr ""
+
+#: admin/views/recurring-raffles.php:10
+msgid "Schedule drafts"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:11
+msgid "Drafts are not published automatically. Review prizes, dates and entry rules before publishing. Schedules run through WordPress cron."
+msgstr ""
+
+#: admin/views/recurring-raffles.php:13
+msgid "Schedules"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:14
+msgid "No schedules yet"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:14
+msgid "Create a schedule above to prepare your next raffle drafts."
+msgstr ""
+
+#: admin/views/recurring-raffles.php:15
+msgid "Recurring raffle schedules"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:15
+msgid "Source raffle"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:15
+msgid "Drafts remaining"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:15
+msgid "Next check"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:15
+msgid "Created drafts"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:15
+#: admin/views/templates.php:51
+msgid "Actions"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:16
+#, php-format
+msgid "Remove schedule for raffle #%d"
+msgstr ""
+
+#: admin/views/recurring-raffles.php:16
+msgid "Remove schedule"
+msgstr ""
+
+#: admin/views/settings.php:73
+msgid "The \"From\" email address is required and must be a valid email."
+msgstr ""
+
+#: admin/views/settings.php:74
+msgid "The \"From\" name is required."
+msgstr ""
+
+#: admin/views/settings.php:75
+msgid "Audit log retention must be at least 30 days."
+msgstr ""
+
+#: admin/views/settings.php:76
+msgid "Rate limit must be at least 1 per minute."
+msgstr ""
+
+#: admin/views/settings.php:78
+msgid "Some settings were invalid and were not saved."
+msgstr ""
+
+#: admin/views/settings.php:120
+msgid "Settings not saved:"
+msgstr ""
+
+#: admin/views/settings.php:124
+msgid "Search settings"
+msgstr ""
+
+#: admin/views/settings.php:125
+msgid "Search settings…"
+msgstr ""
+
+#: admin/views/settings.php:232
+msgid "Publish full winner names"
+msgstr ""
+
+#: admin/views/settings.php:236
+msgid "Show the winner's full name on public results pages"
+msgstr ""
+
+#: admin/views/settings.php:238
+msgid "When unchecked, only the winner's initials are shown publicly (e.g. \"J.S.\") — the same privacy applied to instant-win winners. The full name is still recorded in the audit log and winner email regardless of this setting."
+msgstr ""
+
+#. translators: %d: number of pending payouts.
+#: admin/views/settings.php:1115
+#, php-format
+msgid "%d pending payout awaiting sync across all raffles."
+msgid_plural "%d pending payouts awaiting sync across all raffles."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/settings.php:1120
+msgid "Sync All Wallet Payouts"
+msgstr ""
+
+#: admin/views/settings.php:1151
+msgid "Comma-separated list of reverse-proxy IPs (CloudFlare, your nginx/load balancer). WPRaffle will only honour X-Forwarded-For / CF-Connecting-IP headers when the request comes from one of these IPs — preventing IP spoofing on the rate limiter and geo-restriction. Leave blank if your site does not sit behind a proxy you control."
+msgstr ""
+
+#: admin/views/templates.php:6
+msgid "Raffle Templates"
+msgstr ""
+
+#: admin/views/templates.php:9
+msgid "Create New Raffle (blank)"
+msgstr ""
+
+#: admin/views/templates.php:14
+msgid "Template deleted."
+msgstr ""
+
+#: admin/views/templates.php:18
+msgid "Templates capture a raffle's configuration — ticket settings, packages, instant wins, skill question, geo-restriction, referral config and more — so you can spin up a new raffle with the same setup in seconds. Save one from any raffle's edit screen using \"Save as Template\"."
+msgstr ""
+
+#: admin/views/templates.php:26
+msgid "No templates yet"
+msgstr ""
+
+#: admin/views/templates.php:28
+msgid "Open any existing raffle's edit screen and click \"Save as Template\" to capture its configuration here."
+msgstr ""
+
+#: admin/views/templates.php:31
+msgid "Go to Raffles"
+msgstr ""
+
+#: admin/views/templates.php:39
+msgid "Template Name"
+msgstr ""
+
+#: admin/views/templates.php:42
+msgid "Price"
+msgstr ""
+
+#: admin/views/templates.php:48
+msgid "Created"
+msgstr ""
+
+#. translators: %d: number of instant wins.
+#: admin/views/templates.php:81
+#, php-format
+msgid "%d instant win"
+msgid_plural "%d instant wins"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/templates.php:92
+msgid "Use Template"
+msgstr ""
+
+#: admin/views/templates.php:94
+msgid "Delete this template? This cannot be undone."
+msgstr ""
+
+#: admin/views/templates.php:96
+#: includes/class-raffle-woocommerce.php:1774
+msgid "Delete"
+msgstr ""
+
+#: includes/class-raffle-account.php:35
+msgid "Monthly spending limit (optional)"
+msgstr ""
+
+#: includes/class-raffle-account.php:37
+msgid "Leave empty for no limit. Enter 0 to block paid entries."
+msgstr ""
+
+#: includes/class-raffle-account.php:67
+msgid "You can set a spending limit before your next entry."
+msgstr ""
+
+#: includes/class-raffle-account.php:69
+msgid "Set a limit"
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:34
+msgid "Title is required."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:36
+msgid "Title must be 255 characters or fewer."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:41
+msgid "Prize value is required."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:43
+msgid "Prize value must be a number of 0 or more."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:47
+msgid "Ticket price is required."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:49
+msgid "Ticket price must be greater than 0."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:54
+msgid "Total tickets must be at least 1."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:61
+msgid "Total tickets cannot be changed after sales have started."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:70
+msgid "Draw date is not a valid date and time."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:73
+msgid "Start date is not a valid date and time."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:77
+msgid "Draw date must be after the start date."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:85
+msgid "Jackpot percentage must be between 0 and 100."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:92
+msgid "Max tickets per user must be at least 1."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:94
+msgid "Max tickets per user cannot exceed the total tickets."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:101
+msgid "Select at least 2 winners when multi-winner is enabled."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:103
+msgid "Number of winners cannot exceed the total tickets."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:113
+msgid "Consolation amount must be greater than 0."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:116
+msgid "Consolation expiry must be at least 1 day."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:131
+msgid "Add at least one bundle when bundles are enabled."
+msgstr ""
+
+#. translators: %d: bundle position (1-based).
+#: includes/class-raffle-admin-validation.php:138
+#, php-format
+msgid "Bundle %d must have a quantity of at least 1."
+msgstr ""
+
+#. translators: %d: bundle position (1-based).
+#: includes/class-raffle-admin-validation.php:142
+#, php-format
+msgid "Bundle %d price cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:156
+msgid "Charity percentage must be between 0 and 100."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:164
+msgid "Cash alternative amount cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:171
+msgid "Minimum tickets cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:173
+msgid "Minimum tickets cannot exceed the total ticket count."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:177
+msgid "Minimum unique entrants cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:184
+msgid "Question time limit cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:188
+msgid "Max wrong attempts cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:195
+msgid "Ticket numbering mode must be random, sequential, or shuffled."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:200
+msgid "Ticket prefix/suffix must be 20 characters or fewer."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:204
+msgid "Sequential start number must be at least 1."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:211
+msgid "Relist duration must be at least 1 day."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:214
+msgid "Pause between runs cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:217
+msgid "Max relists cannot be negative."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:240
+msgid "From email address is required."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:242
+msgid "From email address is not valid."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:245
+msgid "From name is required."
+msgstr ""
+
+#. translators: %s: field name
+#: includes/class-raffle-admin-validation.php:256
+#, php-format
+msgid "%s must be a valid hex colour (e.g. #1e40af)."
+msgstr ""
+
+#: includes/class-raffle-admin-validation.php:270
+msgid "A selected page no longer exists."
+msgstr ""
+
+#: includes/class-raffle-age.php:73
+msgid "Enter your date of birth as DD/MM/YYYY."
+msgstr ""
+
+#: includes/class-raffle-age.php:79
+msgid "You must be 18 or over to enter."
+msgstr ""
+
+#: includes/class-raffle-age.php:103
+msgid "Date of birth"
+msgstr ""
+
+#: includes/class-raffle-age.php:149
+msgid "Date of birth (DD/MM/YYYY)"
+msgstr ""
+
+#: includes/class-raffle-audit.php:239
+msgid "Winning Ticket"
+msgstr ""
+
+#: includes/class-raffle-audit.php:240
+msgid "Fairness Proof"
+msgstr ""
+
+#: includes/class-raffle-audit.php:241
+msgid "Email"
+msgstr ""
+
+#: includes/class-raffle-audit.php:242
+msgid "Coupon Code"
+msgstr ""
+
+#: includes/class-raffle-audit.php:243
+msgid "Amount"
+msgstr ""
+
+#: includes/class-raffle-audit.php:244
+msgid "Type"
+msgstr ""
+
+#: includes/class-raffle-audit.php:246
+msgid "Pre-draw Seed"
+msgstr ""
+
+#: includes/class-raffle-audit.php:247
+msgid "Pre-draw Proof"
+msgstr ""
+
+#: includes/class-raffle-audit.php:248
+msgid "Expiry (days)"
+msgstr ""
+
+#: includes/class-raffle-charity.php:394
+msgid "No charities found yet."
+msgstr ""
+
+#: includes/class-raffle-charity.php:429
+msgid "Total Raised"
+msgstr ""
+
+#: includes/class-raffle-charity.php:433
+msgid "Visit website"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:27
+#: public/views/account/tickets.php:86
+msgid "Open"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:28
+msgid "Being looked at"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:29
+msgid "Resolved"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:50
+#: includes/class-raffle-complaints.php:117
+msgid "Please give your name, email address and what happened."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:66
+#: includes/class-raffle-complaints.php:120
+msgid "Your complaint could not be saved. Please email us instead."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:118
+msgid "This page had expired. Please reload it and try again."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:119
+msgid "You have sent several complaints in the last hour. Please try again later."
+msgstr ""
+
+#. translators: %s: reference number
+#: includes/class-raffle-complaints.php:124
+#, php-format
+msgid "Thank you. Your complaint is recorded with reference %s. We have emailed you a copy of the reference."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:143
+msgid "Your name"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:144
+#: public/views/raffle-display.php:794
+msgid "Email address"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:145
+msgid "Competition or order (optional)"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:146
+msgid "What happened?"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:148
+msgid "Send complaint"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:178
+#: includes/class-raffle-complaints.php:192
+#: includes/class-raffle-harm.php:143
+#: includes/class-raffle-player-admin.php:22
+#: includes/class-raffle-player-admin.php:37
+#: includes/class-raffle-player-admin.php:47
+msgid "Unauthorised."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:213
+#: includes/class-raffle-player-admin.php:127
+msgid "Saved."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:215
+msgid "Add [wpraffle_complaint] to a page to show the form."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:219
+msgid "Reference"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:220
+msgid "From"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:221
+msgid "Complaint"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:222
+msgid "Status and reply"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:226
+msgid "No complaints."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:243
+msgid "Reply (emailed when you change it)"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:244
+#: includes/class-raffle-complaints.php:258
+#: includes/class-raffle-harm.php:235
+#: includes/class-raffle-player-admin.php:97
+#: includes/class-raffle-player-admin.php:143
+msgid "Save"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:252
+msgid "If someone is not satisfied"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:256
+msgid "Shown under the form and added to complaint emails: how long you take to reply, and where to go next."
+msgstr ""
+
+#: includes/class-raffle-complaints.php:265
+#: includes/class-raffle-complaints.php:270
+#: includes/class-raffle-complaints.php:283
+msgid "Competition complaints"
+msgstr ""
+
+#: includes/class-raffle-complaints.php:297
+msgid "Unresolved complaints are kept until they are resolved."
+msgstr ""
+
+#: includes/class-raffle-credit.php:66
+msgid "Competitions with instant wins cannot be paid for by credit. Please choose another payment method."
+msgstr ""
+
+#. translators: 1: monthly cap, 2: amount already spent
+#: includes/class-raffle-credit.php:72
+#, php-format
+msgid "Entries paid by credit are limited to %1$s in any 30 days and you have used %2$s. Please choose another payment method."
+msgstr ""
+
+#: includes/class-raffle-draw-receipts.php:103
+msgid "Published draw commitment"
+msgstr ""
+
+#: includes/class-raffle-draw-receipts.php:103
+msgid "Download commitment (JSON)"
+msgstr ""
+
+#: includes/class-raffle-draw-receipts.php:106
+msgid "Draw record"
+msgstr ""
+
+#: includes/class-raffle-draw-receipts.php:106
+msgid "Winning tickets:"
+msgstr ""
+
+#: includes/class-raffle-draw-receipts.php:106
+msgid "Download verification record (JSON)"
+msgstr ""
+
+#: includes/class-raffle-draw-receipts.php:106
+msgid "Verifies the recorded result and ticket pool; does not prove draw fairness."
+msgstr ""
+
+#: includes/class-raffle-elementor.php:85
+msgid "Raffle System"
+msgstr ""
+
+#: includes/class-raffle-elementor.php:139
+msgid "Pick a specific raffle to display, or leave on \"current page\" to use the raffle linked to this product."
+msgstr ""
+
+#: includes/class-raffle-email.php:650
+msgid "As a thank-you for entering, here is a coupon for your next competition:"
+msgstr ""
+
+#: includes/class-raffle-email.php:652
+msgid "Use code at checkout:"
+msgstr ""
+
+#: includes/class-raffle-email.php:656
+msgid "Limited to one use, tied to your email address. Expiry applies."
+msgstr ""
+
+#. translators: %s: coupon code or description.
+#: includes/class-raffle-email.php:662
+#, php-format
+msgid "Your %s consolation coupon"
+msgstr ""
+
+#: includes/class-raffle-email.php:679
+#: includes/class-raffle-email.php:692
+msgid "Your ticket lookup link"
+msgstr ""
+
+#. translators: %s: site name
+#: includes/class-raffle-email.php:682
+#, php-format
+msgid "Someone requested a link to view their raffle tickets on <strong>%s</strong> using this email address."
+msgstr ""
+
+#: includes/class-raffle-email.php:685
+msgid "Click the button below to view your entries. The link expires in <strong>30 minutes</strong> and can only be used once."
+msgstr ""
+
+#: includes/class-raffle-email.php:686
+msgid "View My Tickets"
+msgstr ""
+
+#: includes/class-raffle-email.php:687
+msgid "If you did not request this, you can safely ignore this email — your tickets are safe."
+msgstr ""
+
+#: includes/class-raffle-email.php:691
+msgid "Your raffle ticket lookup link"
+msgstr ""
+
+#. translators: %d: number of purchases
+#: includes/class-raffle-harm.php:67
+#, php-format
+msgid "%d purchases in the last 24 hours"
+msgstr ""
+
+#. translators: %s: amount
+#: includes/class-raffle-harm.php:71
+#, php-format
+msgid "%s spent in 28 days"
+msgstr ""
+
+#: includes/class-raffle-harm.php:76
+msgid "Spending this week is at least three times their usual"
+msgstr ""
+
+#. translators: %d: number of times
+#: includes/class-raffle-harm.php:86
+#, php-format
+msgid "Reached their spending limit %d times in 28 days"
+msgstr ""
+
+#: includes/class-raffle-harm.php:94
+msgid "Recently back from a break"
+msgstr ""
+
+#: includes/class-raffle-harm.php:106
+msgid "Used three or more payment methods in 28 days"
+msgstr ""
+
+#: includes/class-raffle-harm.php:167
+msgid "If entering competitions, money or anything else is worrying you, free and confidential help is available:"
+msgstr ""
+
+#. translators: 1: instant-win competitions, 2: live competitions
+#: includes/class-raffle-harm.php:181
+#, php-format
+msgid "%1$d of your %2$d live competitions have instant wins. The UK voluntary code says instant wins should not be the majority."
+msgstr ""
+
+#: includes/class-raffle-harm.php:206
+msgid "Players to check on"
+msgstr ""
+
+#: includes/class-raffle-harm.php:208
+#: includes/class-raffle-player-admin.php:162
+msgid "Player"
+msgstr ""
+
+#: includes/class-raffle-harm.php:208
+msgid "Why"
+msgstr ""
+
+#: includes/class-raffle-harm.php:211
+msgid "Nobody at the moment."
+msgstr ""
+
+#: includes/class-raffle-harm.php:222
+msgid "Checked: hide for 30 days"
+msgstr ""
+
+#: includes/class-raffle-harm.php:233
+msgid "Flag at this many purchases in 24 hours"
+msgstr ""
+
+#: includes/class-raffle-harm.php:234
+msgid "or this much spent in 28 days"
+msgstr ""
+
+#: includes/class-raffle-import.php:128
+msgid "No raffle ID."
+msgstr ""
+
+#: includes/class-raffle-import.php:133
+msgid "No file uploaded."
+msgstr ""
+
+#: includes/class-raffle-import.php:141
+msgid "Could not read file."
+msgstr ""
+
+#. translators: 1: imported count, 2: skipped count
+#: includes/class-raffle-import.php:228
+#, php-format
+msgid "Import complete: %1$d added, %2$d skipped."
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:42
+msgid "Physical / manual prize"
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:43
+msgid "Auto-generated coupon"
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:44
+msgid "Gift product (added to order)"
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:45
+msgid "Site credit"
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:46
+msgid "Custom (extension)"
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:184
+msgid "WooCommerce is required for coupon prizes."
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:286
+msgid "WooCommerce is required for gift-product prizes."
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:291
+msgid "No gift product configured."
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:295
+msgid "Gift product no longer exists."
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:303
+msgid "Could not add gift product to order."
+msgstr ""
+
+#: includes/class-raffle-instant-win-prize-types.php:360
+msgid "Credit prize has no amount configured."
+msgstr ""
+
+#. translators: %s: prize name.
+#: includes/class-raffle-instant-win-prize-types.php:392
+#: includes/class-raffle-wallet-adapter.php:293
+#, php-format
+msgid "Instant win — %s"
+msgstr ""
+
+#. translators: %d: raffle ID.
+#: includes/class-raffle-lifecycle.php:93
+#, php-format
+msgid "Action needed: refunds failed for raffle #%d"
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:94
+msgid "These orders could not be refunded automatically. Please refund them by hand in WooCommerce:"
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:106
+msgid "Order not found."
+msgstr ""
+
+#. translators: %d: raffle ID.
+#: includes/class-raffle-lifecycle.php:130
+#, php-format
+msgid "Raffle #%d did not meet its minimum threshold."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:138
+#, php-format
+msgid "Automatic raffle refund failed: %s Refund this order manually."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:210
+msgid "Invalid draw date."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:269
+msgid "Could not create the relist archive table."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:284
+msgid "Refund the paid entries before relisting this competition."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:287
+msgid "This competition has entries that have not been drawn. Draw it before relisting."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:302
+msgid "Could not record the relist."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:306
+msgid "Could not archive the old entries."
+msgstr ""
+
+#: includes/class-raffle-lifecycle.php:328
+msgid "Could not reset the competition."
+msgstr ""
+
+#: includes/class-raffle-notifications.php:29
+msgid "Please sign in."
+msgstr ""
+
+#: includes/class-raffle-notifications.php:39
+msgid "Draw reminders"
+msgstr ""
+
+#: includes/class-raffle-notifications.php:39
+msgid "Draw results when I have not won"
+msgstr ""
+
+#: includes/class-raffle-notifications.php:39
+msgid "Competition launch announcements"
+msgstr ""
+
+#: includes/class-raffle-notifications.php:39
+msgid "Competition extension announcements"
+msgstr ""
+
+#: includes/class-raffle-notifications.php:40
+msgid "Notification preferences"
+msgstr ""
+
+#: includes/class-raffle-notifications.php:40
+msgid "Purchase confirmations, prize notifications, security and essential account messages remain enabled."
+msgstr ""
+
+#: includes/class-raffle-notifications.php:41
+msgid "Preferences saved."
+msgstr ""
+
+#: includes/class-raffle-notifications.php:45
+msgid "Save preferences"
+msgstr ""
+
+#. translators: %d: number of competitions
+#: includes/class-raffle-overview.php:36
+#, php-format
+msgid "%d competition is past its draw date"
+msgid_plural "%d competitions are past their draw date"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of refunds
+#: includes/class-raffle-overview.php:45
+#, php-format
+msgid "%d automatic refund failed in the last 14 days"
+msgid_plural "%d automatic refunds failed in the last 14 days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of complaints
+#: includes/class-raffle-overview.php:51
+#, php-format
+msgid "%d complaint is unresolved"
+msgid_plural "%d complaints are unresolved"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of competitions
+#: includes/class-raffle-overview.php:60
+#, php-format
+msgid "%d draw is due in the next 48 hours"
+msgid_plural "%d draws are due in the next 48 hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of players
+#: includes/class-raffle-overview.php:66
+#, php-format
+msgid "%d player may need checking on"
+msgid_plural "%d players may need checking on"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-raffle-overview.php:77
+msgid "Say whether each payment method accepts credit cards"
+msgstr ""
+
+#: includes/class-raffle-overview.php:84
+msgid "The age check is switched off"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:70
+msgid "Credit cards"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:72
+msgid "Credit card rules are not being applied to every payment method. Say below what each one accepts."
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:74
+msgid "The UK voluntary code limits entries paid by credit card to £250 a month per player, and allows none for instant-win competitions. Either block credit cards with your payment provider and choose \"No credit accepted\", or choose \"May be credit\" and the rules are applied to every payment made with that method."
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:80
+msgid "No card or online payment methods are enabled."
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:86
+msgid "Not answered"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:87
+msgid "No credit accepted"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:88
+msgid "May be credit: apply the rules"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:93
+msgid "Credit cap per player, 30 days"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:128
+msgid "No account has that email address."
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:129
+msgid "Enter a reason for the lock."
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:138
+msgid "Age check"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:142
+msgid "Require a date of birth, and refuse under 18s"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:150
+msgid "Lock an account"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:154
+msgid "Account email"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:155
+msgid "Reason (the player sees this)"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:156
+msgid "Lock"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:159
+msgid "Players with limits, suspensions or locks"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:163
+msgid "Spending limit"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:169
+msgid "Nobody yet."
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:173
+#: public/views/account/tickets.php:94
+msgid "Closed"
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-raffle-player-admin.php:176
+#, php-format
+msgid "Suspended until %s"
+msgstr ""
+
+#. translators: %s: reason
+#: includes/class-raffle-player-admin.php:179
+#, php-format
+msgid "Locked: %s"
+msgstr ""
+
+#: includes/class-raffle-player-admin.php:195
+msgid "Unlock"
+msgstr ""
+
+#: includes/class-raffle-privacy.php:550
+msgid "Delete my raffle data"
+msgstr ""
+
+#: includes/class-raffle-privacy.php:553
+msgid "This link is invalid, has expired, or belongs to another account."
+msgstr ""
+
+#: includes/class-raffle-privacy.php:560
+msgid "Your raffle data has been anonymised."
+msgstr ""
+
+#: includes/class-raffle-privacy.php:564
+msgid "This permanently removes your personal details from your raffle entries. It cannot be undone, and you will not be contactable if one of your entries wins."
+msgstr ""
+
+#: includes/class-raffle-transactions.php:12
+msgid "Another request is being processed. Please try again shortly."
+msgstr ""
+
+#: includes/class-raffle-transactions.php:26
+msgid "The request could not be completed. Please try again or contact support."
+msgstr ""
+
+#: includes/class-raffle-wallet-adapter.php:36
+msgid "WooWallet Pro"
+msgstr ""
+
+#: includes/class-raffle-wallet-adapter.php:36
+msgid "WooWallet"
+msgstr ""
+
+#. translators: 1: payout type (e.g. "Cash"), 2: raffle ID.
+#: includes/class-raffle-wallet-adapter.php:158
+#, php-format
+msgid "Raffle winnings — %1$s #%2$d"
+msgstr ""
+
+#: includes/class-raffle-wallet-adapter.php:255
+msgid "Instant-win credit requires a logged-in user; guest prize recorded for manual settlement."
+msgstr ""
+
+#: includes/class-raffle-wallet-adapter.php:294
+msgid "Instant win prize"
+msgstr ""
+
+#: includes/class-raffle-wallet-adapter.php:355
+msgid "Instant win reversed (order cancelled/refunded)"
+msgstr ""
+
+#. translators: instant-win id.
+#: includes/class-raffle-wallet-adapter.php:469
+#, php-format
+msgid "Instant win #%d: no credit amount configured — check the prize config."
+msgstr ""
+
+#. translators: 1: instant-win id, 2: error message.
+#: includes/class-raffle-wallet-adapter.php:487
+#, php-format
+msgid "Instant win #%1$d: %2$s"
+msgstr ""
+
+#: includes/class-raffle-wallet-adapter.php:536
+#, php-format
+msgid "Payout #%1$d: %2$s"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:131
+msgid "My Raffles sections"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:840
+msgid "Raffle allocations reverted. Gateway refunds must be reconciled separately."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:895
+msgid "Your Raffle Tickets"
+msgstr ""
+
+#. translators: number of tickets
+#: includes/class-raffle-woocommerce.php:900
+#, php-format
+msgid "%d ticket secured"
+msgid_plural "%d tickets secured"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-raffle-woocommerce.php:931
+msgid "You found instant wins!"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:951
+msgid "A confirmation email with your numbers has also been sent."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:962
+msgid "Payment processing"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:963
+msgid "Your payment is being processed. You will receive your ticket numbers by email once it is confirmed."
+msgstr ""
+
+#. translators: %s: product name
+#: includes/class-raffle-woocommerce.php:1343
+#, php-format
+msgid "Please remove \"%s\" from your basket and enter from the competition page."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1482
+msgid "Raffle Product"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1516
+msgid "Raffle Settings"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1569
+msgid "Ticket Price ($)"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1573
+msgid "Price per ticket."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1580
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:68
+msgid "Total Tickets"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1584
+msgid "Maximum number of tickets available."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1592
+msgid "Max Tickets Per User"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1596
+msgid "Maximum tickets a single user can buy."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1604
+msgid "Start Date & Time"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1608
+msgid "Date and time the raffle starts/goes live."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1614
+msgid "Draw Date & Time"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1618
+msgid "Date and time of the draw."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1624
+msgid "Raffle Status"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1640
+msgid "Enable Cash Alternative"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1643
+msgid "Toggle whether a cash alternative is offered."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1649
+msgid "Cash Alternative Amount ($)"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1653
+msgid "Cash prize amount if selected."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1664
+msgid "Enable Skill Question (UK Compliance)"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1667
+msgid "Toggle multiple choice question validation."
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1673
+msgid "Question Text"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1682
+#: includes/class-raffle-woocommerce.php:1709
+msgid "Option 1"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1690
+#: includes/class-raffle-woocommerce.php:1710
+msgid "Option 2"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1698
+#: includes/class-raffle-woocommerce.php:1711
+msgid "Option 3"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1706
+msgid "Correct Option"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1722
+msgid "Postal Entry Instructions"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1731
+msgid "Configure Instant Wins"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1735
+#: includes/class-raffle-woocommerce.php:1751
+msgid "Prize Name"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1739
+msgid "Ticket Number"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1743
+msgid "Add Prize"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1750
+msgid "Ticket #"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1753
+#: includes/elementor-widgets/class-widget-winner.php:143
+#: public/class-raffle-public.php:708
+#: public/class-raffle-public.php:715
+#: public/views/winners-gallery.php:29
+msgid "Winner"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1754
+msgid "Action"
+msgstr ""
+
+#: includes/class-raffle-woocommerce.php:1782
+msgid "No instant wins configured."
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-cache.php:15
+msgid "Page cache (W3TC / WPSC / Rocket / LiteSpeed)"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-dokan.php:14
+msgid "Dokan / WC Vendors"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-multi-currency.php:15
+msgid "WooCommerce Multi-Currency (CURCY)"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-polylang.php:13
+msgid "Polylang"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-seo.php:14
+msgid "Yoast SEO / Rank Math"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-smart-coupons.php:15
+msgid "WooCommerce Smart Coupons"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-smart-coupons.php:30
+msgid "Smart Coupon (store credit)"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-square.php:13
+msgid "WooCommerce Square"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-stripe.php:14
+msgid "WooCommerce Stripe Gateway"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-woopayments.php:13
+msgid "WooPayments"
+msgstr ""
+
+#: includes/compatibility/class-raffle-compat-wpml.php:16
+msgid "WPML / WCML"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:36
+msgid "Raffle Field"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:65
+msgid "Title"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:66
+#: public/views/raffle-display.php:240
+msgid "Ticket Price"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:67
+msgid "Prize Value"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:69
+msgid "Tickets Sold"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:70
+msgid "Tickets Remaining"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:71
+msgid "Progress %"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:72
+msgid "Draw Date"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:73
+msgid "Start Date"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:75
+msgid "Instant-Win Count"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:76
+msgid "Maximum Entries Per User"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:77
+msgid "Cash Alternative"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:78
+msgid "WooCommerce Product ID"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:79
+msgid "Competition URL"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:80
+msgid "Draw Time"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:81
+msgid "Draw Type"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:82
+msgid "Number of Winners"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:83
+msgid "Live Draw URL"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:93
+msgid "— Current page raffle —"
+msgstr ""
+
+#: includes/elementor-dynamic-tags/class-tag-raffle-field.php:117
+msgid "Field"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:12
+#: includes/elementor-widgets/class-widget-description.php:12
+#: includes/elementor-widgets/class-widget-enter-btn.php:21
+#: includes/elementor-widgets/class-widget-featured-raffle.php:22
+#: includes/elementor-widgets/class-widget-full-page.php:12
+#: includes/elementor-widgets/class-widget-image.php:12
+#: includes/elementor-widgets/class-widget-instant-wins.php:12
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:22
+#: includes/elementor-widgets/class-widget-modal.php:21
+#: includes/elementor-widgets/class-widget-price.php:12
+#: includes/elementor-widgets/class-widget-progress.php:12
+#: includes/elementor-widgets/class-widget-quantity.php:12
+#: includes/elementor-widgets/class-widget-question.php:21
+#: includes/elementor-widgets/class-widget-stats-header.php:12
+#: includes/elementor-widgets/class-widget-tabs.php:22
+#: includes/elementor-widgets/class-widget-title.php:12
+#: includes/elementor-widgets/class-widget-trust.php:12
+#: includes/elementor-widgets/class-widget-winner.php:21
+msgid "Content"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:15
+msgid "Show Seconds"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:18
+msgid "Hide for a calmer display once under a day remains."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:20
+msgid "Days Label"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:21
+msgid "Hours Label"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:22
+msgid "Minutes Label"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:23
+msgid "Seconds Label"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:25
+msgid "Expired Message"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:31
+#: includes/elementor-widgets/class-widget-description.php:16
+#: includes/elementor-widgets/class-widget-enter-btn.php:35
+#: includes/elementor-widgets/class-widget-featured-raffle.php:37
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:31
+#: includes/elementor-widgets/class-widget-modal.php:30
+#: includes/elementor-widgets/class-widget-price.php:27
+#: includes/elementor-widgets/class-widget-progress.php:21
+#: includes/elementor-widgets/class-widget-quantity.php:19
+#: includes/elementor-widgets/class-widget-question.php:30
+#: includes/elementor-widgets/class-widget-title.php:22
+#: includes/elementor-widgets/class-widget-trust.php:18
+#: includes/elementor-widgets/class-widget-winner.php:36
+msgid "Style"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:33
+#: includes/elementor-widgets/class-widget-description.php:36
+#: includes/elementor-widgets/class-widget-enter-btn.php:38
+#: includes/elementor-widgets/class-widget-stats-header.php:21
+msgid "Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:39
+msgid "Number Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:45
+#: includes/elementor-widgets/class-widget-price.php:44
+msgid "Label Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:51
+msgid "Box Size"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-countdown.php:58
+#: includes/elementor-widgets/class-widget-instant-wins.php:74
+msgid "Gap"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-description.php:18
+#: includes/elementor-widgets/class-widget-enter-btn.php:44
+#: includes/elementor-widgets/class-widget-stats-header.php:33
+#: includes/elementor-widgets/class-widget-title.php:24
+#: includes/elementor-widgets/class-widget-trust.php:20
+msgid "Text Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-description.php:25
+#: includes/elementor-widgets/class-widget-enter-btn.php:64
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:61
+#: includes/elementor-widgets/class-widget-title.php:31
+#: includes/elementor-widgets/class-widget-trust.php:27
+msgid "Typography"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-description.php:34
+msgid "Card"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-description.php:42
+#: includes/elementor-widgets/class-widget-stats-header.php:27
+msgid "Border Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-description.php:48
+#: includes/elementor-widgets/class-widget-enter-btn.php:56
+#: includes/elementor-widgets/class-widget-image.php:23
+#: includes/elementor-widgets/class-widget-instant-wins.php:67
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:71
+#: includes/elementor-widgets/class-widget-progress.php:45
+#: includes/elementor-widgets/class-widget-stats-header.php:39
+msgid "Border Radius"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-description.php:55
+#: includes/elementor-widgets/class-widget-enter-btn.php:72
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:79
+#: includes/elementor-widgets/class-widget-stats-header.php:46
+msgid "Padding"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-enter-btn.php:24
+#: includes/elementor-widgets/class-widget-featured-raffle.php:31
+msgid "Button Text"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-enter-btn.php:29
+msgid "Sold Out Text"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-enter-btn.php:50
+msgid "Hover Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:25
+msgid "Featured Fallback"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:28
+msgid "When no raffle is picked, show the most recent featured raffle (then the most recent active one)."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:40
+#: includes/elementor-widgets/class-widget-winner.php:39
+msgid "Card Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:47
+#: includes/elementor-widgets/class-widget-winner.php:46
+msgid "Card Border"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:51
+#: includes/elementor-widgets/class-widget-winner.php:50
+msgid "Card Border Radius"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:58
+#: includes/elementor-widgets/class-widget-winner.php:57
+msgid "Card Padding"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:65
+msgid "Card Box Shadow"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:70
+#: includes/elementor-widgets/class-widget-question.php:32
+msgid "Title Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:78
+#: includes/elementor-widgets/class-widget-question.php:39
+msgid "Title Typography"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:87
+#: includes/elementor-widgets/class-widget-price.php:29
+msgid "Price Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:95
+msgid "Show Progress Bar"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-featured-raffle.php:101
+msgid "Progress Bar Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-full-page.php:16
+msgid "Renders the complete default raffle layout using the raffle-display.php template — image, price, stats, quantity, enter button, countdown and purchase modal in one block."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:15
+msgid "Show Cash Alternative Badge"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:21
+msgid "Image Style"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:30
+msgid "Aspect Ratio"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:34
+msgid "Native"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:35
+msgid "Square (1:1)"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:36
+msgid "4:3"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:37
+msgid "16:9"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:42
+msgid "Border"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:47
+msgid "Box Shadow"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:52
+msgid "Badge"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:57
+msgid "Badge Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-image.php:63
+msgid "Badge Text Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:15
+msgid "Grid Columns"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:22
+msgid "Show Ticket Numbers"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:25
+msgid "Display the ticket numbers that trigger each instant win."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:28
+msgid "Show Prize Images"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:31
+msgid "Display the image attached to each prize / prize group."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:34
+msgid "Group by Prize Group"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:37
+msgid "Render prizes under their prize-group headings when groups are defined."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:41
+msgid "Card Style"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:43
+msgid "Available Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:49
+msgid "Available Border"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:55
+msgid "Claimed Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-instant-wins.php:61
+msgid "Claimed Border"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:25
+msgid "Show Icon"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:34
+msgid "Active Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:39
+msgid "Upcoming Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:44
+msgid "Drawing Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:49
+msgid "Ended Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:54
+msgid "Failed Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:96
+msgid "Live now"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:97
+msgid "Coming soon"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:98
+msgid "Drawing"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-lifecycle-banner.php:102
+msgid "Unknown"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-modal.php:25
+msgid "Renders the purchase modal for the selected raffle. Place it once on the page alongside the Enter Button widget."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-modal.php:33
+msgid "Overlay / Backdrop"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-modal.php:39
+msgid "Modal Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-modal.php:45
+msgid "Modal Border Radius"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-modal.php:52
+msgid "Modal Padding"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-modal.php:59
+msgid "Modal Box Shadow"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-price.php:15
+msgid "Label Text"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-price.php:20
+msgid "Show Prize Value Instead"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-price.php:23
+msgid "Display the prize value rather than the ticket price."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-price.php:36
+msgid "Price Typography"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-price.php:51
+msgid "Label Typography"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-progress.php:15
+msgid "Show Labels"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-progress.php:23
+msgid "Bar Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-progress.php:32
+msgid "Track Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-progress.php:38
+msgid "Bar Height"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-progress.php:55
+msgid "Numbers Label Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:14
+msgid "Show Quick Select Pills"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:15
+msgid "Show Slider"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:16
+msgid "Show Manual Input"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:24
+msgid "Heading Typography"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:34
+msgid "Pill Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:40
+msgid "Pill Text Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:46
+msgid "Pill Border Radius"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:53
+msgid "Active Pill Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:64
+msgid "Slider Track Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:70
+msgid "Slider Thumb Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-quantity.php:119
+msgid "Quantity"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-question.php:24
+msgid "Show Question"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-question.php:47
+msgid "Option Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-question.php:53
+msgid "Option Border Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-stats-header.php:14
+msgid "Show Max Tickets"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-stats-header.php:15
+msgid "Show Available"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-stats-header.php:16
+msgid "Show Draw Date"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-stats-header.php:19
+msgid "Box Style"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:24
+msgid "Online Tab Label"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:29
+msgid "Postal Tab Label"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:34
+msgid "Postal Address / Instructions"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:40
+msgid "Tab Style"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:42
+msgid "Active Tab Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:48
+msgid "Active Tab Text"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:54
+msgid "Inactive Tab Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:60
+msgid "Inactive Tab Text"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:68
+msgid "Postal Pane Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:74
+msgid "Postal Pane Padding"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-tabs.php:80
+msgid "Postal Pane Border Radius"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-title.php:15
+msgid "HTML Tag"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-title.php:39
+#: includes/elementor-widgets/class-widget-trust.php:35
+msgid "Alignment"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-title.php:42
+#: includes/elementor-widgets/class-widget-trust.php:38
+msgid "Left"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-title.php:43
+#: includes/elementor-widgets/class-widget-trust.php:39
+msgid "Center"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-title.php:44
+#: includes/elementor-widgets/class-widget-trust.php:40
+msgid "Right"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-trust.php:13
+msgid "Show Secure Purchase"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-trust.php:14
+msgid "Show Email Confirmation"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-trust.php:15
+msgid "Show Random Draw"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:24
+msgid "Show Avatar/Initial"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:29
+msgid "Empty State Text"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:32
+msgid "Shown when the raffle has no winner yet."
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:64
+msgid "Winner Name Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:72
+msgid "Winner Name Typography"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:81
+msgid "Ticket Number Color"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:89
+msgid "Won Badge Background"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:152
+msgid "WINNER"
+msgstr ""
+
+#: includes/elementor-widgets/class-widget-winner.php:154
+msgid "Ticket"
+msgstr ""
+
+#. translators: %s: a number of tickets, a price or a list count.
+#: public/class-raffle-public.php:134
+#, php-format
+msgid "%s TICKET"
+msgstr ""
+
+#. translators: %s: number of tickets.
+#: public/class-raffle-public.php:136
+#, php-format
+msgid "%s TICKETS"
+msgstr ""
+
+#. translators: %s: amount of money saved.
+#: public/class-raffle-public.php:138
+#, php-format
+msgid "You save %s"
+msgstr ""
+
+#: public/class-raffle-public.php:139
+msgid "Please select an answer to enter the competition."
+msgstr ""
+
+#. translators: %s: number of tickets.
+#: public/class-raffle-public.php:141
+#, php-format
+msgid "You have already selected %s numbers."
+msgstr ""
+
+#: public/class-raffle-public.php:142
+msgid "Error adding to cart."
+msgstr ""
+
+#: public/class-raffle-public.php:143
+msgid "Connection error. Please try again."
+msgstr ""
+
+#: public/class-raffle-public.php:144
+msgid "Ticket sales are currently unavailable."
+msgstr ""
+
+#: public/class-raffle-public.php:145
+msgid "Error creating order."
+msgstr ""
+
+#: public/class-raffle-public.php:146
+msgid "Please select an answer."
+msgstr ""
+
+#: public/class-raffle-public.php:147
+msgid "Your free entry has been submitted. Ticket number: "
+msgstr ""
+
+#: public/class-raffle-public.php:148
+msgid "Error submitting free entry."
+msgstr ""
+
+#: public/class-raffle-public.php:149
+msgid "Submit Free Entry"
+msgstr ""
+
+#: public/class-raffle-public.php:150
+msgid "Referral link copied!"
+msgstr ""
+
+#: public/class-raffle-public.php:155
+msgid "Days"
+msgstr ""
+
+#: public/class-raffle-public.php:156
+msgid "Hours"
+msgstr ""
+
+#: public/class-raffle-public.php:157
+msgid "Min"
+msgstr ""
+
+#: public/class-raffle-public.php:158
+msgid "Sec"
+msgstr ""
+
+#: public/class-raffle-public.php:159
+msgid "It's draw time!"
+msgstr ""
+
+#: public/class-raffle-public.php:248
+msgid "Please visit the"
+msgstr ""
+
+#: public/class-raffle-public.php:248
+msgid "My Raffles"
+msgstr ""
+
+#: public/class-raffle-public.php:248
+msgid "section in your account dashboard."
+msgstr ""
+
+#: public/class-raffle-public.php:262
+msgid "Lookup Your Tickets"
+msgstr ""
+
+#: public/class-raffle-public.php:263
+msgid "Enter the email address used during purchase and we'll email you a secure link to view your tickets."
+msgstr ""
+
+#: public/class-raffle-public.php:267
+msgid "Enter your email"
+msgstr ""
+
+#: public/class-raffle-public.php:270
+msgid "Send me a link"
+msgstr ""
+
+#: public/class-raffle-public.php:288
+msgid "Sending your link..."
+msgstr ""
+
+#: public/class-raffle-public.php:300
+msgid "If tickets are associated with this email, a secure link has been sent. Please check your inbox (and spam folder)."
+msgstr ""
+
+#: public/class-raffle-public.php:305
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: public/class-raffle-public.php:321
+msgid "Security check failed."
+msgstr ""
+
+#: public/class-raffle-public.php:397
+msgid "This link is invalid."
+msgstr ""
+
+#: public/class-raffle-public.php:406
+msgid "This link has expired or already been used. Please request a new one."
+msgstr ""
+
+#: public/class-raffle-public.php:407
+msgid "Request a new link"
+msgstr ""
+
+#: public/class-raffle-public.php:428
+msgid "Your Tickets"
+msgstr ""
+
+#: public/class-raffle-public.php:432
+msgid "No completed purchases found for this email address."
+msgstr ""
+
+#: public/class-raffle-public.php:453
+msgid "tickets"
+msgstr ""
+
+#: public/class-raffle-public.php:454
+#: public/views/card-parts/draw.php:3
+msgid "Draw:"
+msgstr ""
+
+#: public/class-raffle-public.php:732
+msgid "Log in to get your referral link and earn bonus entries."
+msgstr ""
+
+#. translators: %s: raffle title.
+#: public/class-raffle-public.php:751
+#: public/views/raffle-display.php:643
+#, php-format
+msgid "I've entered %s — enter now!"
+msgstr ""
+
+#: public/class-raffle-public.php:759
+msgid "REFER & EARN"
+msgstr ""
+
+#. translators: %d: bonus entries per referral
+#: public/class-raffle-public.php:763
+#, php-format
+msgid "Earn %d bonus ticket(s) every time a friend buys using your link."
+msgstr ""
+
+#: public/class-raffle-public.php:769
+msgid "Copy"
+msgstr ""
+
+#: public/class-raffle-public.php:773
+msgid "WhatsApp"
+msgstr ""
+
+#: public/class-raffle-public.php:774
+msgid "Facebook"
+msgstr ""
+
+#: public/class-raffle-public.php:775
+msgid "X"
+msgstr ""
+
+#. translators: %d: bonus entries earned
+#: public/class-raffle-public.php:781
+#, php-format
+msgid "Bonus entries earned: %d"
+msgstr ""
+
+#: public/class-raffle-public.php:805
+msgid "No raffle competitions found."
+msgstr ""
+
+#: public/class-raffle-public.php:1013
+#: public/class-raffle-public.php:1090
+msgid "Draw pending"
+msgstr ""
+
+#: public/class-raffle-public.php:1080
+msgid "AUTO"
+msgstr ""
+
+#: public/class-raffle-public.php:1142
+#: public/views/account/wins.php:56
+#: public/views/account/wins.php:72
+msgid "Won"
+msgstr ""
+
+#: public/class-raffle-public.php:1170
+msgid "No tabs enabled. Configure winners page in Settings."
+msgstr ""
+
+#: public/views/account/gdpr.php:14
+msgid "Data & Privacy"
+msgstr ""
+
+#: public/views/account/gdpr.php:15
+msgid "You have the right to export or delete your raffle data in accordance with GDPR regulations."
+msgstr ""
+
+#: public/views/account/gdpr.php:19
+msgid "What data we hold about you"
+msgstr ""
+
+#: public/views/account/gdpr.php:21
+msgid "Competition entries"
+msgstr ""
+
+#: public/views/account/gdpr.php:21
+msgid "— tickets, purchases, entry dates"
+msgstr ""
+
+#: public/views/account/gdpr.php:22
+msgid "Wins"
+msgstr ""
+
+#: public/views/account/gdpr.php:22
+msgid "— main prize wins, instant wins, payouts"
+msgstr ""
+
+#: public/views/account/gdpr.php:23
+msgid "Account credit"
+msgstr ""
+
+#: public/views/account/gdpr.php:23
+msgid "— ledger of bonuses and adjustments"
+msgstr ""
+
+#: public/views/account/gdpr.php:24
+msgid "Wallet activity"
+msgstr ""
+
+#: public/views/account/gdpr.php:24
+msgid "— winnings credited to your cash wallet"
+msgstr ""
+
+#: public/views/account/gdpr.php:25
+msgid "Responsible gambling"
+msgstr ""
+
+#: public/views/account/gdpr.php:25
+msgid "— spend limits, self-exclusion"
+msgstr ""
+
+#: public/views/account/gdpr.php:26
+msgid "Referrals"
+msgstr ""
+
+#: public/views/account/gdpr.php:26
+msgid "— referral codes and bonus awards"
+msgstr ""
+
+#: public/views/account/gdpr.php:33
+msgid "Export My Data"
+msgstr ""
+
+#: public/views/account/gdpr.php:36
+msgid "Request Data Deletion"
+msgstr ""
+
+#: public/views/account/my-coupons.php:67
+msgid "My coupons"
+msgstr ""
+
+#: public/views/account/my-coupons.php:70
+msgid "You have no coupons yet. Win an instant prize or enter a competition with a consolation prize to earn coupons!"
+msgstr ""
+
+#: public/views/account/my-coupons.php:74
+msgid "These are your coupons from instant wins and consolation prizes. Copy a code and paste it at checkout to redeem."
+msgstr ""
+
+#: public/views/account/my-coupons.php:107
+#: public/views/account/my-coupons.php:141
+msgid "Click to copy"
+msgstr ""
+
+#: public/views/account/my-coupons.php:116
+#: public/views/account/my-coupons.php:153
+msgid "Used"
+msgstr ""
+
+#: public/views/account/my-coupons.php:118
+#: public/views/account/my-coupons.php:155
+msgid "Ready"
+msgstr ""
+
+#: public/views/account/overview.php:9
+msgid "My competition overview"
+msgstr ""
+
+#: public/views/account/overview.php:11
+msgid "Your next draw"
+msgstr ""
+
+#: public/views/account/overview.php:11
+msgid "Date to be announced"
+msgstr ""
+
+#: public/views/account/overview.php:11
+#, php-format
+msgid "%d confirmed entries · awaiting a winner"
+msgstr ""
+
+#: public/views/account/overview.php:11
+msgid "View my tickets"
+msgstr ""
+
+#: public/views/account/overview.php:12
+#: public/views/account/overview.php:17
+msgid "You have no draws awaiting a winner."
+msgstr ""
+
+#: public/views/account/overview.php:12
+#: public/views/account/tickets.php:76
+msgid "Browse competitions"
+msgstr ""
+
+#: public/views/account/overview.php:13
+msgid "Your entry history"
+msgstr ""
+
+#: public/views/account/overview.php:14
+msgid "Confirmed entries"
+msgstr ""
+
+#: public/views/account/overview.php:14
+msgid "Competitions entered"
+msgstr ""
+
+#: public/views/account/overview.php:14
+msgid "Winning tickets"
+msgstr ""
+
+#: public/views/account/overview.php:15
+msgid "Wallet balance:"
+msgstr ""
+
+#: public/views/account/overview.php:16
+msgid "Upcoming draws for my entries"
+msgstr ""
+
+#: public/views/account/overview.php:17
+#, php-format
+msgid "%d entries"
+msgstr ""
+
+#: public/views/account/overview.php:17
+msgid "Draw date to be announced"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:22
+msgid "Responsible Gambling"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:23
+msgid "Tools to help you stay in control of your competition entries. These limits are enforced automatically."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:27
+msgid "Your account is closed to competition entries."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:27
+msgid "You will not be sent competition marketing. Your order history is kept."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:30
+msgid "You are currently self-excluded"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:35
+msgid "Your account is locked"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:42
+msgid "Spending Limit"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:43
+msgid "Caps how much you can spend on competition entries per period."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:66
+msgid "Period"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:69
+msgid "Weekly"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:75
+msgid "No limit"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:77
+msgid "Save Limit"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:79
+msgid "Leave empty for no limit; 0 blocks paid entries. Stricter limits apply immediately. Looser ones take effect after 24 hours."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:84
+msgid "Self-Exclusion"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:85
+msgid "Cannot be reversed early."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:88
+msgid "Duration"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:90
+msgid "7 day break"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:91
+msgid "30 day break"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:92
+msgid "3 month break"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:93
+msgid "6 month suspension"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:94
+msgid "1 year suspension"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:95
+msgid "5 year suspension"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:98
+msgid "Exclude Me"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:104
+msgid "Close to competitions permanently"
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:105
+msgid "This cannot be undone."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:107
+msgid "I understand this is permanent."
+msgstr ""
+
+#: public/views/account/responsible-gambling.php:108
+msgid "Close permanently"
+msgstr ""
+
+#: public/views/account/tickets.php:55
+msgid "Open competitions"
+msgstr ""
+
+#: public/views/account/tickets.php:55
+msgid "You have no entries in open competitions."
+msgstr ""
+
+#: public/views/account/tickets.php:56
+msgid "Past competitions"
+msgstr ""
+
+#: public/views/account/tickets.php:56
+msgid "No past entries yet."
+msgstr ""
+
+#: public/views/account/tickets.php:59
+msgid "My tickets"
+msgstr ""
+
+#: public/views/account/tickets.php:63
+msgid "Waiting for payment"
+msgstr ""
+
+#: public/views/account/tickets.php:64
+msgid "Your ticket numbers will appear here once payment completes."
+msgstr ""
+
+#: public/views/account/tickets.php:88
+msgid "You won"
+msgstr ""
+
+#: public/views/account/tickets.php:90
+msgid "Drawn"
+msgstr ""
+
+#: public/views/account/tickets.php:92
+msgid "Awaiting draw"
+msgstr ""
+
+#. translators: %d: number of tickets.
+#: public/views/account/tickets.php:103
+#, php-format
+msgid "%d ticket"
+msgid_plural "%d tickets"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: odds, for example 100.
+#: public/views/account/tickets.php:111
+#, php-format
+msgid "Your odds if every ticket sells: 1 in %s"
+msgstr ""
+
+#: public/views/account/wins.php:32
+msgid "My wins"
+msgstr ""
+
+#: public/views/account/wins.php:35
+msgid "No wins yet. Your prizes will appear here."
+msgstr ""
+
+#: public/views/account/wins.php:39
+msgid "Main prizes"
+msgstr ""
+
+#. translators: %s: ticket number.
+#: public/views/account/wins.php:46
+#, php-format
+msgid "Winning ticket %s"
+msgstr ""
+
+#. translators: %s: amount.
+#: public/views/account/wins.php:50
+#, php-format
+msgid "Cash alternative: %s"
+msgstr ""
+
+#: public/views/account/wins.php:53
+#: public/views/winners-gallery.php:39
+msgid "View competition"
+msgstr ""
+
+#: public/views/account/wins.php:62
+msgid "Instant wins"
+msgstr ""
+
+#. translators: %s: ticket number.
+#: public/views/account/wins.php:69
+#: public/views/winners-gallery.php:33
+#, php-format
+msgid "Ticket %s"
+msgstr ""
+
+#: public/views/card-parts/price.php:5
+msgid "per entry"
+msgstr ""
+
+#: public/views/raffle-display.php:39
+msgid "This raffle has ended"
+msgstr ""
+
+#: public/views/raffle-display.php:44
+msgid "PREVIEW: This raffle is in DRAFT / SCHEDULING mode"
+msgstr ""
+
+#. translators: %s: ticket limit.
+#: public/views/raffle-display.php:52
+#, php-format
+msgid "Max %s tickets per user"
+msgstr ""
+
+#: public/views/raffle-display.php:74
+msgid "+ Cash Alternative Available"
+msgstr ""
+
+#. translators: %s: draw date and time.
+#: public/views/raffle-display.php:86
+#, php-format
+msgid "DRAW %s"
+msgstr ""
+
+#. translators: %s: charity number.
+#: public/views/raffle-display.php:130
+#, php-format
+msgid "Registered Charity No. %s"
+msgstr ""
+
+#: public/views/raffle-display.php:153
+msgid "PER ENTRY"
+msgstr ""
+
+#: public/views/raffle-display.php:160
+msgid "Several people"
+msgstr ""
+
+#: public/views/raffle-display.php:161
+msgid "viewing now"
+msgstr ""
+
+#. translators: %d: remaining tickets
+#: public/views/raffle-display.php:179
+#, php-format
+msgid "Only %d ticket left — selling fast!"
+msgid_plural "Only %d tickets left — selling fast!"
+msgstr[0] ""
+msgstr[1] ""
+
+#: public/views/raffle-display.php:191
+msgid "Your odds with"
+msgstr ""
+
+#: public/views/raffle-display.php:193
+msgid "ticket:"
+msgstr ""
+
+#: public/views/raffle-display.php:193
+msgid "tickets:"
+msgstr ""
+
+#: public/views/raffle-display.php:200
+msgid "ONLINE ENTRY"
+msgstr ""
+
+#: public/views/raffle-display.php:201
+msgid "FREE POSTAL ENTRY"
+msgstr ""
+
+#: public/views/raffle-display.php:231
+msgid "COMPETITION RESULTS"
+msgstr ""
+
+#: public/views/raffle-display.php:236
+msgid "Total Entries"
+msgstr ""
+
+#: public/views/raffle-display.php:247
+msgid "Main Draw Winner"
+msgstr ""
+
+#: public/views/raffle-display.php:270
+msgid "Draw pending / no winner selected yet"
+msgstr ""
+
+#: public/views/raffle-display.php:308
+msgid "No instant wins were claimed in this competition."
+msgstr ""
+
+#: public/views/raffle-display.php:333
+msgid "Coming Soon"
+msgstr ""
+
+#: public/views/raffle-display.php:334
+msgid "This competition is not active yet. Check back soon for your chance to enter!"
+msgstr ""
+
+#: public/views/raffle-display.php:362
+msgid "CHOOSE YOUR BUNDLE"
+msgstr ""
+
+#: public/views/raffle-display.php:362
+msgid "QUICK SELECT QUANTITY"
+msgstr ""
+
+#. translators: %d: savings percentage.
+#: public/views/raffle-display.php:384
+#, php-format
+msgid "Save %d%%"
+msgstr ""
+
+#. translators: %d: number of tickets in the bundle.
+#: public/views/raffle-display.php:390
+#, php-format
+msgid "%d Ticket"
+msgid_plural "%d Tickets"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: price of one ticket within the bundle.
+#: public/views/raffle-display.php:397
+#, php-format
+msgid "%s a ticket"
+msgstr ""
+
+#: public/views/raffle-display.php:411
+msgid "PICK YOUR NUMBERS"
+msgstr ""
+
+#: public/views/raffle-display.php:414
+msgid "Lucky Dip"
+msgstr ""
+
+#: public/views/raffle-display.php:417
+msgid "Available ticket numbers"
+msgstr ""
+
+#: public/views/raffle-display.php:418
+msgid "Loading numbers…"
+msgstr ""
+
+#. translators: %s: prizes still to be won.
+#: public/views/raffle-display.php:421
+#: public/views/raffle-display.php:591
+msgid "Available"
+msgstr ""
+
+#: public/views/raffle-display.php:422
+msgid "Selected"
+msgstr ""
+
+#: public/views/raffle-display.php:423
+msgid "Sold"
+msgstr ""
+
+#: public/views/raffle-display.php:424
+msgid "Reserved"
+msgstr ""
+
+#: public/views/raffle-display.php:432
+msgid "One ticket fewer"
+msgstr ""
+
+#: public/views/raffle-display.php:434
+msgid "Number of tickets"
+msgstr ""
+
+#: public/views/raffle-display.php:435
+msgid "1 TICKET"
+msgstr ""
+
+#: public/views/raffle-display.php:437
+msgid "One ticket more"
+msgstr ""
+
+#: public/views/raffle-display.php:440
+msgid "Type the number of tickets"
+msgstr ""
+
+#. translators: %s: number of tickets.
+#: public/views/raffle-display.php:447
+#: public/views/raffle-display.php:448
+#: public/views/raffle-display.php:772
+msgid "1 ticket"
+msgstr ""
+
+#. translators: %s: number of tickets.
+#: public/views/raffle-display.php:447
+#, php-format
+msgid "%s tickets"
+msgstr ""
+
+#: public/views/raffle-display.php:452
+msgid "ENTER COMPETITION"
+msgstr ""
+
+#: public/views/raffle-display.php:455
+msgid "No purchase necessary."
+msgstr ""
+
+#: public/views/raffle-display.php:456
+msgid "Enter free by post"
+msgstr ""
+
+#: public/views/raffle-display.php:459
+#: public/views/raffle-loop-card.php:66
+msgid "SOLD OUT"
+msgstr ""
+
+#: public/views/raffle-display.php:469
+msgid "DAYS"
+msgstr ""
+
+#: public/views/raffle-display.php:473
+msgid "HRS"
+msgstr ""
+
+#: public/views/raffle-display.php:477
+msgid "MINS"
+msgstr ""
+
+#: public/views/raffle-display.php:481
+msgid "SECS"
+msgstr ""
+
+#. translators: %s: how many numbers to choose.
+#: public/views/raffle-display.php:514
+#, php-format
+msgid "Pick Your %s Numbers"
+msgstr ""
+
+#. translators: %s: how many numbers to choose.
+#: public/views/raffle-display.php:515
+msgid "selected"
+msgstr ""
+
+#: public/views/raffle-display.php:520
+msgid "Cancel"
+msgstr ""
+
+#: public/views/raffle-display.php:521
+msgid "Confirm Numbers"
+msgstr ""
+
+#: public/views/raffle-display.php:528
+msgid "Secure purchase"
+msgstr ""
+
+#: public/views/raffle-display.php:529
+msgid "Instant confirmation"
+msgstr ""
+
+#: public/views/raffle-display.php:530
+msgid "Random numbers"
+msgstr ""
+
+#: public/views/raffle-display.php:559
+msgid "Purchase tickets for this raffle and win any of these prizes instantly if your ticket number matches!"
+msgstr ""
+
+#: public/views/raffle-display.php:587
+msgid "All claimed"
+msgstr ""
+
+#. translators: %s: prizes still to be won.
+#: public/views/raffle-display.php:591
+#, php-format
+msgid "%s left"
+msgstr ""
+
+#: public/views/raffle-display.php:649
+msgid "SHARE & EARN BONUS ENTRIES"
+msgstr ""
+
+#: public/views/raffle-display.php:651
+msgid "Share on WhatsApp"
+msgstr ""
+
+#: public/views/raffle-display.php:654
+msgid "Share on Facebook"
+msgstr ""
+
+#: public/views/raffle-display.php:657
+msgid "Share on X"
+msgstr ""
+
+#: public/views/raffle-display.php:660
+msgid "Copy link"
+msgstr ""
+
+#: public/views/raffle-display.php:665
+msgid "Your referral link is ready — share it and earn bonus entries when your friends buy tickets."
+msgstr ""
+
+#: public/views/raffle-display.php:667
+msgid "Log in to get your personal referral link and earn bonus entries."
+msgstr ""
+
+#: public/views/raffle-display.php:669
+msgid "Link copied!"
+msgstr ""
+
+#: public/views/raffle-display.php:679
+msgid "Prize Description"
+msgstr ""
+
+#: public/views/raffle-display.php:691
+msgid "Raffle Rules"
+msgstr ""
+
+#: public/views/raffle-display.php:703
+msgid "Frequently Asked Questions"
+msgstr ""
+
+#: public/views/raffle-display.php:763
+#: public/views/raffle-display.php:817
+msgid "Close"
+msgstr ""
+
+#: public/views/raffle-display.php:763
+#: public/views/raffle-display.php:817
+msgid "×"
+msgstr ""
+
+#: public/views/raffle-display.php:765
+msgid "Complete Purchase"
+msgstr ""
+
+#: public/views/raffle-display.php:789
+msgid "Full name"
+msgstr ""
+
+#: public/views/raffle-display.php:791
+msgid "E.g.: John Smith"
+msgstr ""
+
+#: public/views/raffle-display.php:796
+msgid "john@example.com"
+msgstr ""
+
+#: public/views/raffle-display.php:808
+msgid "Processing your purchase..."
+msgstr ""
+
+#: public/views/raffle-display.php:819
+msgid "Purchase Successful!"
+msgstr ""
+
+#: public/views/raffle-display.php:820
+msgid "Your ticket numbers:"
+msgstr ""
+
+#: public/views/raffle-loop-card.php:63
+msgid "ENDED"
+msgstr ""
+
+#: public/views/raffle-loop-card.php:69
+msgid "ENDING SOON"
+msgstr ""
+
+#: public/views/raffle-loop-card.php:74
+msgid "VIEW RESULTS"
+msgstr ""
+
+#: public/views/raffle-loop-card.php:74
+msgid "VIEW COMPETITION"
+msgstr ""
+
+#. translators: %s: raffle title.
+#: public/views/raffle-loop-card.php:83
+#, php-format
+msgid "View competition: %s"
+msgstr ""
+
+#: public/views/winners-gallery.php:14
+msgid "Our first winners will appear here after the next draw."
+msgstr ""
+
+#. translators: 1: winner name, 2: prize.
+#: public/views/winners-gallery.php:22
+#, php-format
+msgid "%1$s with %2$s"
+msgstr ""
+
+#: public/views/winners-gallery.php:38
+msgid "Watch the draw"
+msgstr ""
+
+#: public/views/winners-gallery.php:47
+msgid "Winners pages"
+msgstr ""
+
+#: public/views/winners-gallery.php:48
+msgid "Newer"
+msgstr ""
+
+#. translators: 1: current page, 2: total pages.
+#: public/views/winners-gallery.php:49
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#. translators: 1: current page, 2: total pages.
+#: public/views/winners-gallery.php:50
+msgid "Older"
+msgstr ""

@@ -67,11 +67,11 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
 <h3><?php esc_html_e( 'My coupons', 'wpraffle' ); ?></h3>
 
 <?php if ( $total_coupons === 0 ) : ?>
-    <p class="wpr-acc-empty">You have no coupons yet. Win an instant prize or enter a competition with a consolation prize to earn coupons!</p>
+    <p class="wpr-acc-empty"><?php esc_html_e( 'You have no coupons yet. Win an instant prize or enter a competition with a consolation prize to earn coupons!', 'wpraffle' ); ?></p>
 <?php else : ?>
 
     <p class="wpr-acc-muted">
-        These are your coupons from instant wins and consolation prizes. Copy a code and paste it at checkout to redeem.
+        <?php esc_html_e( 'These are your coupons from instant wins and consolation prizes. Copy a code and paste it at checkout to redeem.', 'wpraffle' ); ?>
     </p>
 
     <?php if ( ! empty( $coupon_wins ) ) : ?>
@@ -104,7 +104,7 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
                             <div style="font-size:0.75em;color:var(--wpr-text-muted);"><?php echo esc_html( $cw->raffle_title ); ?></div>
                             <?php if ( $code ) : ?>
                                 <div style="margin-top:4px;">
-                                    <code class="wpr-copy-code" style="font-weight:700;background:var(--wpr-bg-muted);color:var(--wpr-text-primary);padding:3px 8px;border-radius:4px;letter-spacing:0.5px;font-size:0.85em;cursor:pointer;" title="Click to copy"><?php echo esc_html( $code ); ?></code>
+                                    <code class="wpr-copy-code" style="font-weight:700;background:var(--wpr-bg-muted);color:var(--wpr-text-primary);padding:3px 8px;border-radius:4px;letter-spacing:0.5px;font-size:0.85em;cursor:pointer;" title="<?php esc_attr_e( 'Click to copy', 'wpraffle' ); ?>"><?php echo esc_html( $code ); ?></code>
                                 </div>
                             <?php endif; ?>
                             <?php if ( $expiry ) : ?>
@@ -113,9 +113,9 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
                         </div>
                         <div style="flex-shrink:0;">
                             <?php if ( $used ) : ?>
-                                <span class="wpr-acc-badge">Used</span>
+                                <span class="wpr-acc-badge"><?php esc_html_e( 'Used', 'wpraffle' ); ?></span>
                             <?php else : ?>
-                                <span class="wpr-acc-badge is-good">Ready</span>
+                                <span class="wpr-acc-badge is-good"><?php esc_html_e( 'Ready', 'wpraffle' ); ?></span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -138,7 +138,7 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
                         <span style="flex-shrink:0;color:var(--wpr-text-muted);"><?php wpr_icon( 'ticket', 'wpr-icon--sm' ); ?></span>
                         <div class="wpr-acc-main">
                             <div style="font-weight:700;font-size:0.9em;color:var(--wpr-text-primary);">
-                                <code class="wpr-copy-code" style="background:var(--wpr-bg-muted);color:var(--wpr-text-primary);padding:3px 8px;border-radius:4px;letter-spacing:0.5px;font-size:0.85em;cursor:pointer;" title="Click to copy"><?php echo esc_html( $cpost->post_title ); ?></code>
+                                <code class="wpr-copy-code" style="background:var(--wpr-bg-muted);color:var(--wpr-text-primary);padding:3px 8px;border-radius:4px;letter-spacing:0.5px;font-size:0.85em;cursor:pointer;" title="<?php esc_attr_e( 'Click to copy', 'wpraffle' ); ?>"><?php echo esc_html( $cpost->post_title ); ?></code>
                             </div>
                             <?php if ( $coupon ) :
                                 $amount = $coupon->get_amount();
@@ -150,9 +150,9 @@ $total_coupons = count( $coupon_wins ) + count( $consol_filtered );
                         </div>
                         <div style="flex-shrink:0;">
                             <?php if ( $used ) : ?>
-                                <span class="wpr-acc-badge">Used</span>
+                                <span class="wpr-acc-badge"><?php esc_html_e( 'Used', 'wpraffle' ); ?></span>
                             <?php else : ?>
-                                <span class="wpr-acc-badge is-good">Ready</span>
+                                <span class="wpr-acc-badge is-good"><?php esc_html_e( 'Ready', 'wpraffle' ); ?></span>
                             <?php endif; ?>
                         </div>
                     </div>

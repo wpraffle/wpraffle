@@ -11,29 +11,29 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 $user_id     = get_current_user_id();
 $gdpr_nonce  = wp_create_nonce( 'raffle_my_data_nonce' );
 ?>
-<h3>Data & Privacy</h3>
-<p style="color:var(--wpr-text-muted);font-size:13px;margin:0 0 20px;">You have the right to export or delete your raffle data in accordance with GDPR regulations.</p>
+<h3><?php esc_html_e( 'Data & Privacy', 'wpraffle' ); ?></h3>
+<p style="color:var(--wpr-text-muted);font-size:13px;margin:0 0 20px;"><?php esc_html_e( 'You have the right to export or delete your raffle data in accordance with GDPR regulations.', 'wpraffle' ); ?></p>
 
 <!-- What we hold -->
 <div class="wpr-acc-card">
-    <h4 style="margin:0 0 10px;font-size:14px;color:var(--wpr-text-primary);">What data we hold about you</h4>
+    <h4 style="margin:0 0 10px;font-size:14px;color:var(--wpr-text-primary);"><?php esc_html_e( 'What data we hold about you', 'wpraffle' ); ?></h4>
     <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--wpr-text-muted);line-height:1.7;">
-        <li><strong>Competition entries</strong> — tickets, purchases, entry dates</li>
-        <li><strong>Wins</strong> — main prize wins, instant wins, payouts</li>
-        <li><strong>Account credit</strong> — ledger of bonuses and adjustments</li>
-        <li><strong>Wallet activity</strong> — winnings credited to your cash wallet</li>
-        <li><strong>Responsible gambling</strong> — spend limits, self-exclusion</li>
-        <li><strong>Referrals</strong> — referral codes and bonus awards</li>
+        <li><strong><?php esc_html_e( 'Competition entries', 'wpraffle' ); ?></strong> <?php esc_html_e( '— tickets, purchases, entry dates', 'wpraffle' ); ?></li>
+        <li><strong><?php esc_html_e( 'Wins', 'wpraffle' ); ?></strong> <?php esc_html_e( '— main prize wins, instant wins, payouts', 'wpraffle' ); ?></li>
+        <li><strong><?php esc_html_e( 'Account credit', 'wpraffle' ); ?></strong> <?php esc_html_e( '— ledger of bonuses and adjustments', 'wpraffle' ); ?></li>
+        <li><strong><?php esc_html_e( 'Wallet activity', 'wpraffle' ); ?></strong> <?php esc_html_e( '— winnings credited to your cash wallet', 'wpraffle' ); ?></li>
+        <li><strong><?php esc_html_e( 'Responsible gambling', 'wpraffle' ); ?></strong> <?php esc_html_e( '— spend limits, self-exclusion', 'wpraffle' ); ?></li>
+        <li><strong><?php esc_html_e( 'Referrals', 'wpraffle' ); ?></strong> <?php esc_html_e( '— referral codes and bonus awards', 'wpraffle' ); ?></li>
     </ul>
 </div>
 
 <!-- Actions -->
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
     <button type="button" id="raffle-export-my-data-btn" class="woocommerce-Button button" style="background:var(--wpr-accent);color:var(--wpr-text-inverse);">
-        <svg class="wpr-icon wpr-icon--sm"><use href="#wpr-arrow-right"></use></svg> Export My Data
+        <svg class="wpr-icon wpr-icon--sm"><use href="#wpr-arrow-right"></use></svg> <?php esc_html_e( 'Export My Data', 'wpraffle' ); ?>
     </button>
     <button type="button" id="raffle-delete-my-data-btn" class="woocommerce-Button button" style="background:var(--wpr-bg-surface);color:#dc2626;border:1px solid #fca5a5;">
-        <svg class="wpr-icon wpr-icon--sm"><use href="#wpr-x-circle"></use></svg> Request Data Deletion
+        <svg class="wpr-icon wpr-icon--sm"><use href="#wpr-x-circle"></use></svg> <?php esc_html_e( 'Request Data Deletion', 'wpraffle' ); ?>
     </button>
 </div>
 

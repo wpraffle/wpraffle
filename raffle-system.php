@@ -7,6 +7,7 @@
  * Author:      WPRaffle
  * Author URI:  https://github.com/wpraffle
  * Text Domain: wpraffle
+ * Domain Path: /languages
  * License:     GPL-2.0+
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires Plugins: woocommerce
@@ -236,6 +237,11 @@ add_filter( 'parent_file', function( $parent_file ) {
 
 // Feature 9: Cleanup expired reservations periodically
 add_action( 'raffle_cleanup_reservations', array( 'Raffle_Reservations', 'cleanup_expired' ) );
+// Translations: wordpress.org copies load by themselves; this covers copies installed from a release.
+add_action( 'init', function () {
+    load_plugin_textdomain( 'wpraffle', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+} );
+
 // BUG-2 FIX: Schedule cron inside plugins_loaded (not at file include time)
 add_action( 'plugins_loaded', function() {
     if ( ! wp_next_scheduled( 'raffle_cleanup_reservations' ) ) {

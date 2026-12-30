@@ -1,6 +1,11 @@
 (function ($) {
   "use strict";
 
+  // Translated wording comes from PHP (rafflePublic.i18n); the English is the fallback.
+  function tr(key, fallback) {
+    return (window.rafflePublic && rafflePublic.i18n && rafflePublic.i18n[key]) || fallback;
+  }
+
   var modal = $("#raffle-modal");
   var confirmation = $("#raffle-confirmation");
   var selectedNumbers = [];
@@ -32,7 +37,7 @@
     numInput.val(qty);
 
     // Update floating tooltip label
-    tooltip.text(qty + (qty === 1 ? " TICKET" : " TICKETS"));
+    tooltip.text((qty === 1 ? tr("ticketOne", "%s TICKET") : tr("ticketMany", "%s TICKETS")).replace("%s", qty));
 
     // Position the tooltip nicely over the range slider thumb
     var percent = ((qty - min) / (max - min)) * 100;
@@ -116,7 +121,7 @@
 
     var savingsEl = summary.find('[data-summary="savings"]');
     if (savings > 0) {
-      savingsEl.text("You save " + curSym + savings.toFixed(2)).show();
+      savingsEl.text(tr("youSave", "You save %s").replace("%s", curSym + savings.toFixed(2))).show();
     } else {
       savingsEl.hide();
     }
@@ -158,7 +163,7 @@
     if (questionWrap.length > 0) {
       if (selectedAnswer === undefined) {
         $(".raffle-question-error")
-          .text("Please select an answer to enter the competition.")
+          .text(tr("answerToEnter", "Please select an answer to enter the competition."))
           .show();
         questionWrap.addClass("shake");
         setTimeout(function () {
@@ -282,7 +287,7 @@
               selectedNumbers.push(num);
               $(this).css({ background: "var(--wpr-accent)", color: "var(--wpr-text-inverse)" });
             } else {
-              alert("You have already selected " + targetQty + " numbers.");
+              alert(tr("alreadySelected", "You have already selected %s numbers.").replace("%s", targetQty));
             }
           }
           $("#manual-qty-selected").text(selectedNumbers.length);
@@ -345,12 +350,12 @@
           window.location.href = response.data.cart_url || rafflePublic.cart_url;
         } else {
           btn.prop("disabled", false).html(origText);
-          alert(response.data.message || "Error adding to cart.");
+          alert(response.data.message || tr("cartError", "Error adding to cart."));
         }
       }
     ).fail(function () {
       btn.prop("disabled", false).html(origText);
-      alert("Connection error. Please try again.");
+      alert(tr("connError", "Connection error. Please try again."));
     });
   }
 
@@ -490,7 +495,7 @@
       handleWooCommercePurchase(form);
     } else {
       // Tickets are only sold through WooCommerce checkout.
-      showModalError("Ticket sales are currently unavailable.");
+      showModalError(tr("salesClosed", "Ticket sales are currently unavailable."));
     }
   });
 
@@ -512,11 +517,11 @@
         if (response.success && response.data.pay_url) {
           window.location.href = response.data.pay_url;
         } else {
-          showModalError(response.data.message || "Error creating order.");
+          showModalError(response.data.message || tr("orderError", "Error creating order."));
         }
       }
     ).fail(function () {
-      showModalError("Connection error. Please try again.");
+      showModalError(tr("connError", "Connection error. Please try again."));
     });
   }
 
@@ -533,7 +538,7 @@
     var raffleId = form.data("raffle-id");
 
     if (answerIdx === undefined) {
-      form.find(".free-entry-error").text("Please select an answer.").show();
+      form.find(".free-entry-error").text(tr("selectAnswer", "Please select an answer.")).show();
       return;
     }
     form.find(".free-entry-error").hide();
@@ -549,15 +554,15 @@
         var ticketSpan = $('<strong>').text(response.data.ticket_number);
         form.html($('<div class="free-entry-success" style="background:var(--wpr-success-bg);color:var(--wpr-success-text);padding:20px;border-radius:8px;text-align:center;">')
           .append('<h3>🎉 You\'re In!</h3>')
-          .append($('<p>').text('Your free entry has been submitted. Ticket number: ').append(ticketSpan))
+          .append($('<p>').text(tr("freeDone", "Your free entry has been submitted. Ticket number: ")).append(ticketSpan))
         );
       } else {
-        alert(response.data.message || "Error submitting free entry.");
-        btn.prop("disabled", false).text("Submit Free Entry");
+        alert(response.data.message || tr("freeError", "Error submitting free entry."));
+        btn.prop("disabled", false).text(tr("freeSubmit", "Submit Free Entry"));
       }
     }).fail(function () {
-      alert("Connection error. Please try again.");
-      btn.prop("disabled", false).text("Submit Free Entry");
+      alert(tr("connError", "Connection error. Please try again."));
+      btn.prop("disabled", false).text(tr("freeSubmit", "Submit Free Entry"));
     });
   });
 
@@ -568,11 +573,11 @@
     input.setSelectionRange(0, 99999);
     if (navigator.clipboard) {
       navigator.clipboard.writeText(input.value).then(function () {
-        showToast("Referral link copied!");
+        showToast(tr("refCopied", "Referral link copied!"));
       });
     } else {
       document.execCommand("copy");
-      showToast("Referral link copied!");
+      showToast(tr("refCopied", "Referral link copied!"));
     }
   });
 

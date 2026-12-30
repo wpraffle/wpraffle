@@ -35,7 +35,7 @@ $is_list = ( $layout === 'list' );
 
             <?php if ( $show_image ) : ?>
                 <?php if ( ! empty( $r->prize_image ) ) : ?>
-                    <img src="<?php echo esc_url( $r->prize_image ); ?>" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0;">
+                    <img src="<?php echo esc_url( $r->prize_image ); ?>" alt="" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0;">
                 <?php else : ?>
                     <div class="raffle-image-placeholder-list" style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--wpr-accent-bg) 0%, var(--wpr-border-color) 100%); display: flex; align-items: center; justify-content: center; color: var(--wpr-accent); border-radius: 8px; flex-shrink: 0;">
                         <?php wpr_icon( 'gift', 'wpr-icon--sm', 'Competition Prize' ); ?>
@@ -78,7 +78,7 @@ $is_list = ( $layout === 'list' );
             <?php if ( $show_image ) : ?>
                 <?php if ( ! empty( $r->prize_image ) ) : ?>
                     <div style="position: relative; overflow: hidden;">
-                        <img src="<?php echo esc_url( $r->prize_image ); ?>" style="width: 100%; height: 180px; object-fit: cover;">
+                        <img src="<?php echo esc_url( $r->prize_image ); ?>" alt="" style="width: 100%; height: 180px; object-fit: cover;">
                         <?php if ( $r->draw_date ) : ?>
                         <div style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.65); color: var(--wpr-text-inverse); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">
                             <?php echo esc_html( date_i18n( 'jS M Y', strtotime( $r->draw_date ) ) ); ?>
