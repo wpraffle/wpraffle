@@ -392,6 +392,11 @@ if ( $progress >= 85 ) {
                                         ) ); ?></span>
                                         <?php if ( $b_price > 0 ) : ?>
                                             <span class="raffle-bundle-price"><?php echo esc_html( wpr_price( $b_price ) ); ?></span>
+                                            <span class="raffle-bundle-unit"><?php echo esc_html( sprintf(
+                                                /* translators: %s: price of one ticket within the bundle. */
+                                                __( '%s a ticket', 'wpraffle' ),
+                                                wpr_price( $b_price / max( 1, $b_qty ) )
+                                            ) ); ?></span>
                                         <?php endif; ?>
                                     </button>
                                 <?php endforeach; ?>

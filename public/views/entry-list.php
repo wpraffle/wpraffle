@@ -6,7 +6,7 @@ $is_list = ( $layout === 'list' );
 ?>
 
 <div class="raffle-entry-list-wrapper" style="padding: 20px 0;">
-    <div class="raffle-entry-list-<?php echo $is_list ? 'list' : 'grid'; ?>" style="<?php echo $is_list ? 'display: flex; flex-direction: column; gap: 16px;' : 'display: grid; grid-template-columns: repeat(' . esc_attr( $cols ) . ', 1fr); gap: 24px;'; ?>">
+    <div class="raffle-entry-list-<?php echo $is_list ? 'list' : 'grid'; ?>" style="<?php echo $is_list ? 'display: flex; flex-direction: column; gap: 16px;' : 'display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(240px, calc((100% - ' . (int) ( $cols - 1 ) . ' * 24px) / ' . max( 1, (int) $cols ) . '))), 1fr)); gap: 24px;'; ?>">
         <?php foreach ( $raffles as $r ) :
             $total_digits    = strlen( (string) $r->total_tickets );
             $download_url    = add_query_arg( array(

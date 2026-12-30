@@ -97,7 +97,7 @@ class Raffle_Widget_All_Competitions extends \Elementor\Widget_Base {
 
         $col_pct = round( 100 / $cols );
         ?>
-        <div class="raffle-list-grid" style="display:grid;grid-template-columns:repeat(<?php echo esc_attr( $cols ); ?>,1fr);gap:<?php echo esc_attr( $gap ); ?>px;padding:20px 0;">
+        <div class="raffle-list-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(240px,calc((100% - <?php echo (int) ( $cols - 1 ); ?> * <?php echo (int) $gap; ?>px) / <?php echo (int) $cols; ?>))),1fr));gap:<?php echo esc_attr( $gap ); ?>px;padding:20px 0;">
             <?php foreach ( $raffles as $r ) :
                 $raffle  = $r;
                 $product = $r->wc_product_id ? wc_get_product( $r->wc_product_id ) : null;

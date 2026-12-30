@@ -946,7 +946,7 @@ class Raffle_Public {
             <?php if ( empty( $live_draw_raffles ) ) : ?>
                 <div style="text-align:center;padding:40px;color:var(--wpr-text-muted);font-weight:500;font-size:16px;"><?php wpr_icon( 'zap', 'wpr-icon--sm' ); ?> No live draw competitions yet. Check back soon!</div>
             <?php else : ?>
-            <div style="display:grid;grid-template-columns:repeat(<?php echo esc_attr( $cols ); ?>,1fr);gap:24px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(260px,calc((100% - <?php echo (int) ( $cols - 1 ); ?> * 24px) / <?php echo (int) $cols; ?>))),1fr));gap:24px;">
                 <?php foreach ( $live_draw_raffles as $r ) :
                     $winner_info = null;
                     if ( $r->winner_ticket_id ) {
@@ -1020,7 +1020,7 @@ class Raffle_Public {
             <?php if ( empty( $auto_draw_raffles ) ) : ?>
                 <div style="text-align:center;padding:40px;color:var(--wpr-text-muted);font-weight:500;font-size:16px;"><?php wpr_icon( 'refresh', 'wpr-icon--sm' ); ?> No auto-draw competitions yet. Check back soon!</div>
             <?php else : ?>
-            <div style="display:grid;grid-template-columns:repeat(<?php echo esc_attr( $cols ); ?>,1fr);gap:24px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(260px,calc((100% - <?php echo (int) ( $cols - 1 ); ?> * 24px) / <?php echo (int) $cols; ?>))),1fr));gap:24px;">
                 <?php foreach ( $auto_draw_raffles as $r ) :
                     $winner_info = null;
                     if ( $r->winner_ticket_id ) {
@@ -1103,7 +1103,7 @@ class Raffle_Public {
                         <span style="background:var(--wpr-bg-muted);padding:6px 14px;border-radius:8px;font-size:13px;"><?php echo esc_html( date_i18n( 'l, jS F Y', strtotime( $date_key ) ) ); ?></span>
                         <span style="font-size:12px;color:var(--wpr-text-muted);font-weight:500;"><?php echo count( $date_wins ); ?> win<?php echo count( $date_wins ) > 1 ? 's' : ''; ?></span>
                     </h3>
-                    <div style="display:grid;grid-template-columns:repeat(<?php echo esc_attr( $cols ); ?>,1fr);gap:16px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(240px,calc((100% - <?php echo (int) ( $cols - 1 ); ?> * 16px) / <?php echo (int) $cols; ?>))),1fr));gap:16px;">
                         <?php foreach ( $date_wins as $iw ) :
                             $td = strlen( (string) $iw->total_tickets );
                             $fn = str_pad( $iw->ticket_number, $td, '0', STR_PAD_LEFT );

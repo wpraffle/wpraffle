@@ -407,7 +407,7 @@ class Raffle_Charity {
 
         ob_start();
         ?>
-        <div class="raffle-charities-grid" data-live="1" style="display:grid;grid-template-columns:repeat(<?php echo esc_attr( $cols ); ?>,1fr);gap:20px;">
+        <div class="raffle-charities-grid" data-live="1" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(240px,calc((100% - <?php echo (int) ( $cols - 1 ); ?> * 20px) / <?php echo (int) $cols; ?>))),1fr));gap:20px;">
             <?php foreach ( $charities as $c ) :
                 // live_raised is authoritative (computed directly from wp_raffles).
                 $total = (float) ( $c->live_raised ?? ( $c->total_raised ?? 0 ) );

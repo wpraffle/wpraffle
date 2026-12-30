@@ -2298,6 +2298,7 @@ li.raffle-product-card > *:not(.rc-card) {
     text-transform: uppercase;
 }
 .raffle-bundle-qty { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.raffle-bundle-unit { display: none; } /* shown by themes that list bundles as tiers */
 .raffle-bundle-price { font-size: 13px; color: var(--wpr-accent-text); font-weight: 700; }
 
 /* ── Number Picker Grid ──────────────────────────────────────────── */

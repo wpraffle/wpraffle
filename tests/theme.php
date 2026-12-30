@@ -68,6 +68,9 @@ ok( 'Saved' !== WPRaffle_Theme_Design_Content::details( wpraffle_get_raffle( $ri
 wp_set_current_user( $admin );
 do_action( 'wpraffle_admin_raffle_saved', $rid );
 ok( 'Saved' === WPRaffle_Theme_Design_Content::details( wpraffle_get_raffle( $rid ) )['tagline'], 'theme details: an administrator can save them' );
+$c = WPRaffle_Theme_Design_Content::clean( array( 'bonus' => str_repeat( "<b>Cash</b> | Early\n", 12 ), 'story' => "Heading | <script>x</script>Text" ) );
+ok( 8 === count( $c['bonus'] ) && false === strpos( wp_json_encode( $c ), '<' ), 'theme details: bonus prizes are capped and stripped of markup' );
+ok( 1 === count( $c['story'] ), 'theme details: story sections are kept' );
 unset( $_POST['wprt_details'] );
 
 // Control Center: unknown values are dropped, publishing keeps everything else.
