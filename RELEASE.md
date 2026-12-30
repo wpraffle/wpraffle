@@ -1,10 +1,9 @@
-# WPRaffle 1.4.7
+# WPRaffle 1.5.0
 
-Security and bug-fix release.
+Update the theme to 1.5.0 as well.
 
-- Sold-out auto-draw raffles are now drawn on their draw date. Any already past their date will be drawn, and winners emailed, on the first cron run after updating.
-- Relisting is refused while entries are undrawn or unrefunded; previous rounds are archived.
-- Automatic refunds now ask the payment gateway to return the money. Check earlier automatic refunds in your gateway.
-- Tickets are held during checkout, including block checkout. Cash on delivery orders receive tickets when completed.
-- Fixed referral replay, geo-restriction bypass, self-service data deletion, CSV formula injection and raffle deletion checks.
-- Removed settings that had no effect, the public referral endpoints and direct purchase without WooCommerce.
+- Stepped competition page with bundle prices shown per ticket.
+- Redesigned My Account and a winners gallery.
+- Player protection: age check, spend limits including £0, longer suspensions, account closure, credit card controls, complaints form and log.
+- Customer pages can be translated; screen reader labels added.
+- Fixed: competition, winner and entry-list cards squeezed narrow on phones; countdown timezone.

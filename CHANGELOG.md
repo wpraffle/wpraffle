@@ -27,6 +27,14 @@
 - Dashboard bar charts draw again.
 - A competition product added to the basket without an entry can no longer be paid for.
 
+## [1.5.0] — 2026-12-30
+
+- Stepped competition page with bundle prices shown per ticket.
+- Redesigned My Account and a winners gallery.
+- Player protection: age check, spend limits including £0, longer suspensions, account closure, credit card controls, complaints form and log.
+- Customer pages can be translated; screen reader labels added.
+- Fixed: competition, winner and entry-list cards squeezed narrow on phones; countdown timezone.
+
 ## [1.4.7] — 2026-12-30
 
 ### Fixed

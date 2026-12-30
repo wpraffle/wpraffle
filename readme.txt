@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.1
 WC requires at least: 8.0
 WC tested up to: 11.2
-Stable tag: 1.4.7
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,13 @@ Account self-service exports use the authenticated account email, never customer
 Use controlled releases and staging validation for updates; replacing an earlier 1.4.5 build requires uploading these revised ZIPs because the version number is intentionally unchanged. GPL-2.0-or-later; see bundled license notices. No guarantee of competition legality or independent draw certification is implied.
 
 == Changelog ==
+
+= 1.5.0 =
+* Stepped competition page with bundle prices shown per ticket.
+* Redesigned My Account and a winners gallery.
+* Player protection: age check, spend limits including £0, longer suspensions, account closure, credit card controls, complaints form and log.
+* Customer pages can be translated; screen reader labels added.
+* Fixed: competition, winner and entry-list cards squeezed narrow on phones; countdown timezone.
 
 = 1.4.7 =
 * Sold-out auto-draw raffles are now drawn on their draw date. Any already past their date will be drawn, and winners emailed, on the first cron run after updating.

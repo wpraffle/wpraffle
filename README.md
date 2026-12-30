@@ -1,6 +1,6 @@
 # WPRaffle
 
-Version 1.4.7
+Version 1.5.0
 
 WPRaffle adds competitions, ticket sales, instant wins and prize draws to WooCommerce. Customers can manage their entries through My Account, while operators manage competitions, winners and reporting in WordPress.
 
@@ -12,7 +12,7 @@ WPRaffle adds competitions, ticket sales, instant wins and prize draws to WooCom
 - InnoDB database tables with transaction and locking support
 - A 64-bit PHP runtime for reproducible draws
 
-Elementor is optional. Use WPRaffle Theme 1.4.7 for the companion layouts and discovery controls.
+Elementor is optional. Use WPRaffle Theme 1.5.0 for the companion layouts and discovery controls.
 
 ## Features
 
@@ -27,6 +27,14 @@ Elementor is optional. Use WPRaffle Theme 1.4.7 for the companion layouts and di
 - Competition filters, REST API endpoints and sales insights
 - Privacy export and erasure, country restrictions and responsible-gambling controls
 - Elementor widgets, dynamic tags and Gutenberg blocks
+
+## What's new in 1.5.0
+
+- Stepped competition page with bundle prices shown per ticket.
+- Redesigned My Account and a winners gallery.
+- Player protection: age check, spend limits including £0, longer suspensions, account closure, credit card controls, complaints form and log.
+- Customer pages can be translated; screen reader labels added.
+- Fixed: competition, winner and entry-list cards squeezed narrow on phones; countdown timezone.
 
 ## What's new in 1.4.7
 
@@ -48,7 +56,7 @@ Elementor is optional. Use WPRaffle Theme 1.4.7 for the companion layouts and di
 
 1. Back up your website and database.
 2. Install and activate WooCommerce.
-3. Upload `wpraffle-1.4.7.zip` through Plugins → Add New → Upload Plugin.
+3. Upload `wpraffle-1.5.0.zip` through Plugins → Add New → Upload Plugin.
 4. Activate WPRaffle and configure your competition, checkout and email settings.
 5. Install the companion theme separately if required.
 
