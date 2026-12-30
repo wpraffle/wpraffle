@@ -183,7 +183,7 @@ class Raffle_Harm {
 
     public static function admin_notice() {
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-        if ( ! current_user_can( 'manage_options' ) || ! $screen || false === strpos( $screen->id, 'raffle' ) || false !== strpos( $screen->id, 'wpraffle-players' ) ) {
+        if ( ! current_user_can( 'manage_options' ) || ! $screen || false === strpos( $screen->id, 'raffle' ) || false !== strpos( $screen->id, 'wpraffle-players' ) || 'toplevel_page_raffle-system' === $screen->id ) {
             return;
         }
         $message = self::instant_win_message();

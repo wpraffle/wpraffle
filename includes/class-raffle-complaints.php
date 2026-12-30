@@ -207,7 +207,7 @@ class Raffle_Complaints {
         $rows   = $wpdb->get_results( 'SELECT * FROM ' . self::table() . " ORDER BY status = 'resolved', created_at ASC LIMIT 200" ); // phpcs:ignore WordPress.DB.PreparedSQL
         $action = admin_url( 'admin-post.php' );
         ?>
-        <div class="wrap">
+        <div class="wrap wpr-ui">
             <h1><?php esc_html_e( 'Complaints', 'wpraffle' ); ?></h1>
             <?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
                 <div class="notice notice-success"><p><?php esc_html_e( 'Saved.', 'wpraffle' ); ?></p></div>

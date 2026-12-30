@@ -204,6 +204,7 @@ class Raffle_Admin {
         wp_enqueue_style( 'wpraffle-icons', RAFFLE_SYSTEM_URL . 'assets/css/icons.css', array(), RAFFLE_SYSTEM_VERSION );
 
         wp_enqueue_style( 'raffle-admin', RAFFLE_SYSTEM_URL . 'assets/css/admin.css', array( 'raffle-google-fonts', 'wpraffle-icons' ), RAFFLE_SYSTEM_VERSION );
+        wp_enqueue_style( 'wpraffle-ui', RAFFLE_SYSTEM_URL . 'assets/css/ui.css', array( 'raffle-admin' ), RAFFLE_SYSTEM_VERSION );
         wp_enqueue_script( 'raffle-admin', RAFFLE_SYSTEM_URL . 'assets/js/admin.js', array( 'jquery' ), RAFFLE_SYSTEM_VERSION, true );
         wp_localize_script( 'raffle-admin', 'raffleAdmin', array(
             'ajax_url'   => admin_url( 'admin-ajax.php' ),

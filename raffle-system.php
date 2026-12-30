@@ -113,6 +113,7 @@ require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-age.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-credit.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-complaints.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-harm.php';
+require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-overview.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-account.php';
 require_once RAFFLE_SYSTEM_PATH . 'includes/class-raffle-styling.php';
 

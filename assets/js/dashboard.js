@@ -26,9 +26,9 @@
   function formatMoney(n) {
     return (
       raffleDashboard.curSym +
-      Number(n).toLocaleString("es-CO", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
+      Number(n).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       })
     );
   }
@@ -39,10 +39,10 @@
 
   // Chart.js global defaults for dark cards -> white bg cards
   Chart.defaults.color = "#6c757d";
-  Chart.defaults.font.family = "'Heebo', sans-serif";
+  Chart.defaults.font.family = "'Inter', sans-serif";
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
   Chart.defaults.plugins.legend.labels.pointStyleWidth = 10;
-  Chart.defaults.scale.grid = { color: "rgba(0,0,0,.06)" };
+  Chart.defaults.scale.grid.color = "rgba(0,0,0,.06)"; // Replacing the whole object stops bars drawing.
 
   function ajax(type, extra) {
     var params = $.extend(
@@ -101,18 +101,17 @@
       $("#kpi-revenue").text(formatMoney(d.total_revenue));
       $("#kpi-net-profit").text(formatMoney(d.net_profit));
       $("#kpi-tickets").text(
-        d.total_tickets_sold.toLocaleString("es-CO") +
+        d.total_tickets_sold.toLocaleString() +
           " / " +
-          d.total_tickets_available.toLocaleString("es-CO"),
+          d.total_tickets_available.toLocaleString(),
       );
-      $("#kpi-buyers").text(d.total_buyers.toLocaleString("es-CO"));
+      $("#kpi-buyers").text(d.total_buyers.toLocaleString());
       $("#kpi-sell-rate").text(d.sell_rate + "%");
 
       // net profit color
-      $("#kpi-net-profit").css(
-        "color",
-        d.net_profit >= 0 ? "#00b894" : "#e74c3c",
-      );
+      $("#kpi-net-profit")
+        .toggleClass("is-good", d.net_profit >= 0)
+        .toggleClass("is-bad", d.net_profit < 0);
 
       // secondary
       $("#kpi-active-raffles span").text(d.active_raffles);
@@ -155,7 +154,7 @@
           labels: labels,
           datasets: [
             {
-              label: "Revenue ($)",
+              label: "Revenue (" + raffleDashboard.curSym + ")",
               data: values,
               backgroundColor: bg,
               borderColor: border,
@@ -266,7 +265,7 @@
           labels: labels,
           datasets: [
             {
-              label: "Net Profit ($)",
+              label: "Net profit (" + raffleDashboard.curSym + ")",
               data: profits,
               backgroundColor: bg,
               borderColor: border,
@@ -325,7 +324,7 @@
           labels: labels,
           datasets: [
             {
-              label: "Revenue ($)",
+              label: "Revenue (" + raffleDashboard.curSym + ")",
               data: revenue,
               borderColor: rgba("blue", 1),
               backgroundColor: rgba("blue", 0.08),
@@ -404,7 +403,7 @@
           b.purchases +
           "</td>" +
           "<td>" +
-          parseInt(b.total_tickets, 10).toLocaleString("es-CO") +
+          parseInt(b.total_tickets, 10).toLocaleString() +
           "</td>" +
           "<td><strong>" +
           formatMoney(b.total_spent) +

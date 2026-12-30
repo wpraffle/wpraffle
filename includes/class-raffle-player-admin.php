@@ -129,7 +129,7 @@ class Raffle_Player_Admin {
             'reason_required' => __( 'Enter a reason for the lock.', 'wpraffle' ),
         );
         ?>
-        <div class="wrap">
+        <div class="wrap wpr-ui">
             <h1><?php esc_html_e( 'Player Protection', 'wpraffle' ); ?></h1>
             <?php if ( isset( $notices[ $notice ] ) ) : ?>
                 <div class="notice notice-<?php echo 'saved' === $notice ? 'success' : 'error'; ?>"><p><?php echo esc_html( $notices[ $notice ] ); ?></p></div>
