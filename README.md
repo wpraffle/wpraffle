@@ -1,6 +1,6 @@
 # WPRaffle
 
-Version 1.4.6
+Version 1.4.7
 
 WPRaffle adds competitions, ticket sales, instant wins and prize draws to WooCommerce. Customers can manage their entries through My Account, while operators manage competitions, winners and reporting in WordPress.
 
@@ -12,7 +12,7 @@ WPRaffle adds competitions, ticket sales, instant wins and prize draws to WooCom
 - InnoDB database tables with transaction and locking support
 - A 64-bit PHP runtime for reproducible draws
 
-Elementor is optional. Use WPRaffle Theme 1.4.6 for the companion layouts and discovery controls.
+Elementor is optional. Use WPRaffle Theme 1.4.7 for the companion layouts and discovery controls.
 
 ## Features
 
@@ -28,6 +28,15 @@ Elementor is optional. Use WPRaffle Theme 1.4.6 for the companion layouts and di
 - Privacy export and erasure, country restrictions and responsible-gambling controls
 - Elementor widgets, dynamic tags and Gutenberg blocks
 
+## What's new in 1.4.7
+
+- Sold-out auto-draw raffles are now drawn on their draw date. Any already past their date will be drawn, and winners emailed, on the first cron run after updating.
+- Relisting is refused while entries are undrawn or unrefunded; previous rounds are archived.
+- Automatic refunds now ask the payment gateway to return the money. Check earlier automatic refunds in your gateway.
+- Tickets are held during checkout, including block checkout. Cash on delivery orders receive tickets when completed.
+- Fixed referral replay, geo-restriction bypass, self-service data deletion, CSV formula injection and raffle deletion checks.
+- Removed settings that had no effect, the public referral endpoints and direct purchase without WooCommerce.
+
 ## What's new in 1.4.6
 
 - The account overview highlights the next awaiting draw and links directly to the customer's tickets.
@@ -39,11 +48,11 @@ Elementor is optional. Use WPRaffle Theme 1.4.6 for the companion layouts and di
 
 1. Back up your website and database.
 2. Install and activate WooCommerce.
-3. Upload `wpraffle-1.4.6.zip` through Plugins → Add New → Upload Plugin.
+3. Upload `wpraffle-1.4.7.zip` through Plugins → Add New → Upload Plugin.
 4. Activate WPRaffle and configure your competition, checkout and email settings.
 5. Install the companion theme separately if required.
 
-When upgrading, replace the existing plugin and clear your website caches. Version 1.4.6 preserves existing competitions, entries and settings and introduces no additional database schema changes over 1.4.5. Upgrades from older versions apply the required migrations automatically.
+When upgrading, replace the existing plugin and clear your website caches. Version 1.4.7 preserves existing competitions, entries and settings, and adds one archive table the first time a raffle is relisted. Upgrades from older versions apply the required migrations automatically.
 
 ## Creating a competition
 

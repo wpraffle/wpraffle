@@ -3,7 +3,7 @@
  * Plugin Name: WPRaffle
  * Plugin URI:  https://github.com/wpraffle/wpraffle
  * Description: A fully-featured WooCommerce raffle & competition system. Run live competitions, manage tickets, instant wins, skill questions, postal entries, and lifecycle states — all for free.
- * Version:     1.4.6
+ * Version:     1.4.7
  * Author:      WPRaffle
  * Author URI:  https://github.com/wpraffle
  * Text Domain: wpraffle
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'RAFFLE_SYSTEM_VERSION', '1.4.6' );
+define( 'RAFFLE_SYSTEM_VERSION', '1.4.7' );
 define( 'RAFFLE_SYSTEM_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RAFFLE_SYSTEM_URL', plugin_dir_url( __FILE__ ) );
 

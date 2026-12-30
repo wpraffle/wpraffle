@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.1
 WC requires at least: 8.0
 WC tested up to: 11.2
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,14 @@ Account self-service exports use the authenticated account email, never customer
 Use controlled releases and staging validation for updates; replacing an earlier 1.4.5 build requires uploading these revised ZIPs because the version number is intentionally unchanged. GPL-2.0-or-later; see bundled license notices. No guarantee of competition legality or independent draw certification is implied.
 
 == Changelog ==
+
+= 1.4.7 =
+* Sold-out auto-draw raffles are now drawn on their draw date. Any already past their date will be drawn, and winners emailed, on the first cron run after updating.
+* Relisting is refused while entries are undrawn or unrefunded; previous rounds are archived.
+* Automatic refunds now ask the payment gateway to return the money. Check earlier automatic refunds in your gateway.
+* Tickets are held during checkout, including block checkout. Cash on delivery orders receive tickets when completed.
+* Fixed referral replay, geo-restriction bypass, self-service data deletion, CSV formula injection and raffle deletion checks.
+* Removed settings that had no effect, the public referral endpoints and direct purchase without WooCommerce.
 
 = 1.4.6 =
 
