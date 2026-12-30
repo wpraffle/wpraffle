@@ -456,7 +456,7 @@ if ( $progress >= 85 ) {
                         <!-- Countdown -->
                         <?php if ( $raffle->draw_date ) : ?>
                             <div class="raffle-countdown-timer-inline" id="raffle-countdown-inline"
-                                 data-draw-date="<?php echo esc_attr( gmdate( 'Y-m-d\TH:i:s\Z', strtotime( $raffle->draw_date ) ) ); ?>">
+                                 data-draw-date="<?php echo esc_attr( get_gmt_from_date( $raffle->draw_date, 'Y-m-d\TH:i:s\Z' ) ); ?>">
                                 <div class="raffle-cd-box">
                                     <span class="raffle-cd-num" id="cd-inline-days">00</span>
                                     <span class="raffle-cd-lbl">DAYS</span>

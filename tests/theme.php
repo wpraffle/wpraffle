@@ -39,4 +39,13 @@ ob_start(); wp_print_styles(); wp_print_scripts(); wp_print_footer_scripts(); $h
 preg_match_all( '#<(?:script|link)\b[^>]*cdn\.jsdelivr\.net[^>]*>#', $h, $m );
 $without = array_filter( $m[0], fn( $t ) => false === strpos( $t, 'integrity=' ) && false === strpos( $t, 'dns-prefetch' ) && false === strpos( $t, 'preconnect' ) );
 ok( count( $m[0] ) >= 2 && ! $without, 'CDN tags carry integrity: ' . count( $m[0] ) . ' ' . implode( ' ', $without ) );
+
+// 1.5.0 full designs: opt-in, and existing presets are untouched.
+ok( 'jackpot' === WPRaffle_Theme_Settings::sanitize_imported_settings( array( 'preset' => 'jackpot' ) )['preset'], 'design preset survives import' );
+ok( 'off' === WPRaffle_Theme_Designs::settings( array( 'preset' => 'motor', 'dark_mode' => 'auto' ) )['dark_mode'], 'design turns the day/night switch off' );
+ok( 'auto' === WPRaffle_Theme_Designs::settings( array( 'preset' => 'golf', 'dark_mode' => 'auto' ) )['dark_mode'], 'older presets keep day/night' );
+update_option( 'wpraffle_theme_settings', array( 'preset' => 'golf' ) );
+ok( '' === WPRaffle_Theme_Designs::current() && ! in_array( 'wprt-design', WPRaffle_Theme_Designs::body_class( array() ), true ), 'no design styles on an older preset' );
+update_option( 'wpraffle_theme_settings', array( 'preset' => 'jackpot' ) );
+ok( false !== strpos( WPRaffle_Theme_Designs::font_css( 'jackpot' ), 'anton-latin-400-normal.woff2' ) && is_file( WPRAFFLE_THEME_DIR . '/assets/fonts/anton-latin-400-normal.woff2' ), 'design fonts ship with the theme' );
 done();
