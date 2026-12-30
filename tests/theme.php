@@ -69,4 +69,18 @@ wp_set_current_user( $admin );
 do_action( 'wpraffle_admin_raffle_saved', $rid );
 ok( 'Saved' === WPRaffle_Theme_Design_Content::details( wpraffle_get_raffle( $rid ) )['tagline'], 'theme details: an administrator can save them' );
 unset( $_POST['wprt_details'] );
+
+// Control Center: unknown values are dropped, publishing keeps everything else.
+update_option( 'wpraffle_theme_settings', array( 'preset' => 'golf', 'accent' => '#2e7d32', 'custom_css' => 'a{}' ) );
+$c = WPRaffle_Theme_Preview::clean( array( 'preset' => 'motor', 'accent' => 'red;}', 'heading_font' => 'x";}', 'custom_js' => 'evil()' ) );
+ok( 'motor' === $c['preset'] && WPRaffle_Theme_Settings::get_presets()['motor']['colours']['accent'] === $c['accent'] && ! isset( $c['heading_font'] ) && ! isset( $c['custom_js'] ), 'control center: a new theme brings its colours; bad input is dropped' );
+WPRaffle_Theme_Customise::publish( array( 'preset' => 'arcade', 'accent' => '#123456' ) );
+$o = get_option( 'wpraffle_theme_settings' );
+ok( 'arcade' === $o['preset'] && '#123456' === $o['accent'] && '#ff3ea5' === $o['accent_2'] && 'a{}' === $o['custom_css'], 'control center: publish applies choices and keeps other settings' );
+delete_option( 'wpraffle_theme_looks' );
+WPRaffle_Theme_Customise::save_look( 'Summer <b>sale</b>', array( 'preset' => 'fairway' ) );
+$looks = WPRaffle_Theme_Customise::looks(); $look = reset( $looks );
+ok( 'Summer sale' === $look['name'] && 'fairway' === $look['state']['preset'] && 'arcade' === get_option( 'wpraffle_theme_settings' )['preset'], 'control center: saving a look does not publish it' );
+WPRaffle_Theme_Customise::delete_look( key( $looks ) );
+ok( array() === WPRaffle_Theme_Customise::looks(), 'control center: a saved look can be deleted' );
 done();
