@@ -48,4 +48,12 @@ update_option( 'wpraffle_theme_settings', array( 'preset' => 'golf' ) );
 ok( '' === WPRaffle_Theme_Designs::current() && ! in_array( 'wprt-design', WPRaffle_Theme_Designs::body_class( array() ), true ), 'no design styles on an older preset' );
 update_option( 'wpraffle_theme_settings', array( 'preset' => 'jackpot' ) );
 ok( false !== strpos( WPRaffle_Theme_Designs::font_css( 'jackpot' ), 'anton-latin-400-normal.woff2' ) && is_file( WPRAFFLE_THEME_DIR . '/assets/fonts/anton-latin-400-normal.woff2' ), 'design fonts ship with the theme' );
+foreach ( array_keys( WPRaffle_Theme_Designs::DESIGNS ) as $design ) {
+	$files = array( WPRAFFLE_THEME_DIR . '/assets/css/designs/' . $design . '.css' );
+	foreach ( WPRaffle_Theme_Designs::DESIGNS[ $design ] as $family ) {
+		list( $slug, $weights ) = WPRaffle_Theme_Designs::FONTS[ $family ];
+		foreach ( $weights as $weight ) { $files[] = WPRAFFLE_THEME_DIR . "/assets/fonts/$slug-latin-$weight-normal.woff2"; }
+	}
+	ok( ! array_filter( $files, fn( $f ) => ! is_file( $f ) ) && isset( WPRaffle_Theme_Settings::get_presets()[ $design ], WPRaffle_Theme_Control_Center::starter_sites()[ $design ] ), "$design: stylesheet, fonts, preset and starter are all present" );
+}
 done();
