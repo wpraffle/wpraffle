@@ -164,7 +164,7 @@ class Raffle_Responsible_Gambling {
     }
 
     /** The account IDs and email addresses that belong to this buyer. */
-    private static function identity( $user_id, $email ) {
+    public static function identity( $user_id, $email ) {
         $ids    = array_filter( array( absint( $user_id ) ) );
         $emails = array();
         $email  = sanitize_email( (string) $email );

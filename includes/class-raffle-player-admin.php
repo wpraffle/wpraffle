@@ -14,6 +14,7 @@ class Raffle_Player_Admin {
     public static function init() {
         add_action( 'admin_post_wpraffle_player_lock', array( __CLASS__, 'handle' ) );
         add_action( 'admin_post_wpraffle_player_settings', array( __CLASS__, 'save_settings' ) );
+        add_action( 'admin_post_wpraffle_player_credit', array( __CLASS__, 'save_credit' ) );
     }
 
     public static function handle() {
@@ -39,6 +40,63 @@ class Raffle_Player_Admin {
         update_option( Raffle_Age::OPTION, isset( $_POST['require_dob'] ) ? '1' : '0' );
         wp_safe_redirect( add_query_arg( array( 'page' => 'wpraffle-players', 'notice' => 'saved' ), admin_url( 'admin.php' ) ) );
         exit;
+    }
+
+    public static function save_credit() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Unauthorised.', 'wpraffle' ), '', array( 'response' => 403 ) );
+        }
+        check_admin_referer( 'wpraffle_player_credit' );
+        $choices = isset( $_POST['method'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['method'] ) ) : array();
+        Raffle_Credit::save_methods( $choices );
+        if ( isset( $_POST['cap'] ) && is_numeric( $_POST['cap'] ) ) {
+            update_option( Raffle_Credit::OPTION_CAP, max( 0, (float) $_POST['cap'] ) );
+        }
+        wp_safe_redirect( add_query_arg( array( 'page' => 'wpraffle-players', 'notice' => 'saved' ), admin_url( 'admin.php' ) ) );
+        exit;
+    }
+
+    private static function render_credit( $action ) {
+        $gateways = array();
+        if ( function_exists( 'WC' ) && WC()->payment_gateways() ) {
+            foreach ( WC()->payment_gateways()->payment_gateways() as $gateway ) {
+                if ( 'yes' === $gateway->enabled && ! in_array( $gateway->id, Raffle_Credit::NEVER_CREDIT, true ) ) {
+                    $gateways[ $gateway->id ] = $gateway->get_method_title() ? $gateway->get_method_title() : $gateway->get_title();
+                }
+            }
+        }
+        $unanswered = array_filter( array_keys( $gateways ), static function ( $id ) { return '' === Raffle_Credit::method( $id ); } );
+        ?>
+        <h2><?php esc_html_e( 'Credit cards', 'wpraffle' ); ?></h2>
+        <?php if ( $unanswered ) : ?>
+            <div class="notice notice-warning inline"><p><?php esc_html_e( 'Credit card rules are not being applied to every payment method. Say below what each one accepts.', 'wpraffle' ); ?></p></div>
+        <?php endif; ?>
+        <p><?php esc_html_e( 'The UK voluntary code limits entries paid by credit card to £250 a month per player, and allows none for instant-win competitions. Either block credit cards with your payment provider and choose "No credit accepted", or choose "May be credit" and the rules are applied to every payment made with that method.', 'wpraffle' ); ?></p>
+        <form method="post" action="<?php echo esc_url( $action ); ?>">
+            <input type="hidden" name="action" value="wpraffle_player_credit">
+            <?php wp_nonce_field( 'wpraffle_player_credit' ); ?>
+            <table class="form-table" role="presentation"><tbody>
+            <?php if ( ! $gateways ) : ?>
+                <tr><td><?php esc_html_e( 'No card or online payment methods are enabled.', 'wpraffle' ); ?></td></tr>
+            <?php endif; ?>
+            <?php foreach ( $gateways as $id => $title ) : ?>
+                <tr>
+                    <th scope="row"><label for="wpr-credit-<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $title ); ?></label></th>
+                    <td><select id="wpr-credit-<?php echo esc_attr( $id ); ?>" name="method[<?php echo esc_attr( $id ); ?>]">
+                        <option value=""><?php esc_html_e( 'Not answered', 'wpraffle' ); ?></option>
+                        <option value="debit" <?php selected( Raffle_Credit::method( $id ), 'debit' ); ?>><?php esc_html_e( 'No credit accepted', 'wpraffle' ); ?></option>
+                        <option value="credit" <?php selected( Raffle_Credit::method( $id ), 'credit' ); ?>><?php esc_html_e( 'May be credit: apply the rules', 'wpraffle' ); ?></option>
+                    </select></td>
+                </tr>
+            <?php endforeach; ?>
+                <tr>
+                    <th scope="row"><label for="wpr-credit-cap"><?php esc_html_e( 'Credit cap per player, 30 days', 'wpraffle' ); ?></label></th>
+                    <td><input type="number" id="wpr-credit-cap" name="cap" min="0" step="0.01" value="<?php echo esc_attr( Raffle_Credit::cap() ); ?>" class="small-text"></td>
+                </tr>
+            </tbody></table>
+            <button class="button"><?php esc_html_e( 'Save', 'wpraffle' ); ?></button>
+        </form>
+        <?php
     }
 
     /**
@@ -84,6 +142,8 @@ class Raffle_Player_Admin {
                 <label><input type="checkbox" name="require_dob" value="1" <?php checked( Raffle_Age::enabled() ); ?>> <?php esc_html_e( 'Require a date of birth, and refuse under 18s', 'wpraffle' ); ?></label>
                 <button class="button"><?php esc_html_e( 'Save', 'wpraffle' ); ?></button>
             </form>
+
+            <?php self::render_credit( $action ); ?>
 
             <h2><?php esc_html_e( 'Lock an account', 'wpraffle' ); ?></h2>
             <form method="post" action="<?php echo esc_url( $action ); ?>">
