@@ -615,6 +615,11 @@ class Raffle_Admin {
             Raffle_Prizes::save_prizes( $target_id, $prizes );
         }
 
+        // Runs after the nonce and permission checks above, so add-on fields can be saved.
+        if ( $target_id ) {
+            do_action( 'wpraffle_admin_raffle_saved', (int) $target_id );
+        }
+
         // Audit log
         if ( class_exists( 'Raffle_Audit' ) ) {
             $action = $raffle_id ? 'admin_update' : 'admin_create';

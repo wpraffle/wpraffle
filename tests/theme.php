@@ -56,4 +56,17 @@ foreach ( array_keys( WPRaffle_Theme_Designs::DESIGNS ) as $design ) {
 	}
 	ok( ! array_filter( $files, fn( $f ) => ! is_file( $f ) ) && isset( WPRaffle_Theme_Settings::get_presets()[ $design ], WPRaffle_Theme_Control_Center::starter_sites()[ $design ] ), "$design: stylesheet, fonts, preset and starter are all present" );
 }
+
+// Theme details on a competition: cleaned on the way in, saved on the product.
+$d = WPRaffle_Theme_Design_Content::clean( array( 'tagline' => 'Full set <script>x</script>', 'specs' => "BHP | 480\nno separator\n | empty\nYear|2024", 'photos' => "https://example.test/a.jpg\njavascript:alert(1)", 'floorplan' => array( 'x' ) ) );
+ok( 'Full set' === $d['tagline'] && array( array( 'BHP', '480' ), array( 'Year', '2024' ) ) === $d['specs'], 'theme details: text is sanitised and bad spec lines dropped' );
+ok( array( 'https://example.test/a.jpg' ) === $d['photos'] && '' === $d['floorplan'], 'theme details: only web addresses are kept' );
+$rid = mk_raffle();
+$_POST['wprt_details'] = array( 'present' => '1', 'tagline' => 'Saved' );
+do_action( 'wpraffle_admin_raffle_saved', $rid );
+ok( 'Saved' !== WPRaffle_Theme_Design_Content::details( wpraffle_get_raffle( $rid ) )['tagline'], 'theme details: ignored without permission' );
+wp_set_current_user( $admin );
+do_action( 'wpraffle_admin_raffle_saved', $rid );
+ok( 'Saved' === WPRaffle_Theme_Design_Content::details( wpraffle_get_raffle( $rid ) )['tagline'], 'theme details: an administrator can save them' );
+unset( $_POST['wprt_details'] );
 done();

@@ -24,7 +24,7 @@
     };
     // Whole boxes, recognised by something inside them.
     var boxes = [
-      ["prize", '[name="title"], [name="multi_winner"], [name="charity_mode"], #add-instant-win-btn'],
+      ["prize", '[name="title"], [name="multi_winner"], [name="charity_mode"], #add-instant-win-btn, .wpr-form-extra'],
       ["tickets", '[name="allow_referrals"]'],
       ["draw", '[name="min_tickets"], [name="draw_video_url"], [name="draw_type"]'],
       ["rules", '[name="enable_question"], [name="allow_free_entry"], [name="geo_restricted"]'],

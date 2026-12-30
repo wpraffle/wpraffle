@@ -1054,6 +1054,11 @@ if ( ! function_exists( 'rs_error_msg' ) ) {
                         </div>
                     </div>
 
+                    <?php
+                    /** Lets a theme add its own fields to the competition form. */
+                    do_action( 'wpraffle_admin_form_sections', $raffle );
+                    ?>
+
                     <!-- Form submission actions -->
                     <div style="margin-top: 20px; display:flex; gap:10px;">
                         <button type="submit" class="button button-primary button-large" style="height: 40px; font-size: 14px; line-height: 38px;">

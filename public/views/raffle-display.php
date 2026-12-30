@@ -74,6 +74,7 @@ if ( $progress >= 85 ) {
                         <div class="raffle-image-overlay-badge">+ Cash Alternative Available</div>
                     <?php endif; ?>
                 </div>
+                <?php do_action( 'wpraffle_single_after_media', $raffle ); ?>
         </div>
         <?php endif; ?>
 
@@ -95,6 +96,7 @@ if ( $progress >= 85 ) {
 
             <!-- Title -->
             <h1 class="raffle-title-main"><?php echo esc_html( $raffle->title ); ?></h1>
+            <?php do_action( 'wpraffle_single_after_title', $raffle ); ?>
 
             <?php
             // Charity badge — shows if this raffle has a charity attached
@@ -497,6 +499,8 @@ if ( $progress >= 85 ) {
             </div>
         </div>
     </div>
+
+    <?php do_action( 'wpraffle_single_after_layout', $raffle ); ?>
 
     <?php if ( $r_computed_state === 'live' ) : ?>
 
